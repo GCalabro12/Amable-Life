@@ -2875,7 +2875,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v7.34';
+const VERSION = 'v7.35';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -10293,7 +10293,7 @@ function cuentaHTML(){
 }
 /* Copia de seguridad y restauración (Gustavo, 3.97, como en TickTick): todo Amable Life en un archivo, y recuperarlo */
 const copiaHTML = () => `<div class="cta-b"><h4>Copia de seguridad y restauración</h4><p class="peq suave">Guarda todo Amable Life en un archivo (tareas, flor, calendario, prácticas integrales…) o recupera una copia que guardaste.</p>
-  <div class="bots copia-bots"><button class="btn sec" onclick="exportar()">Generar copia de seguridad</button><button class="btn sec" onclick="$('#importar').click()">Importar una copia</button>
+  <div class="bots copia-bots"><button class="btn sec" onclick="exportar()">Generar copia de seguridad</button><button class="btn sec" onclick="esApp ? abrirPegarCopia() : $('#importar').click()">Importar una copia</button>
   <input type="file" id="importar" accept=".json,application/json" hidden onchange="importar(this)"></div></div>`;
 const esCuentaPin = u => !!(u && (u.providerData || []).some(p => p.providerId === 'password'));
 /* Cambiar el PIN: se comprueba el de ahora y se pone el nuevo (la clave real es «equilibra-» + PIN) */
@@ -10321,7 +10321,7 @@ function abrirEliminarCuenta(){
   mostrarHoja(`<div class="hoja-cab"><h2>Eliminar cuenta</h2></div>
     <p>Se borrará <b>para siempre</b> tu cuenta (${esc(u.email || 'tu correo')}) y todo lo tuyo en Amable Life: tareas, flor, calendario, prácticas integrales y estadísticas, en la nube y en este aparato.</p>
     <p class="peq suave">Antes, si quieres, guarda una copia de seguridad.</p>
-    <div class="bots"><button class="btn sec" onclick="exportar()">Generar copia de seguridad</button></div>
+    <p class="peq suave">Antes, si quieres, guarda una copia en Tu cuenta → Copia de seguridad y restauración.</p>
     <p class="peq suave">Los números que compartiste con Grow Panel se borran desde Grow Panel → Ajustes → Tus datos.</p>
     ${pin ? '<input type="password" id="del-pin" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="Tu PIN, para confirmar que eres tú">' : `<p class="peq suave">${esApp ? 'Si hace mucho que entraste, puede que te pida cerrar sesión y volver a entrar antes.' : 'Te pediremos entrar otra vez con Google para confirmar que eres tú.'}</p>`}
     <label class="ev-chk" style="margin:12px 0"><input type="checkbox" id="del-ok"><span>Entiendo que no se puede deshacer</span></label>
@@ -11426,7 +11426,23 @@ function calMeter(todo){
   const box = $('#cal-imp-res'); if(box) box.innerHTML = `<p class="cal-ok">✓ ${n} ${n === 1 ? 'cosa importada' : 'cosas importadas'} en tu calendario.</p>`;
   sonarHecho(); aviso(n === 1 ? '1 cosa en tu calendario' : `${n} cosas en tu calendario`);
 }
+/* 7.35: la app Android no baja archivos desde la web ni abre el selector de archivos: ahí la copia se copia al portapapeles
+   y se importa pegándola. En el navegador sigue siendo un archivo. */
+function copiarTexto(txt){
+  if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt);
+  return new Promise((ok, mal) => {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const bien = document.execCommand('copy'); ta.remove(); bien ? ok() : mal(new Error('copia'));
+  });
+}
 function exportar(){
+  if(esApp){
+    copiarTexto(JSON.stringify(D, null, 2))
+      .then(() => aviso('Copia copiada. Pégala en un correo a ti mismo, en Drive o en notas para guardarla.', 7000))
+      .catch(() => aviso('No se ha podido copiar. Prueba otra vez.'));
+    return;
+  }
   const blob = new Blob([JSON.stringify(D, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -11434,21 +11450,29 @@ function exportar(){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+function importarTexto(texto){
+  try{
+    const d = JSON.parse(texto);
+    if(!d || !(Array.isArray(d.evaluaciones) || d.v === 2)) throw 0;
+    const nd = normalizar(d);
+    if(!confirm(`La copia tiene ${nd.agenda.eventos.length} cosas en el calendario y ${nd.acciones.length} tareas. ¿Juntarla con lo que tienes ahora? No se borra nada.`)) return;
+    D = fusionar(D, nd);   // 7.34: se junta; si algo está en los dos sitios, queda lo cambiado más tarde
+    guardar(); cerrarHoja(); aviso('Copia recuperada ✓'); ir('inicio');
+  }catch(e){ aviso('Ese texto no es una copia de Amable Life'); }
+}
 function importar(inp){
   const f = inp.files && inp.files[0]; if(!f) return;
   const lector = new FileReader();
-  lector.onload = () => {
-    try{
-      const d = JSON.parse(lector.result);
-      if(!d || !(Array.isArray(d.evaluaciones) || d.v === 2)) throw 0;
-      const nd = normalizar(d);
-      if(!confirm(`La copia tiene ${nd.agenda.eventos.length} cosas en el calendario y ${nd.acciones.length} tareas. ¿Juntarla con lo que tienes ahora? No se borra nada.`)) return;
-      D = fusionar(D, nd);   // 7.34: se junta; si algo está en los dos sitios, queda lo cambiado más tarde
-      guardar(); aviso('Copia recuperada ✓'); ir('inicio');
-    }catch(e){ aviso('Ese archivo no es una copia de Amable Life'); }
-  };
+  lector.onload = () => importarTexto(lector.result);
   lector.readAsText(f);
   inp.value = '';
+}
+/* 7.35: en la app, la copia se pega aquí (no hay selector de archivos) */
+function abrirPegarCopia(){
+  mostrarHoja(`<div class="hoja-cab"><h2>Pegar una copia</h2></div>
+    <p class="peq suave">Pega aquí el texto de tu copia de seguridad (lo que copiaste con «Generar copia de seguridad»). No se borra nada: lo de la copia se junta con lo que tienes.</p>
+    <textarea id="pega-copia" rows="8" style="width:100%" placeholder="Pega aquí la copia"></textarea>
+    <div class="ed-bots"><button class="btn prim" onclick="importarTexto(valor('pega-copia'))">Juntar con mi cuenta</button><button class="btn sec" onclick="cerrarHoja()">Cancelar</button></div>`, '#8b5cf6');
 }
 function borrarTodo(){
   if(!confirm('¿Borrar todas tus acciones y tu flor? No se puede deshacer.')) return;
