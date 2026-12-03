@@ -2883,7 +2883,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v7.46';
+const VERSION = 'v7.47';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -10188,7 +10188,7 @@ async function cargarCopias(){
       .orderBy(firebase.firestore.FieldPath.documentId(), 'desc').limit(10).get();
     if(s.empty){ box.innerHTML = '<p class="peq suave">Todavía no hay copias automáticas. La primera se guarda al abrir la app cuando ya tienes datos.</p>'; return; }
     box.innerHTML = s.docs.map(d => { const x = d.data();
-      return `<div class="copia-fila"><span><b>${esc(fechaDe(d.id).toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric', month: 'long'}))}</b><br>${x.ev} cosas en el calendario · ${x.acc} tareas</span><button class="btn sec" onclick="recuperarCopia('${esc(d.id)}')">Recuperar</button></div>`; }).join('');
+      return `<div class="copia-fila"><span><b>${esc(fechaDe(d.id).toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric', month: 'long'}))}</b><br>En el calendario: ${x.ev} · En Áreas: ${x.acc} ${x.acc === 1 ? 'tarea' : 'tareas'}</span><button class="btn sec" onclick="recuperarCopia('${esc(d.id)}')">Recuperar</button></div>`; }).join('');
   }catch(e){ box.innerHTML = '<p class="peq suave">No se han podido leer las copias ahora mismo. Prueba más tarde.</p>'; }
 }
 /* Recupera una copia juntándola con lo de ahora: no se borra nada */
@@ -10197,7 +10197,7 @@ async function recuperarCopia(k){
     const s = await firebase.firestore().collection('usuarios').doc(nube.usuario.uid).collection('copiasDatos').doc(k).get();
     if(!s.exists){ aviso('No se encuentra esa copia'); return; }
     const nd = normalizar(s.data().datos);
-    if(!confirm(`Juntar la copia del ${k} (${nd.agenda.eventos.length} cosas en el calendario y ${nd.acciones.length} tareas) con lo que tienes ahora? No se borra nada.`)) return;
+    if(!confirm(`¿Juntar la copia del ${k} (en el calendario: ${cuentaCal(nd.agenda.eventos) || 'nada'}; en Áreas: ${nd.acciones.length} tareas) con lo que tienes ahora? No se borra nada.`)) return;
     D = fusionar(D, nd);
     guardar(); aviso('Copia recuperada ✓'); rerenderDia();
   }catch(e){ aviso('No se ha podido recuperar la copia. Prueba otra vez.'); }
@@ -11201,8 +11201,14 @@ function fechaAjHTML(){
     <div class="fh-f"><span>Zona horaria del reloj</span>${sel('zona', ZONAS.map(([z, t]) => [z, z ? t : 'La de este aparato']), fPref.zona)}</div>
     <p class="peq suave" style="margin:8px 0 0">La zona es la del reloj del lado izquierdo del calendario en el ordenador; tus tareas y recordatorios siguen la hora de este aparato. Se guarda en este aparato.</p></div>`;
 }
+/* 7.47 (Gustavo: «eso de cosas, ¿qué son?»): lo del calendario se cuenta como tareas y hábitos */
+function cuentaCal(evs){
+  const h = evs.filter(e => e.tipo === 'habito').length, t = evs.length - h;
+  return [t ? `${t} ${t === 1 ? 'tarea' : 'tareas'}` : '', h ? `${h} ${h === 1 ? 'hábito' : 'hábitos'}` : ''].filter(Boolean).join(' y ');
+}
 function calAjustesHTML(){
   const n = AG_().eventos.length;
+  const hoyTxt = fechaDe(hoyK()).toLocaleDateString('es-ES', {day: 'numeric', month: 'long', year: 'numeric'});
   // 7.42: solo las apps anteriores a la 2.63 no pueden abrir ni bajar archivos
   if(esApp && !appArchivos()) return `<div class="cta-b"><h4 class="copia-tit">Importar o descargar un calendario</h4><p class="peq suave">Hace falta la app 2.63 o más nueva. Actualízala en el menú → Actualizaciones (o en la tienda), o hazlo desde el navegador del ordenador con tu misma cuenta.</p></div>`;
   // 7.45 (Gustavo): dos recuadros con título grande; sin mencionar TickTick (su copia .csv se sigue reconociendo)
@@ -11216,7 +11222,7 @@ function calAjustesHTML(){
       <p><b>Outlook</b>: Archivo → Guardar calendario (sale un .ics).</p>
       <p><b>Apple</b> (Mac): app Calendario → Archivo → Exportar → Exportar…</p></details></div>
     <div class="cta-b"><h4 class="copia-tit">Descargar este calendario</h4>
-    <p class="peq" style="margin:0 0 8px">${n ? `Tienes ${n} ${n === 1 ? 'cosa' : 'cosas'} en el calendario.` : 'Aún no tienes nada en el calendario.'}</p>
+    <p class="peq" style="margin:0 0 8px">${n ? `A día de hoy, ${hoyTxt}, tu calendario tiene <b>${cuentaCal(AG_().eventos)}</b> (cuentan también las pasadas; lo que se repite cuenta una vez).` : 'Aún no tienes nada en el calendario.'}</p>
     <div class="bots copia-bots"><button class="btn sec" ${n ? '' : 'disabled'} onclick="calExportar('ics')">Descargar el calendario en ICS</button><button class="btn sec" ${n ? '' : 'disabled'} onclick="calExportar('csv')">Descargar el calendario en CSV</button></div>
     <p class="peq suave" style="margin-top:8px">El CSV se abre con Excel. Para llevarlo a Google Calendar: Configuración → Importar y exportar → Importar, y eliges el ICS.</p></div>`;
 }
@@ -11513,7 +11519,7 @@ function calVista(lista, nombre){
   if(!lista.length){ box.innerHTML = '<p class="meta-error">En ese archivo no he encontrado nada para el calendario.</p>'; return; }
   const desde = sumarDias(hoyK(), -30), rec = lista.filter(x => x.rep !== 'no' || x.dia >= desde).length;
   const ya = lista.filter(x => AG_().eventos.some(e => e.impId === x.uid)).length, simples = lista.filter(x => x.simple).length;
-  box.innerHTML = `<div class="cal-res"><p>En «${esc(nombre)}» hay <b>${lista.length}</b> ${lista.length === 1 ? 'cosa' : 'cosas'}: <b>${rec}</b> desde hace un mes (o que se repiten) y ${lista.length - rec} más antiguas.${ya ? ` ${ya} ya estaban aquí: se ponen al día.` : ''}</p>
+  box.innerHTML = `<div class="cal-res"><p>En «${esc(nombre)}» hay <b>${cuentaCal(lista)}</b>: <b>${rec}</b> desde hace un mes (o que se repiten) y ${lista.length - rec} más antiguas.${ya ? ` ${ya} ya estaban aquí: se ponen al día.` : ''}</p>
     ${simples ? `<p class="peq suave">${simples} se repetían de una forma que aquí no hay (cada 2 semanas, o ya terminada): entran solo en su primer día.</p>` : ''}
     <div class="bots">${rec ? `<button class="btn prim" onclick="calMeter(false)">Importar desde hace un mes (${rec})</button>` : ''}<button class="btn sec" onclick="calMeter(true)">Importar todo (${lista.length})</button></div></div>`;
 }
@@ -11527,9 +11533,10 @@ function calMeter(todo){
     Object.assign(e, {t: x.t, tipo: x.tipo || 'tarea', dia: x.dia, dias: x.dias || [], rep: x.rep, frec: x.frec || (x.tipo === 'habito' ? 'diario' : null), veces: x.veces || 3, cada: x.cada || 2, todo: x.todo, ini: x.ini, fin: x.fin, saltar: x.saltar || [], desc: x.desc || '', descH: '', avisos: x.avisos || [], prio: x.prio || 1, mod: ahoraISO()});
     n++;
   });
+  const hecho = cuentaCal(lista) || 'nada';
   guardar(); calImp = [];
-  const box = $('#cal-imp-res'); if(box) box.innerHTML = `<p class="cal-ok">✓ ${n} ${n === 1 ? 'cosa importada' : 'cosas importadas'} en tu calendario.</p>`;
-  sonarHecho(); aviso(n === 1 ? '1 cosa en tu calendario' : `${n} cosas en tu calendario`);
+  const box = $('#cal-imp-res'); if(box) box.innerHTML = `<p class="cal-ok">✓ Importado en tu calendario: ${hecho}.</p>`;
+  sonarHecho(); aviso(`En tu calendario: ${hecho}`);
 }
 /* 7.35: la app Android no baja archivos desde la web ni abre el selector de archivos: ahí la copia se copia al portapapeles
    y se importa pegándola. En el navegador sigue siendo un archivo. */
@@ -11563,7 +11570,7 @@ function importarTexto(texto){
     const d = JSON.parse(texto);
     if(!d || !(Array.isArray(d.evaluaciones) || d.v === 2)) throw 0;
     const nd = normalizar(d);
-    if(!confirm(`La copia tiene ${nd.agenda.eventos.length} cosas en el calendario y ${nd.acciones.length} tareas. ¿Juntarla con lo que tienes ahora? No se borra nada.`)) return;
+    if(!confirm(`La copia tiene en el calendario: ${cuentaCal(nd.agenda.eventos) || 'nada'}; en Áreas: ${nd.acciones.length} tareas. ¿Juntarla con lo que tienes ahora? No se borra nada.`)) return;
     D = fusionar(D, nd);   // 7.34: se junta; si algo está en los dos sitios, queda lo cambiado más tarde
     guardar(); cerrarHoja(); aviso('Copia recuperada ✓'); ir('inicio');
   }catch(e){ aviso('Ese texto no es una copia de Amable Life'); }
