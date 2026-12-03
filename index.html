@@ -2878,7 +2878,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v7.37';
+const VERSION = 'v7.38';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -10085,6 +10085,7 @@ async function traerNube(){
     try{ localStorage.setItem(CLAVE, ahora); }catch(e){}
     nube.leido = Date.now(); nube.ok = Date.now();
     nube.leidaDe = ref.path;   // 7.34: a partir de aquí ya se puede subir
+    copiaDelDia();   // 7.38: la copia se hace al abrir la app cada día, aunque no cambies nada
     try{ if(nube.usuario) localStorage.setItem('equilibra.nubeUid', nube.usuario.uid); }catch(e){}
     if(!r || ahora !== JSON.stringify(fusionar(vacio(), r))) await subirNube();
     enviarResumen();
@@ -10146,6 +10147,8 @@ let tSubida;
 function programarSubida(){ if(!nube.ref) return; clearTimeout(tSubida); tSubida = setTimeout(subirNube, 700); }
 /* 7.36: copia automática al día en la nube (usuarios/{uid}/copias = resumen; copiasDatos = todo). Las últimas 30. */
 async function copiaDelDia(){
+  if(nube.copiando) return;
+  nube.copiando = true;
   try{
     if(!nube.usuario || !nube.leidaDe || !hayDatosLocales()) return;
     const k = hoyK();
@@ -10160,6 +10163,7 @@ async function copiaDelDia(){
     const todas = await base.collection('copias').orderBy(firebase.firestore.FieldPath.documentId(), 'desc').get();
     for(const d of todas.docs.slice(30)){ await base.collection('copiasDatos').doc(d.id).delete(); await d.ref.delete(); }
   }catch(e){ console.warn('copia diaria', e); }
+  finally{ nube.copiando = false; }
 }
 /* Lista de copias en Tu cuenta (solo los resúmenes, que pesan poco) */
 async function cargarCopias(){
@@ -10167,7 +10171,7 @@ async function cargarCopias(){
   try{
     const s = await firebase.firestore().collection('usuarios').doc(nube.usuario.uid).collection('copias')
       .orderBy(firebase.firestore.FieldPath.documentId(), 'desc').limit(30).get();
-    if(s.empty){ box.innerHTML = '<p class="peq suave">Todavía no hay copias automáticas. Se guarda una al día en cuanto usas la app con datos.</p>'; return; }
+    if(s.empty){ box.innerHTML = '<p class="peq suave">Todavía no hay copias automáticas. La primera se guarda al abrir la app cuando ya tienes datos.</p>'; return; }
     box.innerHTML = s.docs.map(d => { const x = d.data();
       return `<div class="copia-fila"><span><b>${esc(fechaDe(d.id).toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric', month: 'long'}))}</b><br>${x.ev} cosas en el calendario · ${x.acc} tareas</span><button class="btn sec" onclick="recuperarCopia('${esc(d.id)}')">Recuperar</button></div>`; }).join('');
   }catch(e){ box.innerHTML = '<p class="peq suave">No se han podido leer las copias ahora mismo. Prueba más tarde.</p>'; }
@@ -10340,7 +10344,7 @@ function copiasTodoHTML(){
     <div class="cta-b"><h4>Calendario: importar y exportar</h4>${calAjustesHTML()}</div>`;
 }
 /* Copia de seguridad y restauración (Gustavo, 3.97, como en TickTick): todo Amable Life en un archivo, y recuperarlo */
-const copiasHTML = () => { setTimeout(cargarCopias, 300); return `<div class="cta-b"><h4>Copias automáticas (cada día)</h4><p class="peq suave">Cada día se guarda una copia en tu cuenta: las últimas 30. Si algo se pierde, lo recuperas aquí.</p><div id="copias-auto">Cargando…</div></div>`; };
+const copiasHTML = () => { setTimeout(cargarCopias, 300); return `<div class="cta-b"><h4>Copias automáticas (cada día)</h4><p class="peq suave">Se guarda una copia en tu cuenta la primera vez que abres la app cada día (no a una hora fija). Si un día no la abres, ese día no hay copia. Se conservan las últimas 30 copias y la más antigua se borra sola. Si algo se pierde, lo recuperas aquí.</p><div id="copias-auto">Cargando…</div></div>`; };
 const copiaHTML = () => `<div class="cta-b"><h4>Guardar o recuperar una copia</h4><p class="peq suave">Guarda ahora todo Amable Life (tareas, flor, calendario, prácticas integrales…) o recupera una copia que guardaste.</p>
   <div class="bots copia-bots"><button class="btn sec" onclick="exportar()">Generar copia de seguridad</button><button class="btn sec" onclick="esApp ? abrirPegarCopia() : $('#importar').click()">Importar una copia</button>
   <input type="file" id="importar" accept=".json,application/json" hidden onchange="importar(this)"></div></div>`;
