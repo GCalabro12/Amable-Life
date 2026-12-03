@@ -2875,7 +2875,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v7.33';
+const VERSION = 'v7.34';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -2945,12 +2945,20 @@ function normalizar(d){
   r.salud = nuevaSalud(r.salud || {});
   r.bloques = nuevosBloques(r.bloques || {});
   r.agenda = {eventos: Array.isArray((r.agenda || {}).eventos) ? r.agenda.eventos : []};
-  r.agenda.eventos.forEach(arreglarDescEv);   // 6.27: descripciones importadas con etiquetas
+  r.agenda.eventos.forEach(e => { try{ arreglarDescEv(e); }catch(x){ console.warn(x); } });   // 6.27: descripciones importadas con etiquetas
   return r;
 }
 function cargar(){
-  try{ const d = JSON.parse(localStorage.getItem(CLAVE)); if(d) return normalizar(d); }catch(e){}
-  return vacio();
+  let s = null;
+  try{ s = localStorage.getItem(CLAVE); }catch(e){}
+  if(!s) return vacio();
+  try{ const d = JSON.parse(s); return d ? normalizar(d) : vacio(); }
+  catch(e){   // 7.34: si algo falla al leerlos, se guarda el original aparte y se usan tal cual: nunca se empieza de cero
+    console.error('Amable Life: fallo al cargar los datos', e);
+    try{ localStorage.setItem('equilibra.copiaFallo', s); }catch(x){}
+    try{ const d = JSON.parse(s); if(d && d.v === 2) return Object.assign(vacio(), d); }catch(x){}
+    return vacio();
+  }
 }
 function guardar(){
   try{ localStorage.setItem(CLAVE, JSON.stringify(D)); }catch(e){ aviso('No se pudo guardar en este navegador'); }
@@ -7328,14 +7336,15 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.ge
 /* 6.27 (Gustavo: «el texto importado se ve con <b>, <br>…»): algunas descripciones importadas (TickTick, .ics) traían HTML
    guardado como texto. Se pasa a descripción con formato (descH) y el texto queda limpio. No cambia «mod»: cada aparato lo
    arregla igual al cargar. */
-const DESC_HTML = /<\/?(b|i|u|br|span|p|div|ul|ol|li|a|strong|em|font)\b[^>]*>/i;
 function htmlATexto(h){
   const t = document.createElement('template');
   t.innerHTML = String(h).replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|p|li)>/gi, '\n');
   return (t.content.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
 }
 function arreglarDescEv(e){
-  if(!e || e.descH || typeof e.desc !== 'string' || !DESC_HTML.test(e.desc)) return;
+  // 7.34: la expresión va aquí dentro. Fuera, como const, aún no existía al cargar los datos y la app arrancaba vacía.
+  const conEtiquetas = /<\/?(b|i|u|br|span|p|div|ul|ol|li|a|strong|em|font)\b[^>]*>/i;
+  if(!e || e.descH || typeof e.desc !== 'string' || !conEtiquetas.test(e.desc)) return;
   try{ e.descH = limpiarHTML(e.desc).replace(/^(\s|<br>|<(b|i|u)>(<br>)?<\/(b|i|u)>)+/, ''); e.desc = htmlATexto(e.desc).slice(0, 2000); }catch(x){}
 }
 function limpiarHTML(h){
@@ -10060,21 +10069,24 @@ function fusionar(local, remoto){
    (la pantalla de arranque) no se volvía a pintar, y se veía lo viejo hasta cambiar de pantalla. Ahora se pinta en cualquier pantalla,
    y solo se sube a la nube si aquí había algo que allí no estaba. */
 async function traerNube(){
-  if(!nube.ref || nube.sincronizando) return;
+  if(!nube.ref || nube.sincronizando || unionFin) return;   // 7.34: mientras se pregunta qué datos usar, no se junta nada
   nube.sincronizando = true;
+  const ref = nube.ref;
   try{
-    const doc = await nube.ref.get(), r = doc.exists ? doc.data() : null;
+    const doc = await ref.get(), r = doc.exists ? doc.data() : null;
+    if(ref !== nube.ref){ nube.sincronizando = false; return; }   // entretanto se ha cambiado de cuenta
     notaRemota(r);
     const antes = JSON.stringify(D);
     D = fusionar(D, r);
     const ahora = JSON.stringify(D);
     try{ localStorage.setItem(CLAVE, ahora); }catch(e){}
     nube.leido = Date.now(); nube.ok = Date.now();
+    nube.leidaDe = ref.path;   // 7.34: a partir de aquí ya se puede subir
     try{ if(nube.usuario) localStorage.setItem('equilibra.nubeUid', nube.usuario.uid); }catch(e){}
     if(!r || ahora !== JSON.stringify(fusionar(vacio(), r))) await subirNube();
     enviarResumen();
     if(ahora !== antes) pintarDesdeNube();
-  }catch(e){ console.warn(e); errorNube(e, 'leer'); }
+  }catch(e){ console.warn(e); errorNube(e, 'leer'); clearTimeout(nube.tReleer); nube.tReleer = setTimeout(traerNube, 30000); }
   nube.sincronizando = false;
   escucharNube();
 }
@@ -10131,7 +10143,15 @@ let tSubida;
 function programarSubida(){ if(!nube.ref) return; clearTimeout(tSubida); tSubida = setTimeout(subirNube, 700); }
 async function subirNube(){
   if(!nube.ref) return;
+  // 7.34: nunca se sube sin haber leído antes la nube de esta cuenta (si no, un aparato recién abierto podía pisarla)
+  if(nube.leidaDe !== nube.ref.path) return;
   try{
+    if(!hayDatosLocales()){   // 7.34: antes de subir algo vacío, se mira la nube: solo desaparece lo que se ha borrado a propósito
+      const doc = await nube.ref.get(), u = doc.exists ? fusionar(D, doc.data()) : null;
+      if(u && (u.acciones.length || u.revisiones.length || u.agenda.eventos.length)){
+        D = u; try{ localStorage.setItem(CLAVE, JSON.stringify(D)); }catch(e){} pintarDesdeNube();
+      }
+    }
     const actualizado = new Date().toISOString(); nube.subido = actualizado;
     const datos = JSON.stringify(Object.assign({}, D, {actualizado, version: VERSION, aparato: nombreAparato()}));
     if(datos.length > 1000000) throw {code: 'tus datos ocupan demasiado para la nube'};   // límite de Firestore: 1 MB por documento
@@ -11422,9 +11442,8 @@ function importar(inp){
       const d = JSON.parse(lector.result);
       if(!d || !(Array.isArray(d.evaluaciones) || d.v === 2)) throw 0;
       const nd = normalizar(d);
-      if(!confirm(`La copia tiene ${nd.acciones.length} acciones y ${nd.revisiones.length} revisiones. ¿Reemplazar tus datos actuales por la copia?`)) return;
-      nd.borradas = [...new Set([...(D.borradas || []), ...(nd.borradas || [])])];
-      D = nd;
+      if(!confirm(`La copia tiene ${nd.agenda.eventos.length} cosas en el calendario y ${nd.acciones.length} tareas. ¿Juntarla con lo que tienes ahora? No se borra nada.`)) return;
+      D = fusionar(D, nd);   // 7.34: se junta; si algo está en los dos sitios, queda lo cambiado más tarde
       guardar(); aviso('Copia recuperada ✓'); ir('inicio');
     }catch(e){ aviso('Ese archivo no es una copia de Amable Life'); }
   };
