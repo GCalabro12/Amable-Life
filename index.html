@@ -1107,6 +1107,14 @@ html:not(.claro){--marron:#d9a06a}
 .foco-info-x svg{width:18px;height:18px}
 .foco-info ul{margin:6px 0 0;padding-left:18px}
 .foco-info li{margin:4px 0}
+/* 7.57 (Gustavo): en Focus, el enlace al método de bloques de 90 y 20 */
+.foco-90{display:block;width:100%;margin:10px 0 0;padding:0;border:0;background:none;color:var(--tinta);text-align:left;font:inherit;cursor:pointer}
+.foco-90 b{display:block;font-size:14px;font-weight:800;line-height:1.3}
+.foco-90 span{display:block;margin-top:3px;font-size:13px;font-weight:700;color:var(--suave);text-decoration:underline;text-underline-offset:3px}
+.foco-90:hover span{color:var(--tinta)}
+.hoja-90 h3{font-size:15px;font-weight:800;margin:14px 0 4px}
+.hoja-90 ul{margin:6px 0 2px;padding-left:20px}
+.hoja-90 li{margin:4px 0}
 /* 5.46 (Gustavo): la tarea en la que estás, con un reborde punteado que se va moviendo */
 .prox.foco-g.foco-1{position:relative}
 .foco-hormigas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -2891,7 +2899,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v7.56';
+const VERSION = 'v7.57';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3715,7 +3723,8 @@ function quitarActAhora(i){ bDia = 0; bSel = bloqueAhora(); if(bSel >= 0) borrar
 function seccionAhora(pip){
   const c = bloqueAhora(), m = minutosHoy();
   if(c < 0) return `<section class="ahora-blk fuera"><div class="ah-cab"><span class="ah-reloj">${m >= 1320 ? '🌙' : '🌅'}</span><div><b>${m >= 1320 ? 'Hora de descansar' : 'Tu día empieza a las 5:30'}</b><small>Los bloques van de 5:30 a 22:00</small></div></div>
-    <button class="link" onclick="ir('dia')">Planificar los bloques →</button></section>`;
+    <button class="link" onclick="ir('dia')">Planificar los bloques →</button>
+    <button type="button" class="foco-90" onclick="abrirPorque90()"><b>Trabajar en bloques de 90 minutos y descansos de 20 minutos</b><span>Por qué trabajar en bloques de 90 y 20</span></button></section>`;
   const b = BLOQUES[c], acts = actsDe(hoyK(), c), comp = compVigente();
   const fila = (a, i, grande) => {
     const x = a.acc && D.acciones.find(z => z.id === a.acc), ar = x && areaDe(x.area), ok = hechaAct(a);
@@ -3745,6 +3754,7 @@ function seccionAhora(pip){
       <div class="cuenta-col"><span class="cuenta-txt cuenta-txt-arr">min para acabar el bloque</span><span class="cuenta-txt cuenta-hora">de ${hm(b.ini)} a ${hm(b.fin)}</span><span class="cuenta-atras" data-fin="${b.fin}">${fmtCuenta(b.fin)}</span>
         <button class="tic-btn ${ticOn ? 'on' : ''}" id="btn-tic" onclick="alternarTic()" aria-pressed="${ticOn}">${ticOn ? '🔊' : '🔇'} Tic-tac</button></div>
       <div class="aro-col"><span class="disco aro grande" style="--p:${p}" data-ini="${b.ini}" data-fin="${b.fin}" aria-hidden="true">${FLECHA_ARO}</span></div></div>
+    <button type="button" class="foco-90" onclick="abrirPorque90()"><b>Trabajar en bloques de 90 minutos y descansos de 20 minutos</b><span>Por qué trabajar en bloques de 90 y 20</span></button>
   </section>
   <section class="ahora-blk foco-b foco-b2" data-drop="ahora">
     <div class="foco-tit-fila"><h2 class="foco-tit">Estoy focus con${pend.length ? PUNTOS_FOCO : PUNTOS_QUIETOS}</h2>${hayFlotante() ? `<button class="btn-flot" type="button" onclick="abrirFlotante()">Ventana flotante</button>` : ''}</div>
@@ -3772,6 +3782,28 @@ function seccionAhora(pip){
     ${pip ? compromisoHTML(pend) : ''}
     ${acts.length < MAX_ACT ? `<button class="btn sec ancho btn-bloque" style="margin-top:12px" onclick="abrirNueva(null, true)">＋ Añadir tarea</button>` : ''}
   </section>${proximaHTML()}${hechasBloqueHTML(c)}`;
+}
+/* 7.57 (Gustavo): el método de bloques de 90 y 20, explicado por Huberman, desde Focus */
+function abrirPorque90(){
+  mostrarHoja(`<div class="hoja-90">
+    <div class="hoja-cab"><h2>Por qué trabajar en bloques de 90 y 20</h2></div>
+    <p class="peq suave">Lo explica el neurocientífico Andrew Huberman: el cerebro no mantiene la misma atención durante toda la jornada. Trabaja en ciclos de unos 90 minutos, los mismos que marcan las fases del sueño por la noche.</p>
+    <h3>Un ritmo de hora y media</h3>
+    <p>Amable Life divide el día en bloques de 90 minutos (1,5 h). No es un capricho: es la medida que mejor aguanta la atención sin forzarla.</p>
+    <h3>El cóctel del enfoque</h3>
+    <p>Para entrar y sostener la atención profunda, el cerebro libera tres sustancias: la <b>noradrenalina</b> (alerta y energía), la <b>acetilcolina</b> (marca en qué estás) y la <b>dopamina</b> (ganas de seguir).</p>
+    <h3>La curva del bloque</h3>
+    <ul>
+      <li><b>0 a 15 minutos: la fricción de entrada.</b> Estás disperso, incómodo, con ganas de mirar el móvil. Es normal: los circuitos del foco están calentando.</li>
+      <li><b>15 a 75 minutos: el túnel.</b> La acetilcolina y la dopamina se estabilizan y entras en foco profundo sin esfuerzo.</li>
+      <li><b>75 a 90 minutos: la fatiga.</b> Las reservas empiezan a agotarse. Forzar dos o tres horas seguidas no da más: sube el cortisol y aparecen los errores.</li>
+    </ul>
+    <h3>El descanso de 20 minutos</h3>
+    <p>Al acabar el bloque, para de verdad. Nada de leer noticias, correos o redes: eso sigue gastando acetilcolina y dopamina. Camina sin el móvil, mira por la ventana a lo lejos, bebe agua o cierra los ojos. En esos 20 minutos las reservas se recargan.</p>
+    <h3>Cuántos bloques al día</h3>
+    <p>Para el trabajo que de verdad exige, Huberman recomienda un máximo de 2 o 3 bloques al día. Los demás, para lo ligero.</p>
+    <p class="peq suave">En Focus tienes el bloque de ahora, su cuenta atrás y sus tareas: la app te marca el trabajo; el descanso lo pones tú.</p>
+  </div>`, '#e2456b');
 }
 /* 4.59 (Gustavo): lo del calendario ya no sale dentro del recuadro (distrae): debajo, «Próxima tarea prioritaria» con la bandera
    roja: la tarea del calendario sin hacer que toca antes, de más prioridad (alta, media, baja) y, entre iguales, la más temprana.
