@@ -2928,7 +2928,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v7.60';
+const VERSION = 'v7.61';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3840,7 +3840,7 @@ function abrirPorque90(){
 /* ---------- Tareas en Bloques Ultradianos (90 / 20) ---------- */
 const CLAVE_ULTRA = 'equilibra.ultra';
 const ULTRA_DURS = [90, 60, 45];
-let ult = null, ultPararEn = 0;
+let ult = null, ultPararEn = 0, ultTimerFin = null;
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const ultZona = (u, hecho) => { const t = u.dur * 60000; return hecho < t / 6 ? 'calentando' : hecho < t * 5 / 6 ? 'profundo' : 'cierre'; };
 const ultFaseNombre = z => z === 'calentando' ? 'Calentando motores' : z === 'profundo' ? 'Enfoque profundo' : 'Cierre de ciclo';
@@ -3857,7 +3857,12 @@ function ultLeer(){
   if(!['listo', 'trabajo', 'descanso'].includes(x.fase)) x.fase = 'listo';
   x.pausa = !!x.pausa;
   const ahora = Date.now();
-  if(x.fase === 'trabajo' && !x.pausa && x.fin && ahora >= x.fin){ x.hechos = Math.min(3, x.hechos + 1); x.fase = 'listo'; x.fin = null; }
+  if(x.fase === 'trabajo' && !x.pausa && x.fin && ahora >= x.fin){
+    x.hechos = Math.min(3, x.hechos + 1);
+    const finDesc = x.fin + 20 * 60000;
+    if(ahora < finDesc){ x.fase = 'descanso'; x.ini = x.fin; x.fin = finDesc; }   // 7.61: al volver dentro de los 20 min, se ve el descanso que queda
+    else { x.fase = 'listo'; x.fin = null; }
+  }
   else if(x.fase === 'descanso' && !x.pausa && x.fin && ahora >= x.fin){ x.fase = 'listo'; x.fin = null; }
   return x;
 }
@@ -3887,35 +3892,54 @@ function ultEmpezar(){
   const u = ultDatos();
   if(u.hechos >= 3){ aviso('Ya has cumplido los 3 bloques de hoy'); return; }
   if(bloqueAhora() < 0){ aviso(`El modo focus solo se puede usar de ${hm(focoHorario.ini)} a ${hm(focoHorario.fin)}`); return; }
+  try{ if(hayAvisosWeb() && Notification.permission === 'default') Notification.requestPermission(); }catch(e){}   // 7.61: para avisar con la app en segundo plano
   const ahora = Date.now();
   u.fase = 'trabajo'; u.pausa = false; u.restante = 0; u.ini = ahora; u.fin = ahora + u.dur * 60000;
-  ultGuardar(); audio(); abrirUltra();
+  ultGuardar(); audio(); ultProgramarFin(); abrirUltra();
 }
 function ultDur(d){ const u = ultDatos(); if(u.fase !== 'listo') return; u.dur = d; ultGuardar(); abrirUltra(); }
 function ultPausar(){
   const u = ultDatos(); if(u.fase !== 'trabajo' && u.fase !== 'descanso') return;
-  if(!u.pausa){ u.restante = Math.max(0, u.fin - Date.now()); u.pausa = true; }
-  else { u.fin = Date.now() + u.restante; u.pausa = false; }
+  if(!u.pausa){ u.restante = Math.max(0, u.fin - Date.now()); u.pausa = true; clearTimeout(ultTimerFin); }
+  else { u.fin = Date.now() + u.restante; u.pausa = false; ultProgramarFin(); }
   ultGuardar(); abrirUltra();
 }
 function ultParar(){
   const u = ultDatos();
   if(Date.now() - ultPararEn > 3000){ ultPararEn = Date.now(); aviso('Toca «Terminar» otra vez para dejarlo'); return; }
-  u.fase = 'listo'; u.pausa = false; u.restante = 0; u.fin = null; u.ini = null; ultGuardar(); abrirUltra(); aviso('Bloque terminado');
+  u.fase = 'listo'; u.pausa = false; u.restante = 0; u.fin = null; u.ini = null; ultGuardar(); clearTimeout(ultTimerFin); abrirUltra(); aviso('Bloque terminado');
 }
 function ultSaltar(){
   const u = ultDatos(); if(u.fase !== 'descanso') return;
-  u.fase = 'listo'; u.pausa = false; u.restante = 0; u.fin = null; u.ini = null; ultGuardar(); abrirUltra();
+  u.fase = 'listo'; u.pausa = false; u.restante = 0; u.fin = null; u.ini = null; ultGuardar(); clearTimeout(ultTimerFin); abrirUltra();
 }
 function campanaUltra(){ nota(ESCALA[7], 0, .16, 1.8, true); nota(ESCALA[9], .18, .12, 2.2, false); }
+/* 7.61: aviso del sistema al acabar el bloque o el descanso, aunque la app esté en segundo plano */
+function ultNotif(titulo, cuerpo, tag){
+  try{
+    if(!hayAvisosWeb() || Notification.permission !== 'granted') return;
+    if(document.visibilityState === 'visible' && document.hasFocus()) return;   // si lo estás mirando, ya lo ves en la app
+    const op = {body: cuerpo, icon: 'img/icono-life-192.png', badge: 'img/icono-life-192.png', tag: tag, lang: 'es', data: {tipo: 'ultra'}};
+    if(navigator.serviceWorker && navigator.serviceWorker.ready) navigator.serviceWorker.ready.then(r => r.showNotification(titulo, op)).catch(() => { try{ new Notification(titulo, op); }catch(e){} });
+    else { try{ new Notification(titulo, op); }catch(e){} }
+  }catch(e){}
+}
+/* 7.61: un temporizador exacto para el final, aunque la pestaña esté en segundo plano */
+function ultProgramarFin(){
+  clearTimeout(ultTimerFin); ultTimerFin = null;
+  const u = ult; if(!u || u.fase === 'listo' || u.pausa || !u.fin) return;
+  ultTimerFin = setTimeout(ultTick, Math.max(200, u.fin - Date.now() + 100));
+}
 function ultTick(){
   const u = ultDatos();
   if(u.fase === 'trabajo' && !u.pausa && u.fin && Date.now() >= u.fin){
     u.hechos = Math.min(3, u.hechos + 1); u.fase = 'descanso'; u.pausa = false; u.ini = Date.now(); u.fin = Date.now() + 20 * 60000;
-    syncUltraDia(u.hechos); ultGuardar(); campanaUltra(); if(document.querySelector('#hoja .ultra')) abrirUltra(); ultPintar(); return;
+    syncUltraDia(u.hechos); ultGuardar(); campanaUltra(); ultNotif('Bloque completado', 'Recarga Neural: 20 minutos de descanso.', 'ultra-bloque'); ultProgramarFin(); if(document.querySelector('#hoja .ultra')) abrirUltra(); ultPintar(); return;
   }
   if(u.fase === 'descanso' && !u.pausa && u.fin && Date.now() >= u.fin){
-    u.fase = 'listo'; u.fin = null; u.ini = null; ultGuardar(); campanaUltra(); if(u.hechos >= 3) sonarFinal(); if(document.querySelector('#hoja .ultra')) abrirUltra(); ultPintar(); return;
+    u.fase = 'listo'; u.fin = null; u.ini = null; ultGuardar(); campanaUltra();
+    ultNotif(u.hechos >= 3 ? 'Trabajo profundo del día cumplido' : 'Recarga Neural terminada', u.hechos >= 3 ? 'Has completado los 3 bloques de hoy.' : 'Cuando quieras, empieza otro bloque.', 'ultra-descanso');
+    clearTimeout(ultTimerFin); if(u.hechos >= 3) sonarFinal(); if(document.querySelector('#hoja .ultra')) abrirUltra(); ultPintar(); return;
   }
   ultPintar();
 }
@@ -12048,6 +12072,8 @@ addEventListener('growpanel-listo', enviarResumen);
   iniciarNube();
   iniciarSalud();
   setInterval(ultTick, 500);
+  setTimeout(() => { ultDatos(); ultProgramarFin(); }, 1200);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') ultTick(); });
   setTimeout(apuntarApp, 3000);
   // la barra de abajo siempre en el borde visible (en algún móvil quedaba por debajo de la pantalla)
   const ajustarNav = () => {
