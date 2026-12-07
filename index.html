@@ -2928,7 +2928,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v7.63';
+const VERSION = 'v7.64';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -2976,7 +2976,7 @@ const nuevaSalud = (x = {}) => Object.assign({}, SALUD_DEF, {days:{}, pasos:{}},
 /* Bloques de tiempo (venidos de Amable PC): días → bloque → hasta 3 actividades {t, d, acc} */
 const BLOQUES_DEF = {days:{}, startVoice:true, remindOn:true, remindMin:5, sleepOn:true, sleepMin:1320, sleepDone:'', ultimo:null, mod:null};
 const nuevosBloques = (x = {}) => Object.assign({}, BLOQUES_DEF, {days:{}}, x);
-const vacio = () => ({v:2, niveles:{}, detalle:{}, comentarios:{}, nivelesMod:null, revisiones:[], acciones:[], borradas:[], salud: nuevaSalud(), bloques: nuevosBloques(), agenda: {eventos: []}, ultra: {dia: '', hechos: 0}});
+const vacio = () => ({v:2, niveles:{}, detalle:{}, comentarios:{}, nivelesMod:null, revisiones:[], acciones:[], borradas:[], salud: nuevaSalud(), bloques: nuevosBloques(), agenda: {eventos: []}, ultra: {dia: '', hechos: 0}, focoHorario: {ini: 330, fin: 1320, mod: ''}});
 const nivelDeNota = n => n <= 4 ? 'mas' : n <= 7 ? 'una' : 'bien';
 /* Pasa los datos de v1 (notas del 1 al 10 y acciones por semana) al formato nuevo */
 function migrar(d){
@@ -2999,6 +2999,8 @@ function normalizar(d){
   r.bloques = nuevosBloques(r.bloques || {});
   r.agenda = {eventos: Array.isArray((r.agenda || {}).eventos) ? r.agenda.eventos : []};
   r.ultra = (r.ultra && typeof r.ultra === 'object') ? {dia: String(r.ultra.dia || ''), hechos: Math.max(0, Math.min(3, Number(r.ultra.hechos) || 0))} : {dia: '', hechos: 0};
+  const ff = r.focoHorario;
+  r.focoHorario = (ff && Number.isFinite(ff.ini) && Number.isFinite(ff.fin) && ff.ini >= 0 && ff.fin <= 1439 && ff.fin - ff.ini >= 90) ? {ini: ff.ini, fin: ff.fin, mod: String(ff.mod || '')} : {ini: 330, fin: 1320, mod: ''};
   r.agenda.eventos.forEach(e => { try{ arreglarDescEv(e); }catch(x){ console.warn(x); } });   // 6.27: descripciones importadas con etiquetas
   return r;
 }
@@ -3006,7 +3008,13 @@ function cargar(){
   let s = null;
   try{ s = localStorage.getItem(CLAVE); }catch(e){}
   if(!s) return vacio();
-  try{ const d = JSON.parse(s); return d ? normalizar(d) : vacio(); }
+  try{
+    const d = JSON.parse(s);
+    if(d && d.v === 2 && !d.focoHorario){
+      try{ const lf = JSON.parse(localStorage.getItem('equilibra.focoHorario') || 'null'); if(lf && Number.isFinite(lf.ini) && Number.isFinite(lf.fin) && lf.fin - lf.ini >= 90) d.focoHorario = {ini: lf.ini, fin: lf.fin, mod: ''}; }catch(x){}
+    }
+    return d ? normalizar(d) : vacio();
+  }
   catch(e){   // 7.34: si algo falla al leerlos, se guarda el original aparte y se usan tal cual: nunca se empieza de cero
     console.error('Amable Life: fallo al cargar los datos', e);
     try{ localStorage.setItem('equilibra.copiaFallo', s); }catch(x){}
@@ -4017,11 +4025,14 @@ function guardarHorarioFoco(){
   const ini = parse(document.getElementById('hf-ini')?.value), fin = parse(document.getElementById('hf-fin')?.value);
   if(ini == null || fin == null){ msg('Escribe una hora válida'); return; }
   if(fin - ini < 90){ msg('Tiene que haber al menos 90 minutos entre el inicio y el final'); return; }
-  focoHorario = {ini, fin};
-  try{ localStorage.setItem('equilibra.focoHorario', JSON.stringify(focoHorario)); }catch(e){}
+  const mod = ahoraISO();
+  focoHorario = {ini, fin, mod};
+  D.focoHorario = {ini, fin, mod};
+  try{ localStorage.setItem('equilibra.focoHorario', JSON.stringify({ini, fin})); }catch(e){}
   rehacerBloques();
   if(bSel != null && bSel >= BLOQUES.length) bSel = BLOQUES.length - 1;
   bUltimo = null;
+  guardar();
   cerrarHoja();
   if(vista === 'inicio' || vista === 'dia') render();
   aviso('Horario de Focus actualizado');
@@ -9508,11 +9519,13 @@ function avisarEventos(){
 /* 7.59 (Gustavo): el horario del periodo de Focus se puede cambiar; se guarda en equilibra.focoHorario */
 const FOCO_HORARIO_DEF = {ini: 330, fin: 1320};
 let focoHorario = (() => {
+  const f = D && D.focoHorario;
+  if(f && Number.isFinite(f.ini) && Number.isFinite(f.fin) && f.ini >= 0 && f.fin <= 1439 && f.fin - f.ini >= 90) return {ini: f.ini, fin: f.fin, mod: f.mod || ''};
   try{
     const x = JSON.parse(localStorage.getItem('equilibra.focoHorario') || 'null');
-    if(x && Number.isFinite(x.ini) && Number.isFinite(x.fin) && x.ini >= 0 && x.fin <= 1439 && x.fin - x.ini >= 90) return {ini: x.ini, fin: x.fin};
+    if(x && Number.isFinite(x.ini) && Number.isFinite(x.fin) && x.ini >= 0 && x.fin <= 1439 && x.fin - x.ini >= 90) return {ini: x.ini, fin: x.fin, mod: ''};
   }catch(e){}
-  return {ini: FOCO_HORARIO_DEF.ini, fin: FOCO_HORARIO_DEF.fin};
+  return {...FOCO_HORARIO_DEF, mod: ''};
 })();
 let BLOQUES = [];
 function rehacerBloques(){
@@ -9520,6 +9533,15 @@ function rehacerBloques(){
   for(let m = focoHorario.ini; m < focoHorario.fin; m += 90) BLOQUES.push({ini: m, fin: Math.min(m + 90, focoHorario.fin)});
 }
 rehacerBloques();
+/* 7.64: si el horario de Focus llega cambiado de otro aparato, se aplica sin recargar */
+function aplicarHorarioFoco(){
+  const f = D.focoHorario;
+  if(!f || (f.ini === focoHorario.ini && f.fin === focoHorario.fin)) return;
+  focoHorario = {ini: f.ini, fin: f.fin, mod: f.mod || ''};
+  rehacerBloques();
+  if(bSel != null && bSel >= BLOQUES.length) bSel = BLOQUES.length - 1;
+  bUltimo = null;
+}
 const MAX_ACT = 3;
 /* Fecha y hora (Gustavo, 3.95, como en TickTick): formato 24/12 h, semana desde el lunes o el domingo, calendario adicional,
    números de semana y la zona del reloj. Se guardan en este aparato (localStorage equilibra.fecha). */
@@ -10393,6 +10415,10 @@ function fusionar(local, remoto){
   const ul = local.ultra || {dia: '', hechos: 0}, ur = remoto.ultra || {dia: '', hechos: 0};
   const ug = ul.dia === ur.dia ? {dia: ul.dia, hechos: Math.max(ul.hechos || 0, ur.hechos || 0)} : (ur.dia > ul.dia ? ur : ul);
   r.ultra = {dia: ug.dia || '', hechos: Math.max(0, Math.min(3, ug.hechos || 0))};
+  // 7.64: el horario de Focus va con los datos; gana el último que se cambió
+  const fh = local.focoHorario || {ini: 330, fin: 1320, mod: ''}, fhr = remoto.focoHorario || {ini: 330, fin: 1320, mod: ''};
+  const fhGana = (fhr.mod || '') > (fh.mod || '') ? fhr : fh;
+  r.focoHorario = {ini: fhGana.ini, fin: fhGana.fin, mod: fhGana.mod || ''};
   return r;
 }
 /* Gustavo (4.04, «no se actualizan tareas en mi móvil»): al abrir, lo de la nube se unía con lo de aquí pero el Calendario
@@ -10408,6 +10434,7 @@ async function traerNube(){
     notaRemota(r);
     const antes = JSON.stringify(D);
     D = fusionar(D, r);
+    aplicarHorarioFoco();
     const ahora = JSON.stringify(D);
     try{ localStorage.setItem(CLAVE, ahora); }catch(e){}
     nube.leido = Date.now(); nube.ok = Date.now();
@@ -10456,6 +10483,7 @@ function escucharNube(){
     const r = doc.data(); notaRemota(r); if(!r || r.actualizado === nube.subido) return;
     const antes = JSON.stringify(D);
     D = fusionar(D, r);
+    aplicarHorarioFoco();
     if(JSON.stringify(D) === antes) return;
     try{ localStorage.setItem(CLAVE, JSON.stringify(D)); }catch(e){}
     nube.ok = Date.now(); nube.leido = Date.now();
@@ -10522,7 +10550,7 @@ async function subirNube(){
     if(!hayDatosLocales()){   // 7.34: antes de subir algo vacío, se mira la nube: solo desaparece lo que se ha borrado a propósito
       const doc = await nube.ref.get(), u = doc.exists ? fusionar(D, doc.data()) : null;
       if(u && (u.acciones.length || u.revisiones.length || u.agenda.eventos.length)){
-        D = u; try{ localStorage.setItem(CLAVE, JSON.stringify(D)); }catch(e){} pintarDesdeNube();
+        D = u; aplicarHorarioFoco(); try{ localStorage.setItem(CLAVE, JSON.stringify(D)); }catch(e){} pintarDesdeNube();
       }
     }
     const actualizado = new Date().toISOString(); nube.subido = actualizado;
