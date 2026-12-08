@@ -1143,6 +1143,11 @@ html:not(.claro){--marron:#d9a06a}
 .ult-dur{display:flex;gap:8px;margin:10px 0 12px;flex-wrap:wrap}
 .ult-sug{margin:4px 0 14px;padding-left:20px}
 .ult-sug li{margin:4px 0}
+/* 7.73 (Gustavo): pausa de consolidación al acabar un bloque de Focus */
+.consol-cuenta{font-size:64px;font-weight:800;text-align:center;margin:12px 0 0;line-height:1;font-variant-numeric:tabular-nums}
+.consol-sub{text-align:center;color:var(--suave);font-weight:700;margin:0 0 14px}
+.consol-info{margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(var(--bl),.05);font-size:14px;line-height:1.45}
+.consol-info p{margin:6px 0}
 /* 5.46 (Gustavo): la tarea en la que estás, con un reborde punteado que se va moviendo */
 .prox.foco-g.foco-1{position:relative}
 .foco-hormigas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -2928,7 +2933,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v7.72';
+const VERSION = 'v7.73';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -5026,7 +5031,7 @@ document.addEventListener('mousedown', ev => {
 }, true);
 // al soltar fuera de la ventana, ese clic no la cierra
 addEventListener('click', ev => { if(Date.now() - redimFin < 400){ ev.stopPropagation(); ev.preventDefault(); } }, true);
-function cerrarHoja(){ if($('#hoja[data-voz]')) vozParar(); if(typeof regCerrarPop === 'function') regCerrarPop(); if(alarmaGain) pararAlarma(); hojaAbierta = null; const h = $('#hoja'); if(h){ h.id = ''; h.classList.remove('ver'); setTimeout(() => h.remove(), 300); } }
+function cerrarHoja(){ if(window.consolT){ clearInterval(window.consolT); window.consolT = null; } if($('#hoja[data-voz]')) vozParar(); if(typeof regCerrarPop === 'function') regCerrarPop(); if(alarmaGain) pararAlarma(); hojaAbierta = null; const h = $('#hoja'); if(h){ h.id = ''; h.classList.remove('ver'); setTimeout(() => h.remove(), 300); } }
 const cerrarPetalo = cerrarHoja;
 /* La cruz (y tocar fuera) cierra cada hoja como su propio botón de salir */
 /* 6.49 (Gustavo): al tocar fuera de la ventana de crear o editar (calendario y tareas) ya no se cierra, para no perder lo escrito:
@@ -9877,6 +9882,7 @@ function bloquesTick(){
   if(!archivoT) archivarHechas();
   if(c !== bUltimo){
     const primeraVez = bUltimo === null;
+    const previo = bUltimo, kPrev = claveDia(new Date()), actsPrev = (!primeraVez && previo >= 0) ? actsDe(kPrev, previo).length : 0;
     recordarDesde = Date.now();
     const movidas = arrastrar(c);
     if(movidas || c >= 0) guardarBloques();
@@ -9888,6 +9894,10 @@ function bloquesTick(){
     }
     if(vista === 'dia' && bDia === 0 && bSel === bUltimo && c >= 0) bSel = c;
     bUltimo = c;
+    // 7.73: al acabar un bloque con tareas, proponer la pausa de consolidación (salvo que el 90/20 esté en marcha)
+    if(!primeraVez && previo >= 0 && actsPrev && vista === 'inicio' && !$('#hoja') && !pausa.tareas && ultDatos().fase === 'listo'){
+      setTimeout(() => { if(!$('#hoja') && vista === 'inicio' && !pausa.tareas && ultDatos().fase === 'listo') proponerConsolidacion(); }, 900);
+    }
     if(vista === 'inicio' && (movidas || !primeraVez)) refrescarFocus();
     pintarFlotante();
   }
@@ -9905,6 +9915,30 @@ function bloquesTick(){
     setTimeout(() => hablar(`Son las ${hm(hD)}. Es hora de apagar las pantallas e ir a dormir. ¡Buenas noches!`, 'tareas'), 900);
   }
   if(vista === 'dia' && !$('#hoja') && !(document.activeElement && (document.activeElement.id === 'b-nueva' || document.activeElement.classList.contains('blk-barra')))) rerenderDia();
+}
+/* 7.73 (Gustavo): pausa de consolidación al acabar un bloque de Focus */
+function proponerConsolidacion(){
+  if($('#hoja')) return;
+  mostrarHoja(`<div class="hoja-cab"><h2>Pausa de consolidación <button type="button" class="foco-i" aria-label="Por qué esta pausa" aria-expanded="false" onclick="consolInfo(this)">${ICO_INFO}</button></h2></div>
+    <p class="peq suave">Al acabar el bloque, 10 segundos en silencio con los ojos cerrados antes de seguir.</p>
+    <div class="consol-info" id="consol-info" hidden><b>¿Para qué sirve?</b><p>Al parar en silencio, el hipocampo repite lo que acabas de aprender (<i>neural replay</i>) y lo consolida en la memoria.</p><p>Funciona después de estudiar o practicar algo: cierra los ojos, no mires pantallas y no hagas nada. Con 10 segundos basta para empezar; el descanso que venga después ayuda a fijarlo.</p></div>
+    <p class="consol-cuenta" id="consol-cuenta">10</p><p class="consol-sub">segundos</p>
+    <div class="ed-bots"><button class="btn prim" onclick="empezarConsolidacion()">Empezar</button><button class="btn sec" onclick="cerrarHoja()">Saltar</button></div>`, '#f7c35b');
+}
+function consolInfo(btn){
+  const x = document.getElementById('consol-info'); if(!x) return;
+  x.hidden = !x.hidden; if(btn) btn.setAttribute('aria-expanded', String(!x.hidden));
+}
+function empezarConsolidacion(){
+  let n = 10;
+  const p = document.getElementById('consol-cuenta'); if(p) p.textContent = n;
+  const bots = document.querySelector('#hoja .ed-bots'); if(bots) bots.style.visibility = 'hidden';
+  if(window.consolT) clearInterval(window.consolT);
+  window.consolT = setInterval(() => {
+    n--;
+    const e = document.getElementById('consol-cuenta'); if(e) e.textContent = Math.max(0, n);
+    if(n <= 0){ clearInterval(window.consolT); window.consolT = null; cerrarHoja(); aviso('Pausa de consolidación hecha', 3500); }
+  }, 1000);
 }
 
 /* ---------- Salud: pasos, agua y movimiento (venido de Amable PC) ---------- */
