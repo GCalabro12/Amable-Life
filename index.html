@@ -1181,6 +1181,7 @@ html:not(.claro) .ult-aviso-descanso{background:#332d1c;color:#f0e2b0}
 .pip-ult-bots .btn{padding:4px 8px;font-size:11px;border-radius:8px}
 .ult-zonas .z-ent,.ult-zonas .z-fat{color:#d64545}
 .ult-zonas .z-tun{color:#1f9d55}
+.ult-zonas .z-desc{left:50%;color:var(--suave)}
 .foco-ult-tit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:800;margin:0 0 2px}
 .ultra-inline .ult-circulos{margin:10px 0 0}
 .ult-rima{font-size:13px;font-weight:700;color:var(--suave);text-align:center;margin:2px 0 6px}
@@ -2980,7 +2981,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v7.88';
+const VERSION = 'v7.89';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3930,8 +3931,8 @@ function abrirPorque90(){
 /* ---------- Tareas en Bloques Ultradianos (90 / 20) ---------- */
 const CLAVE_ULTRA = 'equilibra.ultra';
 const ULTRA_DURS = [90, 60, 45];
-let ult = null, ultPararEn = 0, ultTimerFin = null;
-let ultDescansoPref = 20; try{ ultDescansoPref = Number(localStorage.getItem('equilibra.ultraDescanso')) === 10 ? 10 : 20; }catch(e){}
+let ult = null, ultPararEn = 0, ultTimerFin = null, ultZonaDicha = '';
+let ultDescansoPref = 10; try{ ultDescansoPref = Number(localStorage.getItem('equilibra.ultraDescanso')) === 20 ? 20 : 10; }catch(e){}
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const ultZona = (u, hecho) => { const t = u.dur * 60000; return hecho < t / 6 ? 'calentando' : hecho < t * 5 / 6 ? 'profundo' : 'cierre'; };
 const ultFaseNombre = z => z === 'calentando' ? 'Ahora estás en la fase de entrada' : z === 'profundo' ? 'Ahora estás en la fase de túnel' : 'Ahora estás en la fase de fatiga';
@@ -3998,8 +3999,14 @@ function ultGuardar(sync){
   D.ultraSesion = Object.assign({}, ult, {mod: ult.mod});
   guardar();
 }
-function ultEstadoTexto(u){
-  if(u.fase === 'trabajo'){
+function ultAvisarFase(u){
+  if(!u || u.fase !== 'trabajo' || u.pausa || !u.fin) return;
+  const hecho = u.dur * 60000 - Math.max(0, u.fin - Date.now()), z = ultZona(u, hecho);
+  if(z === ultZonaDicha) return;
+  ultZonaDicha = z;
+  hablar('Ahora entras en la fase de ' + (z === 'calentando' ? 'fricción de entrada' : z === 'profundo' ? 'túnel' : 'fatiga') + '.', 'tareas');
+}
+function ultEstadoTexto(u){  if(u.fase === 'trabajo'){
     const total = u.dur * 60000, rest = u.pausa ? u.restante : Math.max(0, u.fin - Date.now()), z = ultZona(u, total - rest);
     return (u.pausa ? 'En pausa · ' : ultFaseNombre(z) + ' · ') + mmss(rest);
   }
@@ -4015,8 +4022,8 @@ function ultEmpezar(){
   try{ if(hayAvisosWeb() && Notification.permission === 'default') Notification.requestPermission(); }catch(e){}   // 7.61: para avisar con la app en segundo plano
   const ahora = Date.now();
   u.fase = 'trabajo'; u.pausa = false; u.restante = 0; u.ini = ahora; u.fin = ahora + u.dur * 60000;
-  u.descansoElegido = false; u.descansoDur = 20;
-  ultGuardar(); audio(); ultProgramarFin(); cerrarHoja(); const y = window.scrollY; render(); window.scrollTo(0, y); if(pipWin) pintarFlotante();
+  u.descansoElegido = false; u.descansoDur = 20; ultZonaDicha = '';
+  ultGuardar(); audio(); ultAvisarFase(u); ultProgramarFin(); cerrarHoja(); const y = window.scrollY; render(); window.scrollTo(0, y); if(pipWin) pintarFlotante();
 }
 function ultDur(d){ const u = ultDatos(); if(u.fase !== 'listo') return; u.dur = d; ultGuardar(false); abrirUltra(); }
 function ultDurAjuste(d){ const u = ultDatos(); if(u.fase !== 'listo') return; u.dur = d; ultGuardar(false); abrirAjustesUltra(); }
@@ -4039,11 +4046,11 @@ function ultPausar(){
 function ultParar(){
   const u = ultDatos();
   if(Date.now() - ultPararEn > 3000){ ultPararEn = Date.now(); aviso('Toca «Terminar» otra vez para dejarlo'); return; }
-  u.fase = 'listo'; u.pausa = false; u.restante = 0; u.fin = null; u.ini = null; ultGuardar(); clearTimeout(ultTimerFin); const y = window.scrollY; render(); window.scrollTo(0, y); if(pipWin) pintarFlotante(); aviso('Bloque terminado');
+  u.fase = 'listo'; u.pausa = false; u.restante = 0; u.fin = null; u.ini = null; ultZonaDicha = ''; ultGuardar(); clearTimeout(ultTimerFin); const y = window.scrollY; render(); window.scrollTo(0, y); if(pipWin) pintarFlotante(); aviso('Bloque terminado');
 }
 function ultSaltar(){
   const u = ultDatos(); if(u.fase !== 'descanso') return;
-  u.fase = 'listo'; u.pausa = false; u.restante = 0; u.fin = null; u.ini = null; ultGuardar(); clearTimeout(ultTimerFin); const y = window.scrollY; render(); window.scrollTo(0, y); if(pipWin) pintarFlotante();
+  u.fase = 'listo'; u.pausa = false; u.restante = 0; u.fin = null; u.ini = null; ultZonaDicha = ''; ultGuardar(); clearTimeout(ultTimerFin); const y = window.scrollY; render(); window.scrollTo(0, y); if(pipWin) pintarFlotante();
 }
 function campanaUltra(){ nota(ESCALA[7], 0, .16, 1.8, true); nota(ESCALA[9], .18, .12, 2.2, false); }
 /* 7.61: aviso del sistema al acabar el bloque o el descanso, aunque la app esté en segundo plano */
@@ -4064,15 +4071,16 @@ function ultProgramarFin(){
 }
 function ultTick(){
   const u = ultDatos();
+  ultAvisarFase(u);
   if(u.fase === 'trabajo' && !u.pausa && u.fin && Date.now() >= u.fin){
-    u.hechos = Math.min(3, u.hechos + 1); u.fase = 'descanso'; u.pausa = true; u.restante = 0; u.ini = null; u.fin = null;
-    u.descansoElegido = false; u.descansoDur = 20;
-    syncUltraDia(u.hechos); ultGuardar(); campanaUltra(); ultNotif('Bloque completado', 'Elige 10 o 20 minutos de descanso.', 'ultra-bloque'); clearTimeout(ultTimerFin); if(vista === 'inicio'){ const y = window.scrollY; render(); window.scrollTo(0, y); } if(pipWin) pintarFlotante(); ultPintar(); return;
+    u.hechos = Math.min(3, u.hechos + 1); u.fase = 'descanso'; u.pausa = false; u.restante = 0; u.ini = Date.now(); u.fin = Date.now() + ultDescansoPref * 60000;
+    u.descansoElegido = true; u.descansoDur = ultDescansoPref;
+    syncUltraDia(u.hechos); ultGuardar(); campanaUltra(); ultNotif('Bloque completado', `Descanso de ${u.descansoDur} minutos.`, 'ultra-bloque'); ultProgramarFin(); if(vista === 'inicio'){ const y = window.scrollY; render(); window.scrollTo(0, y); } if(pipWin) pintarFlotante(); ultPintar(); hablar(`Ahora entras en modo descanso de ${u.descansoDur} minutos.`, 'tareas'); return;
   }
   if(u.fase === 'descanso' && u.descansoElegido && !u.pausa && u.fin && Date.now() >= u.fin){
     u.fase = 'listo'; u.fin = null; u.ini = null; ultGuardar(); campanaUltra();
     ultNotif(u.hechos >= 3 ? 'Trabajo profundo del día cumplido' : 'Recarga Neural terminada', u.hechos >= 3 ? 'Has completado los 3 bloques de hoy.' : 'Cuando quieras, empieza otro bloque.', 'ultra-descanso');
-    clearTimeout(ultTimerFin); if(u.hechos >= 3) sonarFinal(); if(vista === 'inicio'){ const y = window.scrollY; render(); window.scrollTo(0, y); } if(pipWin) pintarFlotante(); ultPintar(); return;
+    clearTimeout(ultTimerFin); if(u.hechos >= 3) sonarFinal(); if(vista === 'inicio'){ const y = window.scrollY; render(); window.scrollTo(0, y); } if(pipWin) pintarFlotante(); ultPintar(); hablar(u.hechos >= 3 ? 'Has completado los tres bloques de hoy.' : 'Descanso terminado.', 'tareas'); return;
   }
   ultPintar();
 }
@@ -4145,6 +4153,8 @@ function ultraCuerpoHTML(u, circulos = ''){
     cuerpo = `<p class="ult-fase">Recarga Neural</p>
       <p class="ult-tiempo" id="ult-cuenta">${mmss(rest)}</p>
       <div class="ult-barra" role="progressbar" aria-label="Progreso del descanso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ult-barra"><i class="fill" id="ult-fill"></i></div>
+      <div class="ult-eje"><span>0</span><span>${u.descansoDur || 20}</span></div>
+      <div class="ult-zonas"><span class="z-desc">Descanso</span></div>
       <p class="ult-msg">Suelta el foco ${u.descansoDur || 20} minutos. Nada de pantallas: el descanso es parte del método.</p>
       <ul class="ult-sug"><li>Mira un punto lejano por la ventana.</li><li>Camina 10 minutos sin el teléfono.</li><li>Haz un Descanso sin dormir.</li><li>Aprovecha para hidratarte.</li></ul>
       <p class="peq suave">Permite que las vesículas sinápticas se recarguen.</p>
