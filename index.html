@@ -2955,7 +2955,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v7.81';
+const VERSION = 'v7.82';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -9946,12 +9946,6 @@ function bloquesTick(){
     recordarDesde = Date.now();
     const movidas = arrastrar(c);
     if(movidas || c >= 0) guardarBloques();
-    if(!primeraVez && c >= 0 && B.startVoice && !pausa.tareas){
-      const acts = actsDe(claveDia(new Date()), c).filter(a => !hechaAct(a)).map(a => a.t);
-      nota(ESCALA[5], 0, .15, .8, false);
-      setTimeout(() => hablar(`Empieza el bloque de ${hm(BLOQUES[c].ini)} a ${hm(BLOQUES[c].fin)}. ` + (movidas ? (movidas === 1 ? 'Pasa una tarea sin terminar del bloque anterior. ' : `Pasan ${movidas} tareas sin terminar del bloque anterior. `) : '') +
-        (acts.length ? (acts.length === 1 ? 'Tienes planeado: ' : 'Tienes planeadas estas actividades: ') + acts.join('. ') + '.' : 'Todavía no has planificado este bloque.'), 'tareas'), 900);
-    }
     if(vista === 'dia' && bDia === 0 && bSel === bUltimo && c >= 0) bSel = c;
     bUltimo = c;
     // 7.73: al acabar un bloque con tareas, proponer la pausa de consolidación (salvo que el 90/20 esté en marcha)
@@ -10111,7 +10105,6 @@ const TXT_PAUSA = {
 function proximoAvisoQ(){
   const B = B_(), ahora = Date.now(), c = bloqueAhora(), hoy = new Date().setHours(0, 0, 0, 0), op = [];
   if(B.remindOn && c >= 0 && actsDe(hoyK(), c).some(a => !hechaAct(a))) op.push({t: recordarDesde + B.remindMin * 60000, q: 'rec'});
-  if(B.startVoice){ const sig = BLOQUES.find(b => hoy + b.ini * 60000 > ahora); if(sig) op.push({t: hoy + sig.ini * 60000, q: 'blq', h: sig.ini}); }
   if(B.sleepOn && minutosHoy() < horaDormir()) op.push({t: hoy + horaDormir() * 60000, q: 'dormir'});
   if(!op.length) return null;
   const m = op.reduce((a, b) => b.t < a.t ? b : a); return Object.assign({}, m, {t: Math.max(ahora, m.t)});
@@ -10138,7 +10131,6 @@ function avisosFocusHTML(){
       <label class="desliz av-todos"><input type="checkbox" ${pausa.tareas ? '' : 'checked'} onchange="alternarPausa('tareas')"><i></i><span>Avisos de Focus ${pausa.tareas ? 'desactivados' : 'activados'}</span></label>
       <div class="av-lista av-sub ${pausa.tareas ? 'av-dim' : ''}">
         <div class="av-cada">${sw('remindOn', 'Recordarme la tarea en la que estoy cada')}<input type="number" min="1" max="60" inputmode="numeric" aria-label="Minutos" value="${B.remindMin}" onchange="ajBloqueMin(this)"><span>min</span></div>
-        ${sw('startVoice', 'Avisar con voz al empezar cada bloque')}
         <div class="av-cada av-junto">${sw('sleepOn', 'Recordarme ir a dormir a las')}<select class="av-hora" aria-label="Hora de ir a dormir" onchange="ajBloqueDormir(this)">${opcDormir()}</select></div>
       </div>
     </div>`;
