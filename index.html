@@ -3015,7 +3015,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.05';
+const VERSION = 'v8.06';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3660,7 +3660,7 @@ function dibujarArena(cv, dt){
   const dpr = window.devicePixelRatio || 1, W = 66, H = 104;
   if(cv.width !== Math.round(W * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  const p = progresoBloque(+cv.dataset.ini, +cv.dataset.fin) / 100;
+  const p = cv.dataset.p != null && cv.dataset.p !== '' ? Math.max(0, Math.min(100, +cv.dataset.p)) / 100 : progresoBloque(+cv.dataset.ini, +cv.dataset.fin) / 100;
   const cx = W / 2, top = 10, neck = H / 2, bot = H - 10, half = 25, nw = 2.4;
   const vidrio = () => {
     g.beginPath(); g.moveTo(cx - half, top); g.lineTo(cx + half, top);
@@ -3848,7 +3848,7 @@ function destinoBloque(){
   const c = bloqueAhora(); return c < 0 ? null : {k: hoyK(), i: c};   // 4.77: siempre el bloque de ahora (el de Focus); en Hábitos ya no se eligen bloques
 }
 function asignarAhora(id){
-  const dst = destinoBloque(); if(!dst){ aviso(`Ahora no hay bloque (los bloques de 1,5 h van de ${hm(focoHorario.ini)} a ${hm(focoHorario.fin)})`); return; }
+  const dst = destinoBloque(); if(!dst){ aviso('Ahora no hay bloque de Focus'); return; }
   const x = D.acciones.find(a => a.id === id); if(!x) return;
   const acts = actsDe(dst.k, dst.i, true);
   if(acts.some(a => a.acc === id)){ aviso('Ya está en ese bloque'); return; }
@@ -3859,12 +3859,22 @@ function asignarAhora(id){
 }
 function alternarActAhora(i){ bDia = 0; bSel = bloqueAhora(); if(bSel >= 0) alternarAct(i); }
 function quitarActAhora(i){ bDia = 0; bSel = bloqueAhora(); if(bSel >= 0) borrarAct(i); }
+function atencionCardHTML(uUlt){
+  return `<section class="ahora-blk foco-b foco-b1 foco-ult-caja">
+    <div class="foco-ult-tit"><b>Bloque de atención y energía 90/10</b><button type="button" class="foco-masinfo" onclick="abrirPorque90()">más info</button><button type="button" class="ult-avisos-btn ${pausa.tareas ? 'off' : 'on'}" id="ult-avisos-btn" aria-label="Avisos de Focus" aria-expanded="${ultAvisosAbierto}" onclick="ultAvisosTocar()">${ICO_ALTAVOZ}</button></div>
+    ${ultAvisosAbierto ? `<div class="ult-avisos-panel" id="ult-avisos-panel">${avisosFocusHTML()}</div>` : ''}
+    ${ultraPanelHTML(uUlt)}
+    <div class="ult-aviso-descanso" id="ult-aviso-desc" hidden>Descanso al acabar · elige 10 o 20 min</div>
+    <div class="ult-pie">
+      <button type="button" class="link foco-horario" onclick="abrirAjustesUltra()">Ajustes de los bloques de atención y energía</button>
+      ${uUlt.fase === 'trabajo' ? `<div class="ult-mini"><button type="button" class="btn sec" onclick="ultNuevo()">Nuevo</button><button type="button" class="btn sec" onclick="ultPausar()">${uUlt.pausa ? 'Seguir' : 'Pausar'}</button><button type="button" class="btn peligro" onclick="ultParar()">Terminar</button></div>` : ''}
+    </div>
+  </section>`;
+}
 /* Arriba: el bloque en el que estás y sus tareas (se pueden soltar aquí tareas arrastradas) */
 function seccionAhora(pip){
   const c = bloqueAhora(), m = minutosHoy();
-  if(c < 0) return `<section class="ahora-blk fuera"><div class="ah-cab"><span class="ah-reloj">${m >= focoHorario.fin ? '🌙' : '🌅'}</span><div><b>${m >= focoHorario.fin ? 'Hora de descansar' : 'Tu día empieza a las ' + hm(focoHorario.ini)}</b><small>Los bloques de 1,5 h van de ${hm(focoHorario.ini)} a ${hm(focoHorario.fin)}.</small></div></div>
-    <button class="link" onclick="abrirAjustesUltra()">Ajustes de los bloques de atención y energía</button>
-    ${ultraBotonHTML()}</section>`;
+  if(c < 0) return atencionCardHTML(ultDatos());
   const b = BLOQUES[c], acts = actsDe(hoyK(), c), comp = compVigente();
   const fila = (a, i, grande) => {
     const x = a.acc && D.acciones.find(z => z.id === a.acc), ar = x && areaDe(x.area), ok = hechaAct(a);
@@ -3884,32 +3894,10 @@ function seccionAhora(pip){
   // arriba solo la tarea en la que estás (la primera sin hacer); debajo las demás pendientes; las hechas al final, tachadas
   const orden = acts.map((a, i) => ({a, i})), pend = orden.filter(o => !hechaAct(o.a)), hechas = orden.filter(o => hechaAct(o.a));
   const lista = pend.map((o, k) => fila(o.a, o.i, k === 0)).join('');   // 4.51: las hechas van fuera del recuadro (hechasBloqueHTML)
-  const p = progresoBloque(b.ini, b.fin).toFixed(1);
   /* 5.40 (Gustavo): tres bloques con borde gris: «Trabajo en bloques de tiempo de 1 hora y media» con el reloj de arena, la cuenta
      atrás y el aro; «Estoy focus con» y sus tareas; y «Añadir tarea» con una nota. Sin la palabra FOCUS ni «Próxima tarea prioritaria» */
   if(!pip){
-    const uUlt = ultDatos();
-    const primera = uUlt.fase !== 'listo'
-      ? `<section class="ahora-blk foco-b foco-b1 foco-ult-caja">
-    <div class="foco-ult-tit"><b>Bloque de atención y energía 90/10</b><button type="button" class="foco-masinfo" onclick="abrirPorque90()">más info</button><button type="button" class="ult-avisos-btn ${pausa.tareas ? 'off' : 'on'}" id="ult-avisos-btn" aria-label="Avisos de Focus" aria-expanded="${ultAvisosAbierto}" onclick="ultAvisosTocar()">${ICO_ALTAVOZ}</button></div>
-    ${ultAvisosAbierto ? `<div class="ult-avisos-panel" id="ult-avisos-panel">${avisosFocusHTML()}</div>` : ''}
-    ${ultraPanelHTML(uUlt)}
-    <div class="ult-aviso-descanso" id="ult-aviso-desc" hidden>Descanso al acabar · elige 10 o 20 min</div>
-    <div class="ult-pie">
-      <button type="button" class="link foco-horario" onclick="abrirAjustesUltra()">Ajustes de los bloques de atención y energía</button>
-      ${uUlt.fase === 'trabajo' ? `<div class="ult-mini"><button type="button" class="btn sec" onclick="ultNuevo()">Nuevo</button><button type="button" class="btn sec" onclick="ultPausar()">${uUlt.pausa ? 'Seguir' : 'Pausar'}</button><button type="button" class="btn peligro" onclick="ultParar()">Terminar</button></div>` : ''}
-    </div>
-  </section>`
-      : `<section class="ahora-blk foco-b foco-b1">
-    <h2 class="foco-tit">Trabajo en bloques de tiempo${b.fin - b.ini === 90 ? ' de 1,5 h' : ''}<button type="button" class="foco-i" aria-label="Ventajas de trabajar en bloques" aria-expanded="${focoInfo}" onclick="focoInfo = !focoInfo; this.setAttribute('aria-expanded', focoInfo); document.getElementById('foco-info').hidden = !focoInfo">${ICO_INFO}</button></h2>
-    <div class="foco-info" id="foco-info" ${focoInfo ? '' : 'hidden'}><button type="button" class="foco-info-x" aria-label="Cerrar" onclick="focoInfo = false; this.parentNode.hidden = true; const b = document.querySelector('.foco-i'); if(b) b.setAttribute('aria-expanded', 'false')">${ICO_CRUZ}</button><b>Ventajas de trabajar en bloques de hora y media</b><ul>${FOCO_VENTAJAS.map(v => `<li>${v}</li>`).join('')}</ul></div>
-    <div class="cuenta-fila"><canvas class="reloj-arena" data-ini="${b.ini}" data-fin="${b.fin}" width="66" height="104" aria-label="Reloj de arena del bloque"></canvas>
-      <div class="cuenta-col"><span class="cuenta-txt cuenta-txt-arr">min para acabar el bloque</span><span class="cuenta-txt cuenta-hora">de ${hm(b.ini)} a ${hm(b.fin)}</span><span class="cuenta-atras" data-fin="${b.fin}">${fmtCuenta(b.fin)}</span>
-        <button class="tic-btn ${ticOn ? 'on' : ''}" id="btn-tic" onclick="alternarTic()" aria-pressed="${ticOn}">${ticOn ? '🔊' : '🔇'} Tic-tac</button></div>
-      <div class="aro-col"><span class="disco aro grande" style="--p:${p}" data-ini="${b.ini}" data-fin="${b.fin}" aria-hidden="true">${FLECHA_ARO}</span></div></div>
-    ${ultraBotonHTML()}
-    <button type="button" class="link foco-horario" onclick="abrirAjustesUltra()">Ajustes de los bloques de atención y energía</button>
-  </section>`;
+    const primera = atencionCardHTML(ultDatos());
     return `${primera}
   <section class="ahora-blk foco-b foco-b2" data-drop="ahora">
     <div class="foco-tit-fila"><h2 class="foco-tit">Estoy focus con${pend.length ? PUNTOS_FOCO : PUNTOS_QUIETOS}</h2>${hayFlotante() ? `<button class="btn-flot" type="button" onclick="abrirFlotante()">Ventana flotante</button>` : ''}</div>
@@ -3927,7 +3915,7 @@ function seccionAhora(pip){
   const tareaPip = pend.length ? `<h2 class="foco-tit">Estoy focus con${PUNTOS_FOCO}</h2><div class="prox-lista">${lista}</div>` : `<p class="ah-vacio">Arrastra aquí una tarea pendiente de abajo</p>`;
   const uPip = ultDatos();
   return `<section class="ahora-blk" data-drop="ahora">
-    ${pip ? tareaPip : `<div class="ah-cab"><b class="ah-tit">FOCUS</b><span class="ah-sub">Trabajo en bloques de tiempo de 1,5 horas</span></div>`}
+    ${pip ? tareaPip : `<div class="ah-cab"><b class="ah-tit">FOCUS</b><span class="ah-sub">Bloque de atención y energía</span></div>`}
     ${pip && uPip.fase !== 'listo' ? pipUltHTML(uPip) : `<div class="cuenta-fila"><canvas class="reloj-arena" data-ini="${b.ini}" data-fin="${b.fin}" width="66" height="104" aria-label="Reloj de arena del bloque"></canvas>
       <div class="cuenta-col">${pip ? '<b class="ah-tit pip-focus">FOCUS</b>' : ''}<span class="cuenta-atras" data-fin="${b.fin}">${fmtCuenta(b.fin)}</span><span class="cuenta-txt">${pip ? 'min fin bloque' : 'min para acabar el bloque'}</span>
         <button class="tic-btn ${ticOn ? 'on' : ''}" id="btn-tic" onclick="alternarTic()" aria-pressed="${ticOn}">${ticOn ? '🔊' : '🔇'} Tic-tac</button></div>
@@ -4161,6 +4149,8 @@ function ultPintar(){
     const tr = document.getElementById('ult-trans');
     if(tr){ tr.textContent = mmss(Math.max(0, total - rest)); tr.style.left = pct + '%'; tr.style.transform = pct < 4 ? 'translateX(0)' : pct > 96 ? 'translateX(-100%)' : 'translateX(-50%)'; }
     const b = document.getElementById('ult-barra'); if(b) b.setAttribute('aria-valuenow', Math.round(pct));
+    const ar = document.getElementById('ult-arena'); if(ar) ar.dataset.p = pct.toFixed(1);
+    const aro = document.getElementById('ult-aro'); if(aro) aro.style.setProperty('--p', pct.toFixed(1));
     const fa = document.getElementById('ult-fase'); if(fa) fa.textContent = ultFaseNombre(z);
     const ri = document.getElementById('ult-rima'); if(ri) ri.textContent = ultMensaje(z);
   } else if(u.fase === 'descanso' && u.descansoElegido){
@@ -4179,7 +4169,7 @@ function ultraCuerpoHTML(u, circulos = ''){
   if(u.fase === 'listo'){
     cuerpo = u.hechos >= 3
       ? `<p class="ult-msg">Has cumplido los 3 bloques de trabajo profundo de hoy. El resto del día, para lo ligero: mañana más.</p>`
-      : `<p class="ult-msg">Trabajo de 90 minutos y 10 o 20 de descanso. Si eres principiante, puedes empezar con 60 o 45.</p>
+      : `<div class="cuenta-fila"><canvas class="reloj-arena" id="ult-arena" data-p="0" width="66" height="104" aria-label="Reloj de arena del bloque"></canvas><div class="cuenta-col"><p class="ult-tiempo" id="ult-cero">00:00</p></div><div class="aro-col"><span class="disco aro grande" id="ult-aro" style="--p:0" aria-hidden="true">${FLECHA_ARO}</span></div></div><p class="ult-msg">Trabajo de 90 minutos y 10 o 20 de descanso. Si eres principiante, puedes empezar con 60 o 45.</p>
         <div class="ult-dur">${[90, 60, 45].map(d => `<button type="button" class="chip ${u.dur === d ? 'sel' : ''}" style="--c:#e2456b" onclick="ultDur(${d})">${d} min</button>`).join('')}</div>
         <button class="btn prim ancho" onclick="ultEmpezar()">Empezar bloque de ${u.dur} min</button>
         <div class="ult-desc-barra"><span class="ult-desc-l">Descanso</span>${[10, 20].map(d => `<button type="button" class="${ultDescansoPref === d ? 'sel' : ''}" onclick="ultDescansoPrefSet(${d})">${d} min</button>`).join('')}</div>
@@ -4189,9 +4179,16 @@ function ultraCuerpoHTML(u, circulos = ''){
     const z1 = Math.round(u.dur / 6), z2 = Math.round(u.dur * 5 / 6);
     const hecho = Math.max(0, total - rest), pct = Math.max(0, Math.min(100, hecho / total * 100));
     const transStyle = `left:${pct}%;transform:${pct < 4 ? 'translateX(0)' : pct > 96 ? 'translateX(-100%)' : 'translateX(-50%)'}`;
-    cuerpo = `<p class="ult-fase" id="ult-fase" aria-live="polite">${ultFaseNombre(z)}</p>
-      <p class="ult-rima" id="ult-rima">${ultMensaje(z)}</p>
-      <div class="ult-fila-tiempo"><p class="ult-tiempo" id="ult-cuenta">${ultTiempo(z, rest, u.pausa)}</p><button class="tic-btn ${ticOn ? 'on' : ''}" id="btn-tic" onclick="alternarTic()" aria-pressed="${ticOn}">${ticOn ? '🔊' : '🔇'} Tic-tac</button></div>
+    cuerpo = `<div class="cuenta-fila">
+      <canvas class="reloj-arena" id="ult-arena" data-p="${pct.toFixed(1)}" width="66" height="104" aria-label="Reloj de arena del bloque"></canvas>
+      <div class="cuenta-col">
+        <p class="ult-fase" id="ult-fase" aria-live="polite">${ultFaseNombre(z)}</p>
+        <p class="ult-rima" id="ult-rima">${ultMensaje(z)}</p>
+        <p class="ult-tiempo" id="ult-cuenta">${ultTiempo(z, rest, u.pausa)}</p>
+        <button class="tic-btn ${ticOn ? 'on' : ''}" id="btn-tic" onclick="alternarTic()" aria-pressed="${ticOn}">${ticOn ? '🔊' : '🔇'} Tic-tac</button>
+      </div>
+      <div class="aro-col"><span class="disco aro grande" id="ult-aro" style="--p:${pct.toFixed(1)}" aria-hidden="true">${FLECHA_ARO}</span></div>
+    </div>
       <div class="ult-barra-caja"><b class="ult-trans" id="ult-trans" style="${transStyle}">${mmss(hecho)}</b><div class="ult-barra" id="ult-barra" role="progressbar" aria-label="Progreso del bloque" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="z z1"></i><i class="z z2"></i><i class="z z3"></i><i class="fill" id="ult-fill"></i><i class="marca" id="ult-marca"></i></div></div>
       <div class="ult-eje"><span>0</span><span style="left:16.666%">${z1}</span><span style="left:83.333%">${z2}</span><span>${u.dur}</span></div>
       <div class="ult-zonas"><span class="z-ent">Fricción de entrada</span><span class="z-tun">El túnel</span><span class="z-fat">Fatiga</span></div>
@@ -4291,12 +4288,11 @@ function abrirAjustesUltra(){
   mostrarHoja(`<div class="hoja-cab"><h2>Ajustes de los bloques de atención y energía</h2></div>
     <p class="peq suave">Elige cuánto dura el bloque y cuánto quieres descansar. Se usa al empezar el siguiente bloque.</p>
     <p class="aj-tit">Duración del bloque</p>
-    <div class="ult-dur">${[45, 60, 90].map(d => `<button type="button" class="chip ${u.dur === d ? 'sel' : ''}" style="--c:#e2456b" onclick="ultDurAjuste(${d})" ${activo ? 'disabled' : ''}>${d} min</button>`).join('')}</div>
+    <div class="ult-dur">${[90, 60, 45].map(d => `<button type="button" class="chip ${u.dur === d ? 'sel' : ''}" style="--c:#e2456b" onclick="ultDurAjuste(${d})" ${activo ? 'disabled' : ''}>${d} min</button>`).join('')}</div>
     ${activo ? '<p class="peq suave">Termina el bloque actual para cambiar la duración.</p>' : ''}
     <p class="aj-tit">Descanso</p>
     <div class="ult-dur">${[10, 20].map(d => `<button type="button" class="chip ${ultDescansoPref === d ? 'sel' : ''}" style="--c:#8b5cf6" onclick="ultDescansoPrefSet(${d}, true); abrirAjustesUltra()">${d} min</button>`).join('')}</div>
-    <div class="ed-bots"><button class="btn prim" onclick="cerrarHoja()">Hecho</button></div>
-    <button type="button" class="link" style="margin-top:10px" onclick="abrirHorarioFoco()">Horario de los bloques de 1,5 h</button>`, '#e2456b');
+    <div class="ed-bots"><button class="btn prim" onclick="cerrarHoja()">Hecho</button></div>`, '#e2456b');
 }
 function abrirHorarioFoco(){
   mostrarHoja(`<div class="hoja-cab"><h2 class="hf-tit">Horario de bloques de 1,5 h</h2></div>
@@ -8818,7 +8814,7 @@ function popFocus(id, k){
 }
 const ICO_FOCUS_COLOR = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ef4444"/><circle cx="12" cy="12" r="7.2" fill="#fecaca"/><circle cx="12" cy="12" r="4.6" fill="#ef4444"/><circle cx="12" cy="12" r="1.9" fill="#fecaca"/></svg>';
 function evFocus(){   // guarda lo que haya en la ventana y lleva la tarea a Focus (igual que «Iniciar Focus» del botón derecho)
-  if(bloqueAhora() < 0){ aviso(`Ahora no hay bloque de 1,5 h (los bloques de 1,5 h van de ${hm(focoHorario.ini)} a ${hm(focoHorario.fin)})`); return; }
+  if(bloqueAhora() < 0){ aviso('Ahora no hay bloque de Focus'); return; }
   const k = valor('ev-dia') || evEd.k, antes = new Set(AG_().eventos.map(e => e.id)), id = evEd.id;
   guardarEvento();
   const e = id ? AG_().eventos.find(x => x.id === id) : AG_().eventos.find(x => !antes.has(x.id));
@@ -8829,7 +8825,7 @@ function evFocus(){   // guarda lo que haya en la ventana y lleva la tarea a Foc
 function ctxFocus(id, k){
   cerrarCtx();
   const e = AG_().eventos.find(z => z.id === id); if(!e) return;
-  const c = bloqueAhora(); if(c < 0){ aviso(`Ahora no hay bloque de 1,5 h (los bloques de 1,5 h van de ${hm(focoHorario.ini)} a ${hm(focoHorario.fin)})`); return; }
+  const c = bloqueAhora(); if(c < 0){ aviso('Ahora no hay bloque de Focus'); return; }
   const acts = actsDe(hoyK(), c, true);
   if(e.acc && acts.some(x => x.acc === e.acc)){ ir('inicio'); window.scrollTo(0, 0); return; }
   if(acts.length >= MAX_ACT){ aviso(`Tu bloque de ahora ya tiene ${MAX_ACT} tareas`); return; }
@@ -8839,8 +8835,9 @@ function ctxFocus(id, k){
     D.acciones.push(a); e.acc = a.id; e.mod = ahoraISO();
   }
   acts.unshift(Object.assign({t: e.t, d: false, acc: repite(e) ? null : e.acc}, repite(e) ? {prio: e.tipo === 'habito' ? 0 : e.prio || 0, dur: !e.todo && e.fin > e.ini ? e.fin - e.ini : 0} : {}));
-  guardarBloques(); sonarHecho(); aviso(`En tu bloque de ${hm(BLOQUES[c].ini)}`);
+  guardarBloques(); sonarHecho(); aviso('En Focus');
   ir('inicio'); window.scrollTo(0, 0);
+  setTimeout(() => { const u = ultDatos(); if(u.fase === 'listo' && u.hechos < 3) ultEmpezar(); }, 150);
 }
 function ctxPrio(id, p){ const e = AG_().eventos.find(z => z.id === id); cerrarCtx(); if(!e) return; aplicarPrio(e, p); guardar(); rerenderDia(); }
 function ctxBorrar(id, k){
