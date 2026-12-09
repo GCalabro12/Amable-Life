@@ -1157,7 +1157,9 @@ html:not(.claro){--marron:#d9a06a}
 .ult-avisos-btn svg{width:26px;height:26px}
 .ult-avisos-btn.on{color:#1f9d55}
 .ult-avisos-btn.off{color:#d64545}
-.ult-avisos-panel{margin-top:10px;padding:4px 16px 14px;border-radius:14px;background:rgba(var(--bl),.06);border:1px solid rgba(var(--bl),.12)}
+.ult-avisos-panel{margin-top:10px;padding:4px 16px 14px;border-radius:14px;background:rgba(var(--bl),.06);border:1px solid rgba(var(--bl),.12);position:relative}
+.ult-avisos-x{position:absolute;top:8px;right:8px;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:#6f6f6f;color:#fff;font:inherit;font-size:15px;font-weight:800;line-height:1;cursor:pointer}
+.ult-avisos-x:hover{background:#5a5a5a}
 .av-tit{margin:12px 2px 6px;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--suave)}
 .ult-aviso-descanso{margin-top:8px;padding:8px 12px;border-radius:10px;background:#fdf6d3;color:#5b4a12;font-size:13px;font-weight:800;text-align:center}
 html:not(.claro) .ult-aviso-descanso{background:#332d1c;color:#f0e2b0}
@@ -3015,7 +3017,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.07';
+const VERSION = 'v8.08';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3862,7 +3864,7 @@ function quitarActAhora(i){ bDia = 0; bSel = bloqueAhora(); if(bSel >= 0) borrar
 function atencionCardHTML(uUlt){
   return `<section class="ahora-blk foco-b foco-b1 foco-ult-caja">
     <div class="foco-ult-tit"><b>Bloque de atención y energía 90/10</b><button type="button" class="foco-masinfo" onclick="abrirPorque90()">más info</button><button type="button" class="ult-avisos-btn ${pausa.tareas ? 'off' : 'on'}" id="ult-avisos-btn" aria-label="Avisos de Focus" aria-expanded="${ultAvisosAbierto}" onclick="ultAvisosTocar()">${ICO_ALTAVOZ}</button></div>
-    ${ultAvisosAbierto ? `<div class="ult-avisos-panel" id="ult-avisos-panel">${avisosFocusHTML()}</div>` : ''}
+    ${ultAvisosAbierto ? `<div class="ult-avisos-panel" id="ult-avisos-panel"><button type="button" class="ult-avisos-x" onclick="ultAvisosCerrar()" aria-label="Cerrar avisos de Focus">✕</button>${avisosFocusHTML()}</div>` : ''}
     ${ultraPanelHTML(uUlt)}
     <div class="ult-aviso-descanso" id="ult-aviso-desc" hidden>Descanso al acabar · elige 10 o 20 min</div>
     <div class="ult-pie">
@@ -4066,6 +4068,10 @@ function ultDescanso(d){
 function ultAvisosTocar(){
   ultAvisosAbierto = !ultAvisosAbierto;
   if(ticOn) ticPreparar();
+  const y = window.scrollY; render(); window.scrollTo(0, y);
+}
+function ultAvisosCerrar(){
+  ultAvisosAbierto = false;
   const y = window.scrollY; render(); window.scrollTo(0, y);
 }
 function ultNuevo(){
