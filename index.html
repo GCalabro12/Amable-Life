@@ -1168,6 +1168,18 @@ html:not(.claro){--marron:#d9a06a}
 html:not(.claro) .ult-aviso-descanso{background:#332d1c;color:#f0e2b0}
 .ultra .ult-circulos{display:flex;align-items:center;gap:8px;margin:4px 0 12px}
 .ultra .ult-circulos small{margin-left:0;font-size:12px;font-weight:700;color:var(--suave)}
+.ult-hist-frase{display:block;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;line-height:1.35;cursor:pointer}
+.ult-hist-frase b{font-weight:800;text-decoration:underline}
+.ult-eval{margin:14px 0 8px}
+.ult-eval input[type=range]{width:100%;accent-color:#8b5cf6}
+.ult-eval-nums{display:flex;justify-content:space-between;font-size:11px;color:var(--suave);padding:0 2px}
+.ult-eval-txt{text-align:center;font-size:16px;font-weight:800;margin:8px 0 2px}
+.hist-lista{max-height:55vh;overflow:auto;margin:10px 0}
+.hist-fila{padding:10px 2px;border-top:1px solid var(--linea)}
+.hist-cab{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.hist-cab b{font-weight:800}
+.hist-cab span{color:var(--suave);font-size:12px;font-weight:600;text-align:right;flex:none}
+.hist-fila small{display:block;margin-top:2px;color:var(--suave);font-size:11px;font-weight:600}
 .ult-tiempo{font-size:52px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:8px 0 2px;line-height:1.05}
 .ult-fila-tiempo{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 2px}
 .ult-fila-tiempo .ult-tiempo{margin:0}
@@ -3019,7 +3031,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.16';
+const VERSION = 'v8.17';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3067,7 +3079,7 @@ const nuevaSalud = (x = {}) => Object.assign({}, SALUD_DEF, {days:{}, pasos:{}},
 /* Bloques de tiempo (venidos de Amable PC): días → bloque → hasta 3 actividades {t, d, acc} */
 const BLOQUES_DEF = {days:{}, startVoice:true, remindOn:true, remindMin:5, sleepOn:true, sleepMin:1320, sleepDone:'', ultimo:null, mod:null};
 const nuevosBloques = (x = {}) => Object.assign({}, BLOQUES_DEF, {days:{}}, x);
-const vacio = () => ({v:2, niveles:{}, detalle:{}, comentarios:{}, nivelesMod:null, revisiones:[], acciones:[], borradas:[], salud: nuevaSalud(), bloques: nuevosBloques(), agenda: {eventos: []}, ultra: {dia: '', hechos: 0}, ultraSesion: null, focoHorario: {ini: 330, fin: 1320, mod: ''}});
+const vacio = () => ({v:2, niveles:{}, detalle:{}, comentarios:{}, nivelesMod:null, revisiones:[], acciones:[], borradas:[], salud: nuevaSalud(), bloques: nuevosBloques(), agenda: {eventos: []}, ultra: {dia: '', hechos: 0}, focoHistorial: [], ultraSesion: null, focoHorario: {ini: 330, fin: 1320, mod: ''}});
 const nivelDeNota = n => n <= 4 ? 'mas' : n <= 7 ? 'una' : 'bien';
 /* Pasa los datos de v1 (notas del 1 al 10 y acciones por semana) al formato nuevo */
 function migrar(d){
@@ -3090,6 +3102,11 @@ function normalizar(d){
   r.bloques = nuevosBloques(r.bloques || {});
   r.agenda = {eventos: Array.isArray((r.agenda || {}).eventos) ? r.agenda.eventos : []};
   r.ultra = (r.ultra && typeof r.ultra === 'object') ? {dia: String(r.ultra.dia || ''), hechos: Math.max(0, Number(r.ultra.hechos) || 0)} : {dia: '', hechos: 0};
+  r.focoHistorial = (Array.isArray(r.focoHistorial) ? r.focoHistorial : []).filter(x => x && Number(x.ini)).map(x => ({
+    id: String(x.id || uid()), dia: String(x.dia || ''), ini: Number(x.ini) || 0, fin: Number(x.fin) || 0,
+    dur: Math.max(0, Number(x.dur) || 0), tarea: String(x.tarea || ''), tareaId: String(x.tareaId || ''),
+    nota: Math.max(0, Math.min(5, Number(x.nota) || 0)), mod: String(x.mod || '')
+  })).slice(-300);
   const ff = r.focoHorario;
   r.focoHorario = (ff && Number.isFinite(ff.ini) && Number.isFinite(ff.fin) && ff.ini >= 0 && ff.fin <= 1439 && ff.fin - ff.ini >= 90) ? {ini: ff.ini, fin: ff.fin, mod: String(ff.mod || '')} : {ini: 330, fin: 1320, mod: ''};
   const us = r.ultraSesion;
@@ -3100,6 +3117,8 @@ function normalizar(d){
     restante: Math.max(0, Number(us.restante) || 0), hechos: Math.max(0, Number(us.hechos) || 0),
     descansoElegido: us.descansoElegido !== undefined ? !!us.descansoElegido : (us.fase === 'descanso' && !!us.fin),
     descansoDur: [10, 20].includes(Number(us.descansoDur)) ? Number(us.descansoDur) : 20,
+    tarea: String(us.tarea || ''), tareaId: String(us.tareaId || ''),
+    evaluando: !!us.evaluando, evalIni: Number(us.evalIni) || null, evalFin: Number(us.evalFin) || null,
     mod: String(us.mod || '')
   } : null;
   r.agenda.eventos.forEach(e => { try{ arreglarDescEv(e); }catch(x){ console.warn(x); } });   // 6.27: descripciones importadas con etiquetas
@@ -3998,7 +4017,7 @@ function ultDatos(){
   const ds = D.ultraSesion;
   const dsOk = ds && ds.dia === hoy;
   if(dsOk && (ds.mod || '') > (ult.mod || '') && !(ds.fase !== 'listo' && !ds.pausa && ds.fin && Date.now() >= ds.fin)){
-    ult = {dia: ds.dia, hechos: ds.hechos || 0, fase: ds.fase, dur: ds.dur || 90, pausa: !!ds.pausa, restante: ds.restante || 0, ini: ds.ini || null, fin: ds.fin || null, mod: ds.mod || '', descansoElegido: !!ds.descansoElegido, descansoDur: ds.descansoDur || 20};
+    ult = {dia: ds.dia, hechos: ds.hechos || 0, fase: ds.fase, dur: ds.dur || 90, pausa: !!ds.pausa, restante: ds.restante || 0, ini: ds.ini || null, fin: ds.fin || null, mod: ds.mod || '', descansoElegido: !!ds.descansoElegido, descansoDur: ds.descansoDur || 20, tarea: ds.tarea || '', tareaId: ds.tareaId || '', evaluando: !!ds.evaluando, evalIni: ds.evalIni || null, evalFin: ds.evalFin || null};
     try{ localStorage.setItem(CLAVE_ULTRA, JSON.stringify(ult)); }catch(e){}
     ultProgramarFin();
   }
@@ -4031,11 +4050,12 @@ function ultGuardar(sync){
   guardar();
 }
 const ultFaseCorta = z => z === 'calentando' ? 'fricción de entrada' : z === 'profundo' ? 'túnel' : 'fatiga';
-function tareaFocoActual(){
-  const c = bloqueAhora(); if(c < 0) return '';
+function tareaFocoObj(){
+  const c = bloqueAhora(); if(c < 0) return null;
   const a = actsDe(hoyK(), c).find(x => !hechaAct(x));
-  return a ? a.t : '';
+  return a ? {t: a.t, id: a.acc || ''} : null;
 }
+function tareaFocoActual(){ const t = tareaFocoObj(); return t ? t.t : ''; }
 function ultAvisarFase(u){
   if(!u || u.fase !== 'trabajo' || u.pausa || !u.fin) return;
   const hecho = u.dur * 60000 - Math.max(0, u.fin - Date.now()), z = ultZona(u, hecho);
@@ -4055,12 +4075,48 @@ function ultEstadoTexto(u){  if(u.fase === 'trabajo'){
   }
   return 'Empezar un bloque de ' + u.dur + ' minutos';
 }
-const bloquesHoyTxt = u => `Llevas ${u.hechos || 0} ${(u.hechos || 0) === 1 ? 'bloque' : 'bloques'} hoy. Se recomienda no hacer más de 3 al día.`;
+const bloquesHoyTxt = u => `<button type="button" class="ult-hist-frase" onclick="abrirHistoricoFoco()">Llevas ${u.hechos || 0} ${(u.hechos || 0) === 1 ? 'bloque' : 'bloques'} hoy. Se recomienda no hacer más de 3 al día. <b>Histórico</b></button>`;
+const etiquetaNota = n => n >= 5 ? 'Muy bien' : n === 4 ? 'Bien' : n === 3 ? 'Regular' : n === 2 ? 'Poco concentrado' : 'Muy mal, me descentré';
+function evaluarFoco(){
+  const u = ultDatos(); if(!u || !u.evaluando) return;
+  mostrarHoja(`<div class="hoja-cab"><div><h2>¿Cómo fue el foco?</h2></div></div>
+    <p class="peq suave">${esc(u.tarea || 'Sin tarea')} · ${u.dur} minutos</p>
+    <div class="ult-eval"><input type="range" id="eval-rango" min="1" max="5" step="1" value="3" oninput="evalPintar(this.value)"><div class="ult-eval-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div><p class="ult-eval-txt" id="eval-txt">Regular</p><p class="peq suave">1 = muy mal, me descentré · 5 = muy bien</p></div>
+    <div class="ed-bots"><button class="btn prim" onclick="guardarEvaluacion()">Guardar y descansar</button><button class="btn sec" onclick="saltarEvaluacion()">Ahora no</button></div>`, '#8b5cf6');
+  evalPintar(3);
+}
+function evalPintar(v){ const t = document.getElementById('eval-txt'); if(t) t.textContent = `${v}/5 · ${etiquetaNota(+v)}`; }
+function guardarEvaluacion(){ const r = document.getElementById('eval-rango'); cerrarEvalYDescanso(r ? +r.value : 0); }
+function saltarEvaluacion(){ cerrarEvalYDescanso(0); }
+function cerrarEvalYDescanso(nota){
+  const u = ultDatos(); if(!u || !u.evaluando) return;
+  const fin = u.evalFin || Date.now(), ini = u.evalIni || fin;
+  const rec = {id: uid(), dia: claveDia(new Date(ini)), ini, fin, dur: Math.max(1, Math.round((fin - ini) / 60000)), tarea: u.tarea || tareaFocoActual() || 'Sin tarea', tareaId: u.tareaId || '', nota: Math.max(0, Math.min(5, +nota || 0)), mod: ahoraISO()};
+  D.focoHistorial = [...(D.focoHistorial || []), rec].slice(-300);
+  const rest = ultDescansoPref;
+  u.evaluando = false; u.evalIni = null; u.evalFin = null; u.tarea = ''; u.tareaId = '';
+  u.fase = 'descanso'; u.pausa = false; u.restante = 0; u.descansoElegido = true; u.descansoDur = rest;
+  u.ini = Date.now(); u.fin = u.ini + rest * 60000;
+  ultGuardar(); sonidoDescanso(); ultProgramarFin();
+  if(vista === 'inicio'){ const y = window.scrollY; render(); window.scrollTo(0, y); } if(pipWin) pintarFlotante(); ultPintar();
+  abrirUltra(); hablar(`Ahora entras en modo descanso de ${rest} minutos.`, 'tareas');
+}
+function abrirHistoricoFoco(){
+  const L = (D.focoHistorial || []).slice().sort((a, b) => b.ini - a.ini);
+  const hh = ts => { const d = new Date(ts); return hm(d.getHours() * 60 + d.getMinutes()); };
+  mostrarHoja(`<div class="hoja-cab"><div><h2>Histórico de Focus</h2></div></div>
+    <p class="peq suave">${L.length} ${L.length === 1 ? 'bloque registrado' : 'bloques registrados'}. Cada bloque con su tarea, sus horas y cómo fue.</p>
+    <div class="hist-lista">${L.length ? L.map(r => `<div class="hist-fila"><div class="hist-cab"><b>${esc(r.tarea || 'Sin tarea')}</b><span>${esc(capi(fechaLarga(r.dia)))} · ${hh(r.ini)}–${hh(r.fin)}</span></div><small>${r.dur} min · ${r.nota ? `${r.nota}/5 · ${etiquetaNota(r.nota)}` : 'Sin valorar'}</small></div>`).join('') : '<p class="peq suave">Todavía no hay bloques registrados. Al acabar el primero, te preguntaré cómo fue y aparecerá aquí.</p>'}</div>
+    <button class="btn sec ancho" onclick="cerrarHoja()">Cerrar</button>`, '#8b5cf6');
+}
 function ultEmpezar(){
   const u = ultDatos();
+  const t = tareaFocoObj();
+  if(!t){ aviso('Añade una tarea a «Estoy focus con» antes de empezar'); return; }
   try{ if(hayAvisosWeb() && Notification.permission === 'default') Notification.requestPermission(); }catch(e){}   // 7.61: para avisar con la app en segundo plano
   const ahora = Date.now();
   u.fase = 'trabajo'; u.pausa = false; u.restante = 0; u.ini = ahora; u.fin = ahora + u.dur * 60000;
+  u.tarea = t.t; u.tareaId = t.id; u.evaluando = false; u.evalIni = null; u.evalFin = null;
   u.descansoElegido = false; u.descansoDur = 20; ultZonaDicha = '';
   ultGuardar(); audio(); if(ticOn) ticPreparar(); ultAvisarFase(u); ultProgramarFin(); cerrarHoja(); const y = window.scrollY; render(); window.scrollTo(0, y); if(pipWin) pintarFlotante();
 }
@@ -4130,11 +4186,17 @@ function ultProgramarFin(){
 function ultTick(){
   const u = ultDatos();
   if(ultDiaCambiado){ ultDiaCambiado = false; if(vista === 'inicio'){ const y = window.scrollY; render(); window.scrollTo(0, y); } if(pipWin) pintarFlotante(); return; }
+  if(u.evaluando){ if(!document.getElementById('hoja')) cerrarEvalYDescanso(0); return; }
   ultAvisarFase(u);
   if(u.fase === 'trabajo' && !u.pausa && u.fin && Date.now() >= u.fin){
-    u.hechos = u.hechos + 1; u.fase = 'descanso'; u.pausa = false; u.restante = 0; u.ini = Date.now(); u.fin = Date.now() + ultDescansoPref * 60000;
+    const iniBloque = u.ini, finBloque = u.fin;
+    u.hechos = u.hechos + 1; u.fase = 'descanso'; u.pausa = true; u.restante = ultDescansoPref * 60000; u.fin = null; u.ini = null;
     u.descansoElegido = true; u.descansoDur = ultDescansoPref;
-    syncUltraDia(u.hechos); ultGuardar(); sonidoDescanso(); ultNotif('Bloque completado', `Descanso de ${u.descansoDur} minutos.`, 'ultra-bloque'); ultProgramarFin(); if(vista === 'inicio'){ const y = window.scrollY; render(); window.scrollTo(0, y); } if(pipWin) pintarFlotante(); ultPintar(); hablar(`Ahora entras en modo descanso de ${u.descansoDur} minutos.`, 'tareas'); setTimeout(() => { if(ultDatos().fase === 'descanso' && !document.getElementById('hoja')) abrirUltra(); }, 400); return;
+    u.evaluando = true; u.evalIni = iniBloque || finBloque; u.evalFin = finBloque || Date.now();
+    u.tarea = u.tarea || tareaFocoActual(); u.tareaId = u.tareaId || '';
+    syncUltraDia(u.hechos); ultGuardar(); campanaUltra();
+    if(vista === 'inicio'){ const y = window.scrollY; render(); window.scrollTo(0, y); } if(pipWin) pintarFlotante(); ultPintar();
+    hablar('Bloque completado. ¿Cómo fue el foco?', 'tareas'); evaluarFoco(); return;
   }
   if(u.fase === 'descanso' && u.descansoElegido && !u.pausa && u.fin && Date.now() >= u.fin){
     u.fase = 'listo'; u.fin = null; u.ini = null; ultGuardar(); campanaUltra();
@@ -10785,6 +10847,7 @@ function fusionar(local, remoto){
   if(al || ar) r.appAndroid = (ar && (!al || (ar.visto || '') > (al.visto || ''))) ? ar : al;
   if(local.growPanel || remoto.growPanel) r.growPanel = remoto.growPanel || local.growPanel;   // 7.46: usa Grow Panel
   r.listas = unir(local.listas || [], remoto.listas || [], 'mod'); if(local.listasEj || remoto.listasEj) r.listasEj = true;   // 7.01
+  r.focoHistorial = unir(local.focoHistorial || [], remoto.focoHistorial || [], 'mod').sort((a, b) => a.ini - b.ini).slice(-300);
   const ql = local.prefs, qr = remoto.prefs;   // 6.95: aspecto (color, iconos de sapo y estrella); los iconos usados se juntan
   if(ql || qr){ const g = (qr && (!ql || (qr.mod || '') > (ql.mod || ''))) ? qr : ql, us = m => [...new Set([...(((ql || {}).usadas || {})[m] || []), ...(((qr || {}).usadas || {})[m] || [])])];
     r.prefs = Object.assign({}, g, {usadas: {rana: us('rana'), estrella: us('estrella')}}); }
