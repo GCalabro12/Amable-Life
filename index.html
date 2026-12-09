@@ -1216,6 +1216,10 @@ html:not(.claro) .ult-aviso-descanso{background:#332d1c;color:#f0e2b0}
 .ult-bots{display:flex;gap:8px;flex-wrap:wrap}
 .ult-bots .btn{flex:1;min-width:120px}
 .ult-dur{display:flex;gap:8px;margin:10px 0 12px;flex-wrap:wrap}
+.ult-desc-barra{display:flex;align-items:stretch;margin:10px 0 0;height:42px;border-radius:12px;overflow:hidden;background:rgba(247,195,91,.16);border:1px solid rgba(247,195,91,.4)}
+.ult-desc-l{display:grid;place-items:center;padding:0 12px;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--suave);white-space:nowrap}
+.ult-desc-barra button{flex:1;min-width:0;border:0;border-left:1px solid rgba(247,195,91,.4);background:transparent;color:var(--tinta);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ult-desc-barra button.sel{background:#f7c35b;color:#2a1f52;font-weight:800}
 .ult-sug{margin:4px 0 14px;padding-left:20px}
 .ult-sug li{margin:4px 0}
 /* 7.73 (Gustavo): pausa de consolidación al acabar un bloque de Focus */
@@ -3011,7 +3015,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.04';
+const VERSION = 'v8.05';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -4177,8 +4181,8 @@ function ultraCuerpoHTML(u, circulos = ''){
       ? `<p class="ult-msg">Has cumplido los 3 bloques de trabajo profundo de hoy. El resto del día, para lo ligero: mañana más.</p>`
       : `<p class="ult-msg">Trabajo de 90 minutos y 10 o 20 de descanso. Si eres principiante, puedes empezar con 60 o 45.</p>
         <div class="ult-dur">${[90, 60, 45].map(d => `<button type="button" class="chip ${u.dur === d ? 'sel' : ''}" style="--c:#e2456b" onclick="ultDur(${d})">${d} min</button>`).join('')}</div>
-        <div class="ult-dur" style="margin-top:4px"><span class="peq suave" style="align-self:center">Descanso</span>${[10, 20].map(d => `<button type="button" class="chip ${ultDescansoPref === d ? 'sel' : ''}" style="--c:#8b5cf6" onclick="ultDescansoPrefSet(${d})">${d} min</button>`).join('')}</div>
-        <button class="btn prim ancho" onclick="ultEmpezar()">Empezar bloque de ${u.dur} minutos</button>
+        <button class="btn prim ancho" onclick="ultEmpezar()">Empezar bloque de ${u.dur} min</button>
+        <div class="ult-desc-barra"><span class="ult-desc-l">Descanso</span>${[10, 20].map(d => `<button type="button" class="${ultDescansoPref === d ? 'sel' : ''}" onclick="ultDescansoPrefSet(${d})">${d} min</button>`).join('')}</div>
         <p class="peq suave" style="margin-top:8px">Te quedan ${3 - u.hechos} ${3 - u.hechos === 1 ? 'bloque' : 'bloques'} hoy.</p>`;
   } else if(u.fase === 'trabajo'){
     const ahora = Date.now(), total = u.dur * 60000, rest = u.pausa ? u.restante : Math.max(0, u.fin - ahora), z = ultZona(u, total - rest);
