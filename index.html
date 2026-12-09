@@ -1173,6 +1173,7 @@ html:not(.claro) .ult-aviso-descanso{background:#332d1c;color:#f0e2b0}
 .ult-fila-tiempo .ult-tiempo{margin:0}
 .ult-fase{text-align:center;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--suave);margin:0}
 .ult-barra{position:relative;height:14px;border-radius:99px;overflow:hidden;background:rgba(var(--bl),.07);margin:14px 0 5px}
+.ult-barra.forma{height:30px;border-radius:0;clip-path:url(#ult-clip)}
 .ult-barra .z{position:absolute;top:0;bottom:0}
 .ult-barra .z1{left:0;width:16.666%;background:rgba(247,195,91,.28)}
 .ult-barra .z2{left:16.666%;width:66.668%;background:rgba(74,222,128,.22)}
@@ -3018,7 +3019,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.14';
+const VERSION = 'v8.15';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3963,7 +3964,7 @@ let ultDescansoPref = 10; try{ ultDescansoPref = Number(localStorage.getItem('eq
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const ultZona = (u, hecho) => { const t = u.dur * 60000; return hecho < t / 6 ? 'calentando' : hecho < t * 5 / 6 ? 'profundo' : 'cierre'; };
 const ultFaseNombre = z => z === 'calentando' ? 'Ahora estás en la fase de entrada' : z === 'profundo' ? 'Ahora estás en la fase de túnel' : 'Ahora estás en la fase de fatiga';
-const ultMensaje = z => z === 'calentando' ? 'La mente dispersa se resiste a entrar en el túnel, pero ve metiéndola cada vez que se escapa, y el foco llega seguro.' : z === 'profundo' ? 'Una sola tarea, lo demás espera.' : 'Baja el ritmo ahora que estás en fatiga; cierra bien y que el descanso se arrima.';
+const ultMensaje = z => z === 'calentando' ? 'La mente dispersa se resiste a entrar en el túnel,<br>pero ve metiéndola cada vez que se escapa, y el foco llega seguro.' : z === 'profundo' ? 'Una sola tarea, lo demás espera.' : 'Baja el ritmo ahora que estás en fatiga; cierra bien y que el descanso se arrima.';
 const ultTiempo = (z, ms, pausa) => mmss(ms);
 function ultLeer(){
   let x = null; try{ x = JSON.parse(localStorage.getItem(CLAVE_ULTRA) || 'null'); }catch(e){}
@@ -4163,7 +4164,7 @@ function ultPintar(){
     const ar = document.getElementById('ult-arena'); if(ar){ ar.dataset.p = pct.toFixed(1); ar.dataset.pausa = u.pausa ? '1' : '0'; }
     const aro = document.getElementById('ult-aro'); if(aro){ aro.style.setProperty('--p', pct.toFixed(1)); aro.classList.toggle('pausado', !!u.pausa); }
     const fa = document.getElementById('ult-fase'); if(fa) fa.textContent = ultFaseNombre(z);
-    const ri = document.getElementById('ult-rima'); if(ri) ri.textContent = ultMensaje(z);
+    const ri = document.getElementById('ult-rima'); if(ri) ri.innerHTML = ultMensaje(z);
   } else if(u.fase === 'descanso' && u.descansoElegido){
     const total = (u.descansoDur || 20) * 60000;
     const rest = u.pausa ? u.restante : Math.max(0, u.fin - ahora), pct = Math.max(0, Math.min(100, (total - rest) / total * 100));
@@ -4197,7 +4198,8 @@ function ultraCuerpoHTML(u, circulos = ''){
       </div>
       <div class="aro-col"><span class="disco aro grande ${u.pausa ? 'pausado' : ''}" id="ult-aro" style="--p:${pct.toFixed(1)}" aria-hidden="true">${FLECHA_ARO}</span></div>
     </div>
-      <div class="ult-barra-caja"><b class="ult-trans" id="ult-trans" style="${transStyle}">${mmss(hecho)}</b><div class="ult-barra" id="ult-barra" role="progressbar" aria-label="Progreso del bloque" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="z z1"></i><i class="z z2"></i><i class="z z3"></i><i class="fill" id="ult-fill"></i><i class="marca" id="ult-marca"></i></div></div>
+      <svg class="ult-clip-def" width="0" height="0" aria-hidden="true"><defs><clipPath id="ult-clip" clipPathUnits="objectBoundingBox"><path d="M0,1 L0,0.07 C0.05,0.07 0.12,0.2 0.16666,0.4 L0.83333,0.4 C0.9,0.4 0.96,0.55 1,0.67 L1,1 Z"/></clipPath></defs></svg>
+      <div class="ult-barra-caja"><b class="ult-trans" id="ult-trans" style="${transStyle}">${mmss(hecho)}</b><div class="ult-barra forma" id="ult-barra" role="progressbar" aria-label="Progreso del bloque" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="z z1"></i><i class="z z2"></i><i class="z z3"></i><i class="fill" id="ult-fill"></i><i class="marca" id="ult-marca"></i></div></div>
       <div class="ult-eje"><span>0</span><span style="left:16.666%">${z1}</span><span style="left:83.333%">${z2}</span><span>${u.dur}</span></div>
       <div class="ult-zonas"><span class="z-ent">Fricción de entrada</span><span class="z-tun">El túnel</span><span class="z-fat">Fatiga</span></div>
       <div class="ult-regla" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -4265,7 +4267,7 @@ function pintarUltPip(){
     c.textContent = mmss(rest);
     const f = d.getElementById('pip-ult-fill'); if(f) f.style.width = pct + '%';
     const fa = d.getElementById('pip-ult-fase'); if(fa) fa.textContent = ultFaseNombre(z);
-    const ri = d.getElementById('pip-ult-rima'); if(ri) ri.textContent = ultMensaje(z);
+    const ri = d.getElementById('pip-ult-rima'); if(ri) ri.innerHTML = ultMensaje(z);
   } else if(u.fase === 'descanso' && u.descansoElegido){
     const total = (u.descansoDur || 20) * 60000, rest = u.pausa ? u.restante : Math.max(0, u.fin - ahora), pct = Math.max(0, Math.min(100, (total - rest) / total * 100));
     c.textContent = mmss(rest);
