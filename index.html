@@ -1229,6 +1229,13 @@ html:not(.claro) .ult-aviso-descanso{background:#332d1c;color:#f0e2b0}
 .pip-ult-cuenta{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:2px 0}
 .pip-ult-barra{width:100%;height:6px;border-radius:99px;background:rgba(var(--bl),.12);overflow:hidden}
 .pip-ult-barra i{display:block;height:100%;background:var(--oro);border-radius:99px}
+.pip-ult-forma{position:relative;width:100%;height:18px;margin:5px 0 4px;overflow:hidden;clip-path:polygon(0 0,16.666% 40%,83.333% 40%,100% 67%,100% 100%,0 100%);background:rgba(var(--bl),.08)}
+.pip-ult-forma .pip-z{position:absolute;top:0;bottom:0;display:block}
+.pip-ult-forma .z1{left:0;width:16.666%;background:rgba(247,195,91,.28)}
+.pip-ult-forma .z2{left:16.666%;width:66.668%;background:rgba(74,222,128,.22)}
+.pip-ult-forma .z3{left:83.334%;width:16.666%;background:rgba(226,69,107,.22)}
+.pip-ult-forma .pip-av{position:absolute;left:0;top:0;bottom:0;display:block;background:linear-gradient(90deg,#e8a90c,#159a4b 60%,#c62828);opacity:.95}
+.pip-ult-forma .pip-marca{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--tinta);transform:translateX(-50%)}
 .pip-ult-rima{font-size:11px;text-align:center;color:var(--suave);margin:0;line-height:1.3}
 .pip-ult-bots{display:flex;gap:6px;margin-top:4px}
 .pip-ult-bots .btn{padding:4px 8px;font-size:11px;border-radius:8px}
@@ -2952,6 +2959,8 @@ body.v-listas .envoltura{max-width:980px}
 .pip-div span{font-size:13px;font-weight:900;letter-spacing:.8px;text-transform:uppercase}
 .pip-div small{margin-left:auto;font-size:12px;font-weight:800;background:rgba(255,255,255,.25);border-radius:99px;padding:1px 8px}
 .pip-listas{display:flex;flex-direction:column;gap:8px}
+.pip-listas-toggle{border:0;background:none;color:inherit;font:inherit;font-size:17px;font-weight:800;line-height:1;padding:0 4px;margin-left:4px;cursor:pointer}
+.pip-listas-show{display:block;width:100%;margin:8px 0;padding:9px;border:0;border-radius:10px;background:rgba(var(--bl),.08);color:var(--tinta);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .pip-lista{border-radius:12px;background:var(--lc);color:#2b2530;padding:0 10px;box-shadow:0 1px 4px rgba(40,20,60,.12)}
 .pip-lista summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 0;font-weight:800;font-size:14px}
 .pip-lista summary::-webkit-details-marker{display:none}
@@ -3055,7 +3064,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.28';
+const VERSION = 'v8.29';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3576,12 +3585,10 @@ function pintarFlotante(){
   // lo que estés escribiendo no se pierde al redibujar
   const viejo = d.getElementById('pip-nueva'), escrito = viejo ? viejo.value : '', conFoco = !!viejo && d.activeElement === viejo;
   const fila = d.querySelector('.pip-petalos'), desliz = fila ? fila.scrollLeft : 0;
-  const petalos = pipAreas()
-    .map(x => `<button class="chip ${x.id === pipArea ? 'sel' : ''}" style="--c:${x.color}" onclick="pipArea='${x.id}'; pintarFlotante()">${ico(x)} ${x.corto}</button>`).join('');
-  d.body.innerHTML = (`<div class="pip-cab">${logoSVG()}<b>Amable Life</b>${pipDianaHTML()}<button type="button" class="pip-volver" title="Abrir la ventana principal de Amable Life" aria-label="Abrir la ventana principal de Amable Life" onclick="pipVolver()">${PIP_ICONOS[pipNav] || PIP_ICONOS.chrome}</button></div>` + pipCentraHTML() + seccionAhora(true) + (cabe ? `<div class="pip-nueva"><input id="pip-nueva" maxlength="120" placeholder="Nueva tarea para este bloque" autocomplete="off"><button type="button" aria-label="Añadir al bloque" onclick="anadirDesdeFlotante()">＋</button></div>
-      <div class="pip-pet-fila"><div class="pip-petalos">${petalos}</div><button type="button" class="pip-fl" aria-label="Pétalo anterior" onclick="pipPetalo(-1)">‹</button><button type="button" class="pip-fl" aria-label="Pétalo siguiente" onclick="pipPetalo(1)">›</button></div>` : '')
+  d.body.innerHTML = (`<div class="pip-cab">${logoSVG()}<b>Amable Life</b>${pipDianaHTML()}<button type="button" class="pip-volver" title="Abrir la ventana principal de Amable Life" aria-label="Abrir la ventana principal de Amable Life" onclick="pipVolver()">${PIP_ICONOS[pipNav] || PIP_ICONOS.chrome}</button></div>` + pipCentraHTML() + seccionAhora(true) + (cabe ? `<div class="pip-nueva"><input id="pip-nueva" maxlength="120" placeholder="Nueva tarea para este bloque" autocomplete="off"><button type="button" aria-label="Añadir al bloque" onclick="anadirDesdeFlotante()">＋</button></div>` : '')
     + botonAvisosHTML() + (pipAvisos ? `<div class="pip-avisos">${avisosFocusHTML()}</div>` : '')
-    + pipListasHTML() + `<div class="pip-ver">web ${VERSION.replace(/^v/, '')}</div><div id="toast"></div>`).replace(/ onclick=/g, ' data-onclick=').replace(/ onchange=/g, ' data-onchange=')
+    + (pipListasOn ? pipListasHTML() : `<button type="button" class="pip-listas-show" onclick="pipListasToggle()">Listas · mostrar</button>`)
+    + `<div class="pip-ver">web ${VERSION.replace(/^v/, '')}</div><div id="toast"></div>`).replace(/ onclick=/g, ' data-onclick=').replace(/ onchange=/g, ' data-onchange=')
     .replace('data-onclick="abrirAvisos()"', 'data-onclick="pipAvisos = !pipAvisos; pintarFlotante()"').replace(/ oninput=/g, ' data-oninput=');
   const nuevo = d.getElementById('pip-nueva'); if(nuevo){ nuevo.value = escrito; if(conFoco) nuevo.focus(); }
   const filaN = d.querySelector('.pip-petalos');
@@ -3593,6 +3600,8 @@ function pintarFlotante(){
 /* 4.51 (Gustavo): en la flotante, flechas para pasar de pétalo en lugar de la barra de desplazamiento */
 const pipAreas = () => [...AREAS].sort((x, y) => (y.id === 'trabajo') - (x.id === 'trabajo'));
 let pipAvisos = false;   // el desplegable de los avisos de Focus en la flotante
+let pipListasOn = true; try{ pipListasOn = localStorage.getItem('equilibra.pipListas') !== '0'; }catch(e){}
+function pipListasToggle(){ pipListasOn = !pipListasOn; try{ localStorage.setItem('equilibra.pipListas', pipListasOn ? '1' : '0'); }catch(e){} pintarFlotante(); }
 /* 7.07 (Gustavo): en el ordenador, la ventana flotante tiene Focus arriba y, debajo, separadas por una división, las listas pegadas
    como pósit, plegables (cada una con sus casillas y su «+ Añadir»). En el móvil no hay pósits. */
 let pipCerradas = new Set();
@@ -3620,7 +3629,7 @@ function pipListasHTML(){
   const o = positsDe(), b = D.borradas || [];
   const L = Object.keys(o).map(listaDe).filter(l => l && !b.includes(l.id));
   if(!L.length) return '';
-  return `<div class="pip-div"><span>Listas</span><small>${L.length}</small></div><div class="pip-listas">${L.map(l => { const items = l.items || [], hechos = items.filter(x => x.ok).length;
+  return `<div class="pip-div"><span>Listas</span><small>${L.length}</small><button type="button" class="pip-listas-toggle" aria-label="Ocultar listas" title="Ocultar listas" onclick="pipListasToggle()">−</button></div><div class="pip-listas">${L.map(l => { const items = l.items || [], hechos = items.filter(x => x.ok).length;
     return `<details class="pip-lista" data-lid="${l.id}" style="--lc:${l.color}"${pipCerradas.has(l.id) ? '' : ' open'}><summary><b>${esc(l.t || 'Lista')}</b><small>${hechos}/${items.length}</small><button type="button" class="pip-x pip-quitar" aria-label="Quitar la lista de la ventana" title="Quitar la lista de la ventana" data-onclick="event.preventDefault(); positAlternar('${l.id}')">${ICO_CRUZ}</button></summary>
       <ul class="li-items">${items.map(it => `<li class="${it.ok ? 'ok' : ''}" data-iid="${it.id}"><span class="pip-asa" title="Arrastra para cambiar de posición">${ICO_SEIS}</span><button type="button" class="li-chk" data-onclick="listaChk('${l.id}','${it.id}')" aria-label="${it.ok ? 'Desmarcar' : 'Marcar'}">${it.ok ? '✓' : ''}</button><div class="li-it" contenteditable="true" role="textbox" aria-label="Elemento" data-onblur="listaItemT('${l.id}','${it.id}', this.innerText)">${esc(it.t)}</div><button type="button" class="pip-x" aria-label="Quitar elemento" title="Quitar" data-onclick="listaQuitar('${l.id}','${it.id}')">${ICO_CRUZ}</button></li>`).join('')}</ul>
       <input class="li-add pip-add" data-lid="${l.id}" placeholder="+ Añadir" aria-label="Añadir a la lista"></details>`; }).join('')}</div>`;
@@ -3963,18 +3972,18 @@ function seccionAhora(pip){
   const tareaPip = pend.length ? `<h2 class="foco-tit">Estoy focus con${PUNTOS_FOCO}</h2><div class="prox-lista">${lista}</div>` : `<p class="ah-vacio">Arrastra aquí una tarea pendiente de abajo</p>`;
   const uPip = ultDatos();
   return `<section class="ahora-blk" data-drop="ahora">
-    ${pip ? tareaPip : `<div class="ah-cab"><b class="ah-tit">FOCUS</b><span class="ah-sub">Bloque de atención y energía</span></div>`}
+    ${pip ? '' : `<div class="ah-cab"><b class="ah-tit">FOCUS</b><span class="ah-sub">Bloque de atención y energía</span></div>`}
     ${pip && uPip.fase !== 'listo' ? pipUltHTML(uPip) : `<div class="cuenta-fila"><canvas class="reloj-arena" data-ini="${b.ini}" data-fin="${b.fin}" width="66" height="104" aria-label="Reloj de arena del bloque"></canvas>
       <div class="cuenta-col">${pip ? '<b class="ah-tit pip-focus">FOCUS</b>' : ''}<span class="cuenta-atras" data-fin="${b.fin}">${fmtCuenta(b.fin)}</span><span class="cuenta-txt">${pip ? 'min fin bloque' : 'min para acabar el bloque'}</span>
         <button class="tic-btn ${ticOn ? 'on' : ''}" id="btn-tic" onclick="alternarTic()" aria-pressed="${ticOn}">${ticOn ? '🔊' : '🔇'} Tic-tac</button></div>
       <div class="aro-col"><span class="disco aro grande" style="--p:${p}" data-ini="${b.ini}" data-fin="${b.fin}" aria-hidden="true">${FLECHA_ARO}</span>
         <span class="aro-blk">bloque <i>${hm(b.ini)} – ${hm(b.fin)}</i></span></div></div>`}
-    ${pip ? '' : `${pend.length ? '<h2 class="foco-tit">Estoy focus con</h2>' : ''}
+    ${pip ? tareaPip : `${pend.length ? '<h2 class="foco-tit">Estoy focus con</h2>' : ''}
     ${pend.length ? `<div class="prox-lista">${lista}</div>`
       : `<p class="ah-vacio">Arrastra aquí una tarea pendiente de abajo</p>`}`}
     ${pip ? compromisoHTML(pend) : ''}
     ${acts.length < MAX_ACT ? `<button class="btn sec ancho btn-bloque" style="margin-top:12px" onclick="abrirNueva(null, true)">＋ Añadir tarea</button>` : ''}
-  </section>${proximaHTML()}${hechasBloqueHTML(c)}`;
+  </section>${proximaHTML()}${pip ? '' : hechasBloqueHTML(c)}`;
 }
 /* 7.57 (Gustavo): el método de bloques de 90 y 20, explicado por Huberman, desde Focus */
 function abrirPorque90(){
@@ -4347,10 +4356,9 @@ function pipUltHTML(u){
   if(u.fase === 'trabajo'){
     const ahora = Date.now(), total = u.dur * 60000, rest = u.pausa ? u.restante : Math.max(0, u.fin - ahora), hecho = total - rest, pct = Math.max(0, Math.min(100, hecho / total * 100)), z = ultZona(u, hecho);
     return `<div class="pip-ult">
-      <p class="pip-ult-fase" id="pip-ult-fase">${ultFaseNombre(z)}</p>
       <p class="pip-ult-cuenta" id="pip-ult-cuenta">${mmss(rest)}</p>
-      <div class="pip-ult-barra"><i id="pip-ult-fill" style="width:${pct}%"></i></div>
-      <p class="pip-ult-rima" id="pip-ult-rima">${ultMensaje(z)}</p>
+      <div class="pip-ult-forma" role="progressbar" aria-label="Progreso del bloque" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i class="pip-z z1"></i><i class="pip-z z2"></i><i class="pip-z z3"></i><i class="pip-av" id="pip-ult-fill" style="width:${pct}%"></i><i class="pip-marca" id="pip-ult-marca" style="left:${pct}%"></i></div>
+      <p class="pip-ult-fase" id="pip-ult-fase">${ultFaseNombre(z)}</p>
       <div class="pip-ult-bots"><button type="button" class="btn sec" onclick="ultPausar()">${u.pausa ? 'Seguir' : 'Pausar'}</button><button type="button" class="btn peligro" onclick="ultParar()">Terminar</button></div>
     </div>`;
   }
@@ -4369,8 +4377,8 @@ function pintarUltPip(){
     const total = u.dur * 60000, rest = u.pausa ? u.restante : Math.max(0, u.fin - ahora), hecho = total - rest, pct = Math.max(0, Math.min(100, hecho / total * 100)), z = ultZona(u, hecho);
     c.textContent = mmss(rest);
     const f = d.getElementById('pip-ult-fill'); if(f) f.style.width = pct + '%';
+    const mk = d.getElementById('pip-ult-marca'); if(mk) mk.style.left = pct + '%';
     const fa = d.getElementById('pip-ult-fase'); if(fa) fa.textContent = ultFaseNombre(z);
-    const ri = d.getElementById('pip-ult-rima'); if(ri) ri.innerHTML = ultMensaje(z);
   } else if(u.fase === 'descanso' && u.descansoElegido){
     const total = (u.descansoDur || 20) * 60000, rest = u.pausa ? u.restante : Math.max(0, u.fin - ahora), pct = Math.max(0, Math.min(100, (total - rest) / total * 100));
     c.textContent = mmss(rest);
