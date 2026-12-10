@@ -761,9 +761,9 @@ html.claro .medalla-msg.falta{color:#dc2626}
 .btn-flot:active{filter:brightness(.92)}
 .btn.sec.btn-bloque{border:2px solid #e0323a}
 /* Compromiso (copiado de Amable PC): «Me comprometo a… en menos de N minutos» + firma */
-.compro-link{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:2px 0;border:0;background:none;color:#fcd34d;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.compro-link{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:2px 0;border:0;background:none;color:#7a4a00;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .compro-link svg{width:15px;height:15px}
-.prox.foco-1:not(.ok) .compro-link{color:#fff3c4}
+.prox.foco-1:not(.ok) .compro-link{color:#fff6cf}
 .ed-compro{display:flex;margin:14px auto 0;font-size:15px}
 .ed-bots{display:flex;gap:8px;margin-top:12px}
 .ed-bots .btn{flex:1;min-width:0;padding-left:8px;padding-right:8px}
@@ -892,8 +892,11 @@ body.pip #toast{bottom:16px}
   background:linear-gradient(100deg,color-mix(in srgb,var(--c) 32%,transparent),color-mix(in srgb,var(--c) 6%,transparent) 85%);animation:entra .4s ease-out both}
 .prox .num{font-size:30px;font-weight:800;color:color-mix(in srgb,var(--c) 55%,#fff);width:28px;flex:none;text-align:center}
 .prox .cuerpo-p{flex:1;min-width:0}
-.prox .area-p{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:color-mix(in srgb,var(--c) 40%,#fff);display:flex;align-items:center;gap:6px;margin-top:3px}
+.prox .area-p{font-size:12px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:color-mix(in srgb,var(--c) 30%,#2a1d05);display:flex;align-items:center;gap:6px;margin-top:3px}
 .prox .texto-p{font-size:22px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.prox .dur-t{color:#4a3213}
+.prox .compro-link{color:#7a4a00}
+.prox .foco-ico .lapiz,.prox .del{color:#4a3213}
 .prox.falta{background:linear-gradient(100deg,color-mix(in srgb,var(--c) 12%,transparent),transparent 85%)}
 .prox.falta .texto-p{font-size:17px;color:var(--suave);font-weight:700}
 .prox.saliendo{animation:sale .32s ease-in forwards}
@@ -1059,9 +1062,11 @@ body.pip .prox-prio{zoom:.72;margin-top:8px;padding:8px 10px}
 .check.cuadro{border-radius:12px}
 .prox.foco-1 .texto-p{font-size:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
 .prox.foco-1:not(.ok){background:linear-gradient(100deg,#1f9d57,#136b3a 85%)}
-.prox.foco-1:not(.ok) .area-p{color:rgba(255,255,255,.85)}
+.prox.foco-1:not(.ok) .area-p{color:rgba(255,255,255,.95)}
+.prox.foco-1:not(.ok) .dur-t{color:rgba(255,255,255,.95)}
+.prox.foco-1:not(.ok) .compro-link{color:#fff6cf}
 .prox.foco-1:not(.ok) .check.cuadro{border-color:#fff}
-.prox.foco-1:not(.ok) .asa,.prox.foco-1:not(.ok) .del{color:rgba(255,255,255,.75)}
+.prox.foco-1:not(.ok) .asa,.prox.foco-1:not(.ok) .del,.prox.foco-1:not(.ok) .lapiz{color:#fff}
 .prox.foco-1 .check.cuadro{width:54px;height:54px}
 .prox.foco-sig{padding:12px 16px}
 .prox.foco-sig .texto-p{font-size:17px}
@@ -1077,7 +1082,7 @@ body:not(.pip) .ahora-blk .compro-link{white-space:nowrap}
 .foco-ico{display:flex;align-items:center;gap:2px}
 .foco-ico .del{margin-left:0}
 .foco-hecha{border:1.5px solid var(--linea);background:rgba(var(--bl),.06);color:var(--tinta);border-radius:99px;padding:6px 12px;font:inherit;font-size:14px;font-weight:800;white-space:nowrap;cursor:pointer}
-.prox.foco-1:not(.ok) .foco-hecha{border-color:rgba(255,255,255,.85);background:rgba(255,255,255,.16);color:#fff}
+.prox.foco-1:not(.ok) .foco-hecha{border-color:#fff;background:rgba(255,255,255,.24);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.18) inset}
 .btn.sec.btn-bloque{padding-top:9px;padding-bottom:9px}
 .ah-vacio{margin:12px 0 0;padding:16px;border-radius:16px;background:rgba(var(--bl),.05);color:var(--suave);text-align:center}
 /* 5.71 (Gustavo): bloque vacío: «Es hora de moverte…», cómo traer una tarea del calendario y «＋ Añadir tarea» solo en letra */
@@ -2517,7 +2522,7 @@ body.pip .ev-mini{pointer-events:none}
 .ta-t{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
 .lapiz{flex:none;width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--suave)}
 .lapiz:active{background:rgba(var(--bl),.1)}
-.prox.foco-1:not(.ok) .lapiz{color:rgba(255,255,255,.8)}
+.prox.foco-1:not(.ok) .lapiz{color:#fff}
 .ico-tarea{width:1.05em;height:1.05em;flex:none;vertical-align:-.15em;margin-right:.35em;color:color-mix(in srgb,var(--c,#f7c35b) 55%,#fff);opacity:.9}
 .sa-con{flex:none;border:0;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:800;background:rgba(74,222,128,.16);color:#4ade80}
 .ta-btn{flex:none;border:0;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:800;background:var(--acento);color:#fff}
@@ -3084,7 +3089,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.33';
+const VERSION = 'v8.34';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
