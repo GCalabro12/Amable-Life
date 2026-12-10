@@ -1234,7 +1234,11 @@ html:not(.claro) .ult-aviso-descanso{background:#332d1c;color:#f0e2b0}
 .pip-ult-forma .z1{left:0;width:16.666%;background:rgba(247,195,91,.28)}
 .pip-ult-forma .z2{left:16.666%;width:66.668%;background:rgba(74,222,128,.22)}
 .pip-ult-forma .z3{left:83.334%;width:16.666%;background:rgba(226,69,107,.22)}
-.pip-ult-forma .pip-av{position:absolute;left:0;top:0;bottom:0;display:block;background:linear-gradient(90deg,#e8a90c,#159a4b 60%,#c62828);opacity:.95}
+.pip-ult-forma .pip-av{position:absolute;inset:0;display:block;pointer-events:none}
+.pip-ult-forma .pip-av b{position:absolute;top:0;bottom:0;display:block}
+.pip-ult-forma .pip-av .i1{left:0;width:16.666%;background:#e8a90c}
+.pip-ult-forma .pip-av .i2{left:16.666%;width:66.668%;background:#159a4b}
+.pip-ult-forma .pip-av .i3{left:83.334%;width:16.666%;background:#c62828}
 .pip-ult-forma .pip-marca{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--tinta);transform:translateX(-50%)}
 .pip-ult-rima{font-size:11px;text-align:center;color:var(--suave);margin:0;line-height:1.3}
 .pip-ult-bots{display:flex;gap:6px;margin-top:4px}
@@ -3066,7 +3070,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.31';
+const VERSION = 'v8.32';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -4379,7 +4383,7 @@ function pipUltHTML(u){
     const ahora = Date.now(), total = u.dur * 60000, rest = u.pausa ? u.restante : Math.max(0, u.fin - ahora), hecho = total - rest, pct = Math.max(0, Math.min(100, hecho / total * 100)), z = ultZona(u, hecho);
     return `<div class="pip-ult">
       <p class="pip-ult-cuenta" id="pip-ult-cuenta">${mmss(rest)}</p>
-      <div class="pip-ult-forma" role="progressbar" aria-label="Progreso del bloque" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i class="pip-z z1"></i><i class="pip-z z2"></i><i class="pip-z z3"></i><i class="pip-av" id="pip-ult-fill" style="width:${pct}%"></i><i class="pip-marca" id="pip-ult-marca" style="left:${pct}%"></i></div>
+      <div class="pip-ult-forma" role="progressbar" aria-label="Progreso del bloque" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}"><i class="pip-z z1"></i><i class="pip-z z2"></i><i class="pip-z z3"></i><i class="pip-av" id="pip-ult-fill" style="clip-path:inset(0 ${(100 - pct).toFixed(2)}% 0 0)"><b class="i1"></b><b class="i2"></b><b class="i3"></b></i><i class="pip-marca" id="pip-ult-marca" style="left:${pct}%"></i></div>
       <p class="pip-ult-fase" id="pip-ult-fase">${ultFaseNombre(z)}</p>
       <div class="pip-ult-bots"><button type="button" class="btn sec" onclick="ultPausar()">${u.pausa ? 'Seguir' : 'Pausar'}</button><button type="button" class="btn peligro" onclick="ultParar()">Terminar</button></div>
     </div>`;
@@ -4398,7 +4402,7 @@ function pintarUltPip(){
   if(u.fase === 'trabajo'){
     const total = u.dur * 60000, rest = u.pausa ? u.restante : Math.max(0, u.fin - ahora), hecho = total - rest, pct = Math.max(0, Math.min(100, hecho / total * 100)), z = ultZona(u, hecho);
     c.textContent = mmss(rest);
-    const f = d.getElementById('pip-ult-fill'); if(f) f.style.width = pct + '%';
+    const f = d.getElementById('pip-ult-fill'); if(f) f.style.clipPath = `inset(0 ${(100 - pct).toFixed(2)}% 0 0)`;
     const mk = d.getElementById('pip-ult-marca'); if(mk) mk.style.left = pct + '%';
     const fa = d.getElementById('pip-ult-fase'); if(fa) fa.textContent = ultFaseNombre(z);
   } else if(u.fase === 'descanso' && u.descansoElegido){
