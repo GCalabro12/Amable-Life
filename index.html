@@ -1200,7 +1200,7 @@ html:not(.claro) .ult-aviso-descanso{background:#332d1c;color:#f0e2b0}
 .ult-barra .avance .i2{left:16.666%;width:66.668%;background:#159a4b}
 .ult-barra .avance .i3{left:83.334%;width:16.666%;background:#c62828}
 .ult-barra .marca{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:var(--tinta);left:0;z-index:3;transform:translateX(-50%);transition:left .3s linear;animation:ultMarcaParpadea 1s steps(1,end) infinite}
-.ult-barra .marca::after{content:"";position:absolute;top:var(--tri-top,15px);left:100%;width:8px;height:10px;background:#111;clip-path:polygon(0 0,100% 50%,0 100%);transition:top .3s ease}
+.ult-barra .marca::after{content:"";position:absolute;top:var(--tri-top,15px);left:100%;width:8px;height:10px;background:#111;clip-path:polygon(0 0,100% 50%,0 100%)}
 @keyframes ultMarcaParpadea{0%,45%{opacity:1}46%,100%{opacity:.12}}
 .ult-barra.rest{background:rgba(247,195,91,.14)}
 .ult-barra.rest .fill{background:#f7c35b}
@@ -3055,7 +3055,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.27';
+const VERSION = 'v8.28';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -4002,12 +4002,12 @@ function abrirPorque90(){
 /* ---------- Tareas en Bloques Ultradianos (90 / 20) ---------- */
 const CLAVE_ULTRA = 'equilibra.ultra';
 const ULTRA_DURS = [90, 60, 45];
-let ult = null, ultPararEn = 0, ultTimerFin = null, ultZonaDicha = '', ultDiaCambiado = false, ultAvisosAbierto = false;
+let ult = null, ultPararEn = 0, ultTimerFin = null, ultZonaDicha = '', ultDiaCambiado = false, ultAvisosAbierto = false, ultTriSlot = -1;
 let ultDescansoPref = 10; try{ ultDescansoPref = Number(localStorage.getItem('equilibra.ultraDescanso')) === 20 ? 20 : 10; }catch(e){}
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const ultZona = (u, hecho) => { const t = u.dur * 60000; return hecho < t / 6 ? 'calentando' : hecho < t * 5 / 6 ? 'profundo' : 'cierre'; };
 const ultFaseNombre = z => z === 'calentando' ? 'Ahora estás en la fase de entrada' : z === 'profundo' ? 'Ahora estás en la fase de túnel' : 'Ahora estás en la fase de fatiga';
-const ultMensaje = z => z === 'calentando' ? 'Al principio hay fricción y cuesta arrancar. Si tu mente se escapa, vuelve al túnel sin forzar.' : z === 'profundo' ? 'Una sola tarea, lo demás espera.<br>No pases a otra hasta terminar la primera.' : 'Es normal que llegue el cansancio.<br>Baja el ritmo y ve cerrando, que pronto llega el descanso.';
+const ultMensaje = z => z === 'calentando' ? 'Al principio hay fricción y cuesta arrancar.<br>Si tu mente se escapa, vuelve al túnel sin forzar.' : z === 'profundo' ? 'Una sola tarea, lo demás espera.<br>No pases a otra hasta terminar la primera.' : 'Es normal que llegue el cansancio.<br>Baja el ritmo y ve cerrando, que pronto llega el descanso.';
 const ultTiempo = (z, ms, pausa) => mmss(ms);
 function ultLeer(){
   let x = null; try{ x = JSON.parse(localStorage.getItem(CLAVE_ULTRA) || 'null'); }catch(e){}
@@ -4260,7 +4260,7 @@ function ultPintar(){
     const total = u.dur * 60000, rest = u.pausa ? u.restante : Math.max(0, u.fin - ahora), hecho = total - rest, pct = Math.max(0, Math.min(100, hecho / total * 100)), z = ultZona(u, hecho);
     const c = document.getElementById('ult-cuenta'); if(c) c.textContent = ultTiempo(z, rest, u.pausa);
     const f = document.getElementById('ult-fill'); if(f) f.style.width = pct + '%';
-    const m = document.getElementById('ult-marca'); if(m){ m.style.left = pct + '%'; m.style.animationPlayState = u.pausa ? 'paused' : 'running'; const topForma = pct <= 16.666 ? 2 + pct / 16.666 * 10 : pct <= 83.333 ? 12 : 12 + (pct - 83.333) / 16.667 * 8; const minY = topForma + 1, maxY = 30 - 11; const triY = (!u.pausa && pct <= 16.666) ? [minY, (minY + maxY) / 2, maxY][Math.floor(Math.random() * 3)] : Math.min(maxY, minY); m.style.setProperty('--tri-top', (triY + 3).toFixed(1) + 'px'); }
+    const m = document.getElementById('ult-marca'); if(m){ m.style.left = pct + '%'; m.style.animationPlayState = u.pausa ? 'paused' : 'running'; const topForma = pct <= 16.666 ? 2 + pct / 16.666 * 10 : pct <= 83.333 ? 12 : 12 + (pct - 83.333) / 16.667 * 8; const minY = topForma + 1, maxY = 30 - 11; if(!u.pausa && pct <= 16.666){ const slot = Math.floor(Date.now() / 2000); if(slot !== ultTriSlot){ ultTriSlot = slot; const triY = [minY, (minY + maxY) / 2, maxY][Math.floor(Math.random() * 3)]; m.style.setProperty('--tri-top', (triY + 3).toFixed(1) + 'px'); } } else { ultTriSlot = -1; m.style.setProperty('--tri-top', (Math.min(maxY, minY) + 3).toFixed(1) + 'px'); } }
     const av = document.getElementById('ult-avance'); if(av) av.style.clipPath = `inset(0 calc(${(100 - pct).toFixed(2)}% - 2px) 0 0)`;
     const tr = document.getElementById('ult-trans');
     if(tr){ tr.textContent = mmss(Math.max(0, total - rest)); tr.style.left = pct + '%'; tr.style.transform = pct < 4 ? 'translateX(0)' : pct > 96 ? 'translateX(-100%)' : 'translateX(-50%)'; }
@@ -4296,8 +4296,7 @@ function ultraCuerpoHTML(u, circulos = ''){
       <div class="cuenta-col">
         <p class="ult-fase" id="ult-fase" aria-live="polite">${ultFaseNombre(z)}</p>
         <p class="ult-rima" id="ult-rima">${ultMensaje(z)}</p>
-        <p class="ult-tiempo" id="ult-cuenta">${ultTiempo(z, rest, u.pausa)}</p>
-        <button class="tic-btn ${ticOn ? 'on' : ''}" id="btn-tic" onclick="alternarTic()" aria-pressed="${ticOn}">${ticOn ? '🔊' : '🔇'} Tic-tac</button>
+        <div class="ult-fila-tiempo"><p class="ult-tiempo" id="ult-cuenta">${ultTiempo(z, rest, u.pausa)}</p><button class="tic-btn ${ticOn ? 'on' : ''}" id="btn-tic" onclick="alternarTic()" aria-pressed="${ticOn}">${ticOn ? '🔊' : '🔇'} Tic-tac</button></div>
       </div>
       <div class="aro-col"><span class="disco aro grande ${u.pausa ? 'pausado' : ''}" id="ult-aro" style="--p:${pct.toFixed(1)}" aria-hidden="true">${FLECHA_ARO}</span></div>
     </div>
