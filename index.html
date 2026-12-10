@@ -780,6 +780,7 @@ body.pip .compro-link{display:none}
 .pact-box > .pact-cerrar{position:absolute;top:10px;right:10px;z-index:4;width:34px;height:34px;display:grid;place-items:center;padding:0 0 2px;border:1px solid rgba(120,74,28,.35);border-radius:50%;background:rgba(255,255,255,.6);color:#5a3414;font:700 22px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(80,45,10,.18)}
 .pact-box > .pact-cerrar:hover{background:#fff}
 .pact-box > .pact-cerrar:active{background:#f0dfbd}
+.pact-lado-abrir{display:block;width:100%;margin:12px 0;padding:10px 12px;border:1.5px solid rgba(155,106,53,.55);border-radius:12px;background:#f3e3c3;color:#5a3414;font:800 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(60,30,0,.12)}
 .hoja-in:has(#pactBox) .hoja-x{display:none}
 .pact-head{font-family:system-ui,sans-serif;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:#8b4a12;margin-bottom:10px}
 .pact-text{font-size:24px;line-height:1.3;font-weight:700;margin:6px 0 16px;overflow-wrap:anywhere}
@@ -3102,7 +3103,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.39';
+const VERSION = 'v8.40';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -4844,10 +4845,15 @@ function compromisoPipHTML(c){
 }
 /* 4.57 (Gustavo): el compromiso firmado se ve como el contrato que firmaste, alargado: en el ordenador a la derecha de Focus
    (en el móvil, debajo del bloque); «Firmado» encima del nombre, el sello debajo y lo que queda */
+/* El contrato de la columna se puede cerrar; el botón «Mi compromiso» lo vuelve a abrir */
+let pactLadoOculto = false;
+function pactLadoCerrar(){ pactLadoOculto = true; render(); }
+function pactLadoAbrir(){ pactLadoOculto = false; render(); }
 function contratoLado(){
   const c = compVigente(); if(!c) return '';
+  if(pactLadoOculto) return `<button type="button" class="pact-lado-abrir" onclick="pactLadoAbrir()">Mi compromiso</button>`;
   const fin = c.estado !== 'activo';
-  return `<aside class="pact-lado"><div class="pact-box pact-vert ${fin ? 'vencido' : ''}">
+  return `<aside class="pact-lado"><div class="pact-box pact-vert ${fin ? 'vencido' : ''}"><button type="button" class="pact-cerrar" aria-label="Cerrar el compromiso" title="Cerrar" onclick="pactLadoCerrar()">×</button>
     <div class="pact-head">Mi compromiso</div>
     <div class="pact-text">${pactFrase(c.t, c.min)}</div>
     <div class="pv-hora-firma"><span class="pact-lbl">A las:</span><span class="pv-hora">${pactHora(c.at)}</span></div>
@@ -4861,6 +4867,7 @@ function contratoLado(){
 }
 /* Botón: la primera tarea sin hacer del bloque, en menos de 15 / 25 / 45 min o hasta el final del bloque */
 function abrirCompromiso(previo){
+  pactLadoOculto = false;
   const b = bloqueAhora(), a = previo || (b >= 0 && actsDe(hoyK(), b).find(x => x && !hechaAct(x))); if(!a) return;
   const d = new Date(), queda = b < 0 ? Math.max(5, (previo && previo.min) || 25)
     : Math.max(5, Math.floor((BLOQUES[b].fin * 60 - (d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds())) / 60));
@@ -4947,6 +4954,7 @@ function pactFirmado(){
   const P = pact; P.firmado = true; P.sujeto = P.auto = false; P.at = Date.now();
   sonarLacre(); guardarNombre(P.nombre);
   D.compromiso = {t: P.t, acc: P.acc, min: P.min, nombre: P.nombre, at: P.at, hasta: P.at + P.min * 60000, dia: hoyK(), estado: 'activo', mod: ahoraISO()};
+  pactLadoOculto = false;
   const bl = bloqueAhora();
   if(bl >= 0){ const acts = actsDe(hoyK(), bl, true);
     if(!acts.some(a => a && !hechaAct(a) && compCasa(a, D.compromiso))){
