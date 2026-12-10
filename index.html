@@ -2319,6 +2319,14 @@ html.claro .meta-error{color:#dc2626}
 .rj.sem .rj-ev b{white-space:normal;word-break:normal;hyphens:auto;font-weight:600}
 .rj-ev.ok b{text-decoration:line-through;opacity:.6}
 .rj-ev.pasado:not(.ok){opacity:.7}
+.rj-ev.foco{outline:2px solid #e0323a;outline-offset:1px;padding-right:26px;animation:focoBorde 2.6s ease-in-out infinite}
+.rj-ev .rj-foco-ico{position:absolute;top:4px;right:4px;width:20px;height:20px;line-height:0;pointer-events:none;z-index:2;animation:focoIco 2.6s ease-in-out infinite}
+.rj-ev .rj-foco-ico svg{width:20px;height:20px;display:block}
+.rj.sem .rj-ev.foco{padding-right:20px}
+.rj.sem .rj-ev .rj-foco-ico{top:2px;right:2px;width:15px;height:15px}
+.rj.sem .rj-ev .rj-foco-ico svg{width:15px;height:15px}
+@keyframes focoBorde{0%,100%{outline-color:rgba(224,50,58,.22)}50%{outline-color:#e0323a}}
+@keyframes focoIco{0%,100%{opacity:.28;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
 .rj-ahora{position:absolute;left:0;right:0;border-top:2px solid #ef4444;z-index:9;pointer-events:none}   /* 6.60 (Gustavo): la línea de la hora de ahora, por encima de las tareas */
 .rj-ahora::before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:#ef4444}
 .rj-cab{display:grid;grid-template-columns:var(--eje,44px) repeat(7,1fr);margin-top:4px}
@@ -3037,7 +3045,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.19';
+const VERSION = 'v8.20';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -4062,6 +4070,14 @@ function tareaFocoObj(){
   return a ? {t: a.t, id: a.acc || ''} : null;
 }
 function tareaFocoActual(){ const t = tareaFocoObj(); return t ? t.t : ''; }
+function esFocoEv(e){
+  const u = ultDatos(); if(!u || u.fase !== 'trabajo') return false;
+  const t = tareaFocoObj();
+  const id = u.tareaId || (t && t.id) || '';
+  if(id && e.acc === id) return true;
+  const nom = u.tarea || (t && t.t) || '';
+  return !!nom && e.t === nom;
+}
 function ultAvisarFase(u){
   if(!u || u.fase !== 'trabajo' || u.pausa || !u.fin) return;
   const hecho = u.dur * 60000 - Math.max(0, u.fin - Date.now()), z = ultZona(u, hecho);
@@ -7012,8 +7028,8 @@ function rejillaHTML(dias){
         h += `<div class="rj-b ${ya ? 'ya' : ''}" style="top:${y(b.ini) + 2}px;height:${alto - 4}px">${ya ? `<i class="rj-b-pas" style="height:${pas.toFixed(1)}px"></i><em>Bloque ${hm(b.ini)} – ${hm(b.fin)}</em>` : ''}</div>`; });
       h += `<div class="rj-ahora" style="top:${y(m)}px"></div>`;
     }
-    h += columnasEv(evsVer(k)).map(({e, c, n}) => { const alto = Math.max(20, (e.fin - e.ini) / 60 * AG_PX - 2);
-      return `<button class="rj-ev ${hechoEv(e, k) ? 'ok' : ''} ${pasadoEv(e, k) ? 'pasado' : ''}${marcaCls(e)}" style="--c:${colorEv(e)};top:${y(e.ini) + 1}px;height:${alto}px;left:${c / n * 100}%;width:calc(${100 / n}% - 2px)" data-ev="${e.id}" data-k="${k}" onclick="verEvento('${e.id}','${k}', this)"><b>${broteEv(e)}${dianaEv(e, k)}${repIco(e)}${campEv(e)}${esc(e.t)}</b>${alto > 34 && (!sem || ESCRITORIO.matches) ? `<span>${hm(e.ini)} – ${hm(e.fin)}${e.tipo === 'habito' ? ' · práctica' + objDia(e, k) : ''}</span>` : ''}<i class="rj-tir" aria-hidden="true"></i><i class="rj-tir rj-tir-a" aria-hidden="true"></i></button>`; }).join('');
+    h += columnasEv(evsVer(k)).map(({e, c, n}) => { const alto = Math.max(20, (e.fin - e.ini) / 60 * AG_PX - 2); const foco = esFocoEv(e);
+      return `<button class="rj-ev ${hechoEv(e, k) ? 'ok' : ''} ${pasadoEv(e, k) ? 'pasado' : ''}${marcaCls(e)}${foco ? ' foco' : ''}" style="--c:${colorEv(e)};top:${y(e.ini) + 1}px;height:${alto}px;left:${c / n * 100}%;width:calc(${100 / n}% - 2px)" data-ev="${e.id}" data-k="${k}" onclick="verEvento('${e.id}','${k}', this)">${foco ? `<span class="rj-foco-ico" aria-label="Tarea en foco">${ICO_FOCUS_COLOR}</span>` : ''}<b>${broteEv(e)}${dianaEv(e, k)}${repIco(e)}${campEv(e)}${esc(e.t)}</b>${alto > 34 && (!sem || ESCRITORIO.matches) ? `<span>${hm(e.ini)} – ${hm(e.fin)}${e.tipo === 'habito' ? ' · práctica' + objDia(e, k) : ''}</span>` : ''}<i class="rj-tir" aria-hidden="true"></i><i class="rj-tir rj-tir-a" aria-hidden="true"></i></button>`; }).join('');
     return `<div class="rj-col" data-k="${k}" data-h0="${h0}" onclick="agClicRejilla(event,'${k}',${h0})">${h}</div>`;
   }).join('');
   // 4.78 (Gustavo): «Tareas flexibles» (las de hoy sin hora): un óvalo a la altura de la hora de ahora (baja con ella),
