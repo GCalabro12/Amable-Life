@@ -1841,6 +1841,8 @@ html:not(.claro) .pa-obj{color:#4ade80!important}
 .cb-edit label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:800;color:var(--suave)}
 .cb-edit textarea{width:100%;box-sizing:border-box;resize:vertical;border:1px solid var(--linea);border-radius:10px;background:rgba(var(--bl),.06);color:var(--tinta);font:inherit;font-size:14px;line-height:1.4;padding:8px 10px}
 #ult-cuenta{cursor:pointer}
+.eval-feliz{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:rgba(139,92,246,.13);color:var(--tinta);font-size:14px;font-weight:800;text-align:center;line-height:1.35}
+.eval-feliz b{color:#7c3aed}
 .cue-fila{display:flex;gap:12px;margin:14px 0 18px}
 .cue-fila label{flex:1;display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;color:var(--suave)}
 .cue-fila input{width:100%;box-sizing:border-box;border:1px solid var(--linea);border-radius:12px;background:rgba(var(--bl),.06);color:var(--tinta);font:inherit;font-size:26px;font-weight:800;text-align:center;padding:10px 6px;font-variant-numeric:tabular-nums}
@@ -3151,7 +3153,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.59';
+const VERSION = 'v8.60';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -4227,11 +4229,12 @@ const bloquesHoyTxt = u => `<button type="button" class="ult-hist-frase" onclick
 const etiquetaNota = (n, dur) => n >= 5 ? `Concentrado los ${dur || 90} min` : n === 4 ? 'Algo de distracción' : n === 3 ? 'Regular' : n === 2 ? 'Poco concentrado' : 'Muy mal, me descentré';
 function evaluarFoco(){
   const u = ultDatos(); if(!u || !u.evaluando) return;
-  mostrarHoja(`<div class="hoja-cab"><div><h2>¿Cómo fue el foco?</h2></div></div>
+  mostrarHoja(`<p class="eval-feliz"><b>Felicidades</b> por mantenerte concentrado durante este tiempo.</p><div class="hoja-cab"><div><h2>¿Cómo fue el foco?</h2></div></div>
     <p class="peq suave">${esc(u.tarea || 'Sin tarea')} · ${u.dur} minutos</p>
     <div class="ult-eval"><input type="range" id="eval-rango" min="1" max="5" step="1" value="3" oninput="evalPintar(this.value)"><div class="ult-eval-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div><p class="ult-eval-txt" id="eval-txt">Regular</p></div>
     <div class="ed-bots"><button class="btn prim ult-eval-guardar" onclick="guardarEvaluacion()">Guardar y descansar</button><button class="btn sec" onclick="saltarEvaluacion()">Ahora no</button></div>`, '#8b5cf6');
   evalPintar(3);
+  requestAnimationFrame(() => confetiFoco());
 }
 function evalPintar(v){
   const t = document.getElementById('eval-txt'), r = document.getElementById('eval-rango');
@@ -4388,7 +4391,7 @@ function ultTick(){
     u.tarea = u.tarea || tareaFocoActual(); u.tareaId = u.tareaId || '';
     syncUltraDia(u.hechos); ultGuardar(); campanaUltra();
     if(vista === 'inicio'){ const y = window.scrollY; render(); window.scrollTo(0, y); } if(pipWin) pintarFlotante(); ultPintar();
-    hablar('Bloque completado. ¿Cómo fue el foco?', 'tareas'); evaluarFoco(); return;
+    hablar('Fin del bloque de atención. Felicidades por mantenerte concentrado durante este tiempo.', 'tareas'); evaluarFoco(); return;
   }
   if(u.fase === 'descanso' && u.descansoElegido && !u.pausa && u.fin && Date.now() >= u.fin){
     u.fase = 'listo'; u.fin = null; u.ini = null; ultGuardar(); campanaUltra();
@@ -8805,6 +8808,28 @@ function confetiDesde(el){
     ], {duration: dur, delay, easing: 'cubic-bezier(.16,.72,.3,1)', fill: 'both'});
   }
   setTimeout(() => host.remove(), 7400);
+}
+/* Confeti de diez segundos para el final del bloque: cae desde arriba de la hoja de evaluación. */
+function confetiFoco(){
+  try{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
+  const hoja = document.querySelector('#hoja .hoja-in');
+  const r = hoja ? hoja.getBoundingClientRect() : {left: 0, right: innerWidth, top: 0, bottom: innerHeight};
+  const host = document.createElement('div'), colores = ['#f59e0b','#ef4444','#22c55e','#3b82f6','#8b5cf6','#ec4899','#facc15','#f97316'];
+  host.className = 'confeti'; document.body.appendChild(host);
+  for(let i = 0; i < 90; i++){
+    const p = document.createElement('i'), color = colores[i % colores.length];
+    const x = Math.max(4, Math.min(innerWidth - 4, r.left + Math.random() * r.width));
+    const y = Math.max(0, r.top - 30 - Math.random() * 40);
+    const dx = (Math.random() * 2 - 1) * 90, rot = Math.random() * 720 - 360;
+    const dur = 6000 + Math.random() * 3000, delay = Math.random() * 1200;
+    p.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${5 + Math.random() * 5}px;height:${6 + Math.random() * 7}px;background:${color};border-radius:${Math.random() < .3 ? '50%' : '2px'};box-shadow:0 0 6px ${color}66;will-change:transform,opacity`;
+    host.appendChild(p);
+    p.animate([
+      {transform: 'translate(-50%,-50%) rotate(0deg)', opacity: 1},
+      {transform: `translate(calc(-50% + ${dx}px), ${r.bottom - y + 90}px) rotate(${rot}deg)`, opacity: 0}
+    ], {duration: dur, delay, easing: 'cubic-bezier(.15,.55,.35,1)', fill: 'both'});
+  }
+  setTimeout(() => host.remove(), 10500);
 }
 /* 4.80 (Gustavo): «Pasar a mañana» (a mañana, a la misma hora) y «Pasar a flexible» (sin hora; si ya pasó, a hoy).
    Si se repite, solo esa vez: se quita ese día y se crea una copia suelta. Con Deshacer. */
