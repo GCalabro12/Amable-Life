@@ -3124,7 +3124,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.49';
+const VERSION = 'v8.50';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -4701,6 +4701,12 @@ const pendientesHoy = () => {
   return {total: fijas + flex, fijas, flex};
 }
 const listaReg = arr => (arr || []).map(t => String(t == null ? '' : t).replace(/\s*\n+\s*/g, ' ').trim().slice(0, 900)).filter(Boolean).join('\n');
+/* Bloques de atención terminados ese día: el histórico y, si es hoy, también el contador del día. */
+function bloquesAtencionDia(k){
+  const historico = (D.focoHistorial || []).filter(r => r && r.dia === k).length;
+  const hoy = D.ultra && D.ultra.dia === k ? Math.max(0, D.ultra.hechos || 0) : 0;
+  return Math.max(historico, hoy);
+}
 /* Tareas de un día con su estado, separadas en fijas (con hora) y flexibles (sin hora, incluidas las que
    vienen de días anteriores y las de los bloques de Focus). El estado va delante: h/m/s/b/p. */
 function tareasEstadoDia(k){
@@ -4788,7 +4794,7 @@ function resumenDia(k){
   const idsBorr = idsApunte('borr', k);
   const idsMov = [...new Set([...idsApunte('dia', k), ...idsApunte('hora', k), ...AG_().eventos.filter(e => e.tipo !== 'habito' && (e.aplazadaDe || []).includes(k)).map(e => e.id)])];
   const estado = tareasEstadoDia(k), listaFijas = listaEstadoReg(estado.fijas), listaFlexibles = listaEstadoReg(estado.flexibles);
-  return {bloques_con_tareas: conTareas.size, bloques_total: BLOQUES.length, tareas_hechas: listaHechas.length,
+  return {bloques_con_tareas: conTareas.size, bloques_total: BLOQUES.length, bloques_atencion: bloquesAtencionDia(k), tareas_hechas: listaHechas.length,
     tareas_total: hechas + sinArchivar + pendientesDia + cal.length, pasos: p ? Math.round(p.steps || 0) : 0, ...agendaDia(k),
     // 4.56: para la tarjeta de Grow Panel. tareas_pendientes = todas las pendientes de tus áreas (solo se sabe la de hoy:
     // en un día pasado no se manda y Grow Panel usa tareas_total − tareas_hechas); áreas que piden acción, las de ahora
@@ -4827,8 +4833,8 @@ function actualizarAjustesReg(pronto){
   })();
 }
 /* «Firma» de los números de un día: si no cambia, no hace falta volver a mandarlos (los pasos cuentan de 100 en 100) */
-const firmaReg = (k, r) => [k, r.bloques_con_tareas, r.tareas_hechas, r.tareas_total, r.tareas_fijas_pendientes, r.tareas_flexibles_pendientes, r.tarea_focus === '' ? 'sin' : '', Math.floor((r.pasos || 0) / 100), r.eventos_hoy, r.horas_agenda_hoy, r.eventos_hechos, r.tareas_pendientes, r.habitos_hechos, r.areas_accion, r.tareas_saltadas, r.tareas_borradas, r.tareas_movidas, r.lista_tareas_hechas, r.lista_tareas_saltadas, r.lista_tareas_borradas, r.lista_tareas_movidas, r.lista_tareas_fijas || '', r.lista_tareas_flexibles || ''].join('|');
-const todoCero = r => !r.bloques_con_tareas && !r.tareas_hechas && !r.tareas_total && !r.pasos && !r.eventos_hoy && !r.tareas_saltadas && !r.tareas_borradas && !r.tareas_movidas && !r.lista_tareas_hechas && !r.lista_tareas_saltadas && !r.lista_tareas_borradas && !r.lista_tareas_movidas && !r.lista_tareas_fijas && !r.lista_tareas_flexibles;
+const firmaReg = (k, r) => [k, r.bloques_con_tareas, r.bloques_atencion, r.tareas_hechas, r.tareas_total, r.tareas_fijas_pendientes, r.tareas_flexibles_pendientes, r.tarea_focus === '' ? 'sin' : '', Math.floor((r.pasos || 0) / 100), r.eventos_hoy, r.horas_agenda_hoy, r.eventos_hechos, r.tareas_pendientes, r.habitos_hechos, r.areas_accion, r.tareas_saltadas, r.tareas_borradas, r.tareas_movidas, r.lista_tareas_hechas, r.lista_tareas_saltadas, r.lista_tareas_borradas, r.lista_tareas_movidas, r.lista_tareas_fijas || '', r.lista_tareas_flexibles || ''].join('|');
+const todoCero = r => !r.bloques_con_tareas && !r.bloques_atencion && !r.tareas_hechas && !r.tareas_total && !r.pasos && !r.eventos_hoy && !r.tareas_saltadas && !r.tareas_borradas && !r.tareas_movidas && !r.lista_tareas_hechas && !r.lista_tareas_saltadas && !r.lista_tareas_borradas && !r.lista_tareas_movidas && !r.lista_tareas_fijas && !r.lista_tareas_flexibles;
 let regUltimoIntento = 0, regUltimoMotivo = '';
 const regEnCurso = new Set();
 async function enviarRegistro(fecha, aMano, alIrse){
@@ -7118,7 +7124,7 @@ function resumenDiaHTML(k){
     if(c('p')) bits.push(`${c('p')} pendientes`);
     return `<div class="de-r-g"><div class="de-r-gt"><b>${titulo}</b><span>Total ${arr.length}${bits.length ? ' · ' + bits.join(' · ') : ''}</span></div>${arr.length ? arr.map(x => `<div class="de-r-f ${x.status}"><span>${esc(x.name)}</span><b>${ETIQ_ESTADO[x.status] || x.status}</b></div>`).join('') : '<p class="de-r-vacio">Sin tareas</p>'}</div>`;
   };
-  return `<div class="de-resumen"><div class="de-r-h"><span>Horas en agenda</span><b>${String(horas).replace('.', ',')}</b></div>${grupo('Tareas fijas del día', t.fijas)}${grupo('Tareas flexibles del día', t.flexibles)}<div class="de-r-h"><span>Hábitos hechos</span><b>${habitosHechos(k)}</b></div><div class="de-r-h"><span>Pasos</span><b>${pasos}</b></div></div>`;
+  return `<div class="de-resumen"><div class="de-r-h"><span>Horas en agenda</span><b>${String(horas).replace('.', ',')}</b></div><div class="de-r-h"><span>Bloques de atención</span><b>${bloquesAtencionDia(k)}</b></div>${grupo('Tareas fijas del día', t.fijas)}${grupo('Tareas flexibles del día', t.flexibles)}<div class="de-r-h"><span>Hábitos hechos</span><b>${habitosHechos(k)}</b></div><div class="de-r-h"><span>Pasos</span><b>${pasos}</b></div></div>`;
 }
 function diaResumenLink(k){
   const hoy = hoyK(); if(k > hoy || k < sumarDias(hoy, -10)) return '';
