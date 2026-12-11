@@ -1836,9 +1836,12 @@ html:not(.claro) .pa-obj{color:#4ade80!important}
 .cb-lapiz:hover{background:rgba(22,163,74,.22)}
 .cb-int{margin:0 2px 8px;font-size:12.5px;line-height:1.4;color:var(--suave)}
 .cb-audio{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:4px 2px 8px}
-.cb-mic{width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(22,163,74,.14);color:#16a34a;cursor:pointer;flex:none}
+.cb-mic{width:auto;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 9px;border:0;border-radius:99px;background:rgba(59,130,246,.14);color:#2563eb;font:inherit;font-size:11px;font-weight:800;cursor:pointer;flex:none}
 .cb-mic svg{width:17px;height:17px}
-.cb-mic.leyendo{background:#16a34a;color:#fff;animation:micPulso 1.2s ease-in-out infinite}
+.cb-mic.oir{padding:0 10px}
+.cb-mic.leyendo{background:#16a34a;color:#fff}
+.cb-mic.pausado{background:#dc2626;color:#fff}
+.cb-mic.leyendo,.cb-mic.pausado{padding:0 8px}
 .cb-pausa{flex:none;display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid rgba(22,163,74,.35);border-radius:10px;background:rgba(22,163,74,.07);color:#15803d;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
 .cb-pausa b{font-size:12.5px;font-variant-numeric:tabular-nums}
 .cb-pausa:hover{background:rgba(22,163,74,.14)}
@@ -3171,7 +3174,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.79';
+const VERSION = 'v8.80';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -4318,12 +4321,15 @@ const centraBloquePasos = () => {
 };
 let cbLeyendo = false, cbPausado = false, cbT = null, cbFinT = 0, cbRestante = 0, cbFn = null, cbBtn = null;
 const CB_PAUSA_ICO = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>';
+const CB_PLAY_ICO = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>';
 const cbPausaSeg = () => { const n = Number(D.prefs && D.prefs.checkinPausa); return Number.isFinite(n) ? Math.max(0, Math.min(10, Math.round(n))) : 3; };
 function cbPausaLabel(n){ const b = document.getElementById('cb-pausa'); if(b) b.innerHTML = `<span>Pausa</span><b>${Math.max(0, n)} s</b>`; }
 function cbIconoAudio(btn){
   if(!btn) return;
-  if(cbLeyendo){ btn.innerHTML = CB_PAUSA_ICO; btn.classList.add('leyendo'); btn.title = 'Pausar o continuar la lectura'; btn.setAttribute('aria-label', 'Pausar o continuar la lectura'); }
-  else { btn.innerHTML = ICO_ALTAVOZ; btn.classList.remove('leyendo'); btn.title = 'Escuchar el check-in'; btn.setAttribute('aria-label', 'Escuchar el check-in'); }
+  btn.classList.remove('oir', 'leyendo', 'pausado');
+  if(!cbLeyendo){ btn.innerHTML = CB_PLAY_ICO + '<span>Oír</span>'; btn.classList.add('oir'); btn.title = 'Escuchar el check-in'; btn.setAttribute('aria-label', 'Oír el check-in'); }
+  else if(cbPausado){ btn.innerHTML = CB_PAUSA_ICO; btn.classList.add('pausado'); btn.title = 'Continuar la lectura'; btn.setAttribute('aria-label', 'Continuar la lectura'); }
+  else { btn.innerHTML = CB_PLAY_ICO; btn.classList.add('leyendo'); btn.title = 'Pausar la lectura'; btn.setAttribute('aria-label', 'Pausar la lectura'); }
 }
 function cbProgramar(ms, fn){
   clearTimeout(cbT); cbFn = fn; cbRestante = Math.max(0, ms); cbFinT = Date.now() + cbRestante;
@@ -4398,7 +4404,7 @@ function abrirCentraBloque(){
   mostrarHoja(`<div class="centra-bloque">
     <div class="cb-cab"><span class="cb-ico">${ICO_CENTRA}</span><b>Check-in del bloque de atención</b><button type="button" class="cb-lapiz" aria-label="Cambiar el checklist" title="Cambiar el checklist" onclick="editarCentraBloque()">${ICO_LAPIZ}</button></div>
     <p class="cb-int">Antes de empezar, tómate unos minutos para responder estas cuatro preguntas. Puedes leerlas o escucharlas. Responde preferentemente en voz alta.</p>
-    <div class="cb-audio"><button type="button" class="cb-mic" aria-label="Escuchar el check-in" title="Escuchar el check-in" onclick="leerCentraBloque(this)">${ICO_ALTAVOZ}</button><button type="button" class="cb-pausa" id="cb-pausa" aria-label="Pausa entre preguntas: ${cbPausaSeg()} segundos, máximo 10" title="Segundos de pausa entre preguntas (máximo 10)" onclick="cbPausaAbrir()"><span>Pausa</span><b>${cbPausaSeg()} s</b></button></div>
+    <div class="cb-audio"><button type="button" class="cb-mic oir" aria-label="Oír el check-in" title="Escuchar el check-in" onclick="leerCentraBloque(this)">${CB_PLAY_ICO}<span>Oír</span></button><button type="button" class="cb-pausa" id="cb-pausa" aria-label="Pausa entre preguntas: ${cbPausaSeg()} segundos, máximo 10" title="Segundos de pausa entre preguntas (máximo 10)" onclick="cbPausaAbrir()"><span>Pausa</span><b>${cbPausaSeg()} s</b></button></div>
     <div class="cb-pausa-menu" id="cb-pausa-menu" hidden>${Array.from({length: 11}, (_, n) => `<button type="button" class="cb-pausa-op${n === cbPausaSeg() ? ' sel' : ''}" data-n="${n}" onclick="cbPausaSet(${n})">${n} s</button>`).join('')}</div>
     ${pasos.map((q, i) => `<label class="cb-p"><input type="checkbox" id="cb-chk-${i}"><span>${esc(q)}</span></label>`).join('')}
     <button class="btn prim ancho cb-empezar" onclick="cerrarHoja(); ultEmpezarReal()">Empezar bloque de ${u.dur} min</button>
