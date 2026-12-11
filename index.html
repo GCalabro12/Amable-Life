@@ -1471,7 +1471,7 @@ body.rj-estirando, body.rj-estirando *{cursor:ns-resize!important;user-select:no
 .fx-cas{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid color-mix(in srgb,var(--c) 70%,var(--tinta));background:none;color:#fff;font-weight:900;font-size:15px;display:grid;place-items:center;cursor:pointer;padding:0;margin-top:1px}
 .fx-f.ok .fx-cas{background:#16a34a;border-color:#16a34a}
 .fx-f.ok .fx-t b{text-decoration:line-through;opacity:.6}
-.fx-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.fx-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start;cursor:pointer}
 .fx-t b{font-size:15px;font-weight:600;cursor:pointer;word-break:break-word}
 .fx-t small{font-size:12px;color:var(--suave);font-weight:600}
 .fx-t .fx-atr{color:#dc2626}
@@ -3181,7 +3181,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.85';
+const VERSION = 'v8.86';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -7594,16 +7594,25 @@ function flexHoy(){
     eventosDe(k).filter(e => esFlexible(e) && !repite(e) && !hechoEv(e, k)).forEach(e => L.push({e, k, hecha: false, atras: n})); }
   return L.sort((a, b) => (a.hecha - b.hecha) || ((b.e.prio || 0) - (a.e.prio || 0)));
 }
+let fxClickT = null;
+function fxClic(ev, id, k, el){
+  if(ev.target.closest('button, input, a')) return;
+  clearTimeout(fxClickT);
+  fxClickT = setTimeout(() => { verEvento(id, k, el); cerrarFlex(); }, 300);
+}
+function fxDbl(ev, id, k){
+  if(ev.target.closest('button, input, a')) return;
+  clearTimeout(fxClickT);
+  cerrarFlex(); editarEvento(id, k);
+}
 function flexHTML(){
   const L = flexHoy(), pend = L.filter(x => !x.hecha).length;
   const fila = ({e, k, hecha, atras}) => { const em = (e.empezo || {})[k], te = (e.termino || {})[k];
     return `<div class="fx-f ${hecha ? 'ok' : ''}" style="--c:${colorEv(e)}">
       <button class="fx-cas" onclick="flexTerminar('${e.id}','${k}')" aria-label="${hecha ? 'Desmarcar' : 'Marcar como terminada'}">${hecha ? '✓' : ''}</button>
-      <div class="fx-t"><b onclick="cerrarFlex(); verEvento('${e.id}','${k}')">${esc(e.t)}</b>
+      <div class="fx-t" onclick="fxClic(event,'${e.id}','${k}',this)" ondblclick="fxDbl(event,'${e.id}','${k}')"><b>${esc(e.t)}</b>
         ${atras ? `<small class="fx-atr">${atras === 1 ? 'De ayer' : `De hace ${atras} días`}</small>` : ''}
-        ${hecha ? `<small>Hecha${em ? ` de ${hm(minDe(em))}` : ''}${te ? ` ${em ? 'a' : 'a las'} ${hm(minDe(te))}` : ''}</small>`
-          : em ? `<small class="fx-emp">Empezaste a las ${hm(minDe(em))}<button class="fx-x" onclick="flexDesempezar('${e.id}','${k}')" aria-label="Quitar la hora de empezar">${ICO_CRUZ}</button></small><button class="fx-b fin" onclick="flexTerminar('${e.id}','${k}')">Tarea terminada</button>`
-          : `<button class="fx-b" onclick="flexEmpezar('${e.id}','${k}')">Empiezo a hacerlo</button>`}</div></div>`; };
+        ${hecha ? `<small>Hecha${em ? ` de ${hm(minDe(em))}` : ''}${te ? ` ${em ? 'a' : 'a las'} ${hm(minDe(te))}` : ''}</small>` : ''}</div></div>`; };
   // 4.80: sin ninguna, tres ejemplos inventados (en gris) que se añaden con ＋
   const ejemplos = ['Llamar al banco', 'Comprar pilas y bombillas', 'Contestar el correo pendiente'];
   return `<div class="fx-cab"><b>Tareas flexibles</b><span>${!L.length ? 'Tareas de hoy sin hora concreta' : pend ? `${pend} sin hacer · sin hora concreta` : 'Todas hechas · sin hora concreta'}</span><button class="ep-ico" aria-label="Cerrar" onclick="cerrarFlex()">${ICO_CRUZ}</button></div>
@@ -7617,7 +7626,7 @@ function flexProxHTML(){
   const hoy = hoyK(), L = [];
   for(let n = 1; n <= 30; n++){ const k = sumarDias(hoy, n); eventosDe(k).filter(e => esFlexible(e) && !hechoEv(e, k)).forEach(e => L.push({e, k, n})); }
   if(!L.length) return '';
-  return `<p class="fx-prox-t">Para los próximos días</p><div class="fx-lista">${L.map(({e, k, n}) => `<div class="fx-f fx-prox" style="--c:${colorEv(e)}"><button class="fx-cas" onclick="flexTerminar('${e.id}','${k}')" aria-label="Marcar como hecha">${hechoEv(e, k) ? '✓' : ''}</button><div class="fx-t"><b onclick="cerrarFlex(); verEvento('${e.id}','${k}')">${esc(e.t)}</b><small>${n === 1 ? 'Mañana' : capi(DIAS_LARGO[diaSem(k)])} ${fechaDe(k).getDate()}</small></div></div>`).join('')}</div>`;
+  return `<p class="fx-prox-t">Para los próximos días</p><div class="fx-lista">${L.map(({e, k, n}) => `<div class="fx-f fx-prox" style="--c:${colorEv(e)}"><button class="fx-cas" onclick="flexTerminar('${e.id}','${k}')" aria-label="Marcar como hecha">${hechoEv(e, k) ? '✓' : ''}</button><div class="fx-t" onclick="fxClic(event,'${e.id}','${k}',this)" ondblclick="fxDbl(event,'${e.id}','${k}')"><b>${esc(e.t)}</b><small>${n === 1 ? 'Mañana' : capi(DIAS_LARGO[diaSem(k)])} ${fechaDe(k).getDate()}</small></div></div>`).join('')}</div>`;
 }
 const minDe = iso => { const d = new Date(iso); return d.getHours() * 60 + d.getMinutes(); };
 function flexAbrir(btn){
