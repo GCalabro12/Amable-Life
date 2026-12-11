@@ -1239,8 +1239,9 @@ html:not(.claro) .ult-aviso-descanso{background:#332d1c;color:#f0e2b0}
 .ult-barra .marca::after{content:"";position:absolute;top:var(--tri-top,15px);left:100%;width:var(--tri-w,8px);height:var(--tri-h,10px);background:#111;clip-path:polygon(0 0,100% 50%,0 100%)}
 @keyframes ultMarcaParpadea{0%,45%{opacity:1}46%,100%{opacity:.12}}
 .ult-barra.rest{background:rgba(247,195,91,.14)}
-.ult-barra.rest .fill{background:#f7c35b}
+.ult-barra.rest .fill{background:#f7c35b;border-radius:99px 0 0 99px}
 .ult-barra.rest .marca{background:#b8860b}
+.ult-barra.rest .marca::after{display:none}
 .ult-zonas{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--suave);margin-bottom:6px}
 .ult-barra-caja{position:relative;padding-top:16px;margin:14px 0 5px}
 .ult-barra-caja .ult-barra{margin:0}
@@ -1303,6 +1304,9 @@ html:not(.claro) .ult-aviso-descanso{background:#332d1c;color:#f0e2b0}
 .ult-desc-barra button.sel{background:#f7c35b;color:#2a1f52;font-weight:800}
 .ult-sug{margin:4px 0 14px;padding-left:20px}
 .ult-sug li{margin:4px 0}
+.ult-sug.dos-col{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;row-gap:2px;padding-left:20px}
+.ult-sug.dos-col li{margin:2px 0;break-inside:avoid}
+@media (max-width:430px){.ult-sug.dos-col{grid-template-columns:1fr}}
 /* 7.73 (Gustavo): pausa de consolidación al acabar un bloque de Focus */
 .consol-cuenta{font-size:64px;font-weight:800;text-align:center;margin:12px 0 0;line-height:1;font-variant-numeric:tabular-nums}
 .consol-sub{text-align:center;color:var(--suave);font-weight:700;margin:0 0 14px}
@@ -3167,7 +3171,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v8.77';
+const VERSION = 'v8.78';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -4626,7 +4630,7 @@ function ultraCuerpoHTML(u, circulos = ''){
     cuerpo = `<p class="ult-fase">Recarga Neural</p>
       <p class="ult-msg">¿Cuánto quieres descansar?</p>
       <div class="ult-bots"><button class="btn sec" onclick="ultDescanso(10)">10 minutos</button><button class="btn sec" onclick="ultDescanso(20)">20 minutos</button></div>
-      <ul class="ult-sug"><li>Mira un punto lejano por la ventana.</li><li>Camina 10 minutos sin el teléfono.</li><li>Haz un Descanso sin dormir.</li><li>Aprovecha para hidratarte.</li></ul>
+      <ul class="ult-sug dos-col"><li>Mira un punto lejano por la ventana.</li><li>Camina 10 minutos sin el teléfono.</li><li>Haz un Descanso sin dormir.</li><li>Aprovecha para hidratarte.</li><li>Haz una pequeña siesta o cierra los ojos y relájate.</li></ul>
       <p class="peq suave">Permite que las vesículas sinápticas se recarguen.</p>
       <div class="ult-bots"><button class="btn sec" onclick="ultSaltar()">Saltar descanso</button></div>${circulos}`;
   } else {
@@ -4640,7 +4644,7 @@ function ultraCuerpoHTML(u, circulos = ''){
       <div class="ult-eje"><span>0</span>${[2, 4, 6, 8].map(n => `<span style="left:${(n / (u.descansoDur || 20) * 100).toFixed(1)}%">${n}</span>`).join('')}<span>${u.descansoDur || 20}</span></div>
       <div class="ult-zonas"><span class="z-desc">Descanso</span></div>
       <p class="ult-msg">Es hora de descansar. Suelta el foco ${u.descansoDur || 20} minutos. Nada de pantallas: el descanso es parte del método.</p>
-      <ul class="ult-sug"><li>Mira un punto lejano por la ventana.</li><li>Camina 10 minutos sin el teléfono.</li><li>Haz un Descanso sin dormir.</li><li>Aprovecha para hidratarte.</li></ul>
+      <ul class="ult-sug dos-col"><li>Mira un punto lejano por la ventana.</li><li>Camina 10 minutos sin el teléfono.</li><li>Haz un Descanso sin dormir.</li><li>Aprovecha para hidratarte.</li><li>Haz una pequeña siesta o cierra los ojos y relájate.</li></ul>
       <p class="peq suave">Permite que las vesículas sinápticas se recarguen.</p>
       <div class="ult-bots"><button class="btn sec" onclick="ultSaltar()">Saltar descanso</button></div>${circulos}`;
   }
