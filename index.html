@@ -2692,6 +2692,7 @@ html.claro body.v-salud .quiet-btn:not(.on){color:#fff}
   .s-col-mov .contador{margin-top:23px}
   .s-col .salud-sec{display:flex;flex-direction:column;flex:1;margin:10px -6px 0;padding:12px 10px;background:transparent;box-shadow:none}
   .s-col .aviso-fila{margin-top:auto;min-height:44px;width:100%}
+  .s-col .aviso-fila input[type=checkbox]{width:20px;height:20px;flex:none}
   .s-col .aviso-fila .aviso-der{flex:none;gap:6px}
   .s-col .aviso-fila input[type=number]{width:64px}
   .s-col .salud-sec h3{display:none}
@@ -3213,7 +3214,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v9.23';
+const VERSION = 'v9.24';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3256,7 +3257,7 @@ const NIVELES = {
 };
 /* Salud (venido de Amable PC): agua, movimiento y pasos */
 const SALUD_DEF = {aguaOn:true, aguaMin:45, aguaGoal:8, movOn:true, movMin:60, aguaNext:0, movNext:0, days:{},
-  meta:8000, pasosOn:true, voz:true, cada:500, bloqueOn:true, bloque:2000, caminarOn:true, caminarHecho:null, pasos:{}, mod:null};
+  meta:8000, pasosOn:true, voz:true, cada:500, bloqueOn:true, bloque:2000, caminarOn:true, caminarHecho:null, pasos:{}, avisosPasos:true, avisosAgua:true, avisosMov:true, mod:null};
 const nuevaSalud = (x = {}) => Object.assign({}, SALUD_DEF, {days:{}, pasos:{}}, x);
 /* Bloques de tiempo (venidos de Amable PC): días → bloque → hasta 3 actividades {t, d, acc} */
 const BLOQUES_DEF = {days:{}, startVoice:true, remindOn:true, remindMin:5, sleepOn:true, sleepMin:1320, sleepDone:'', ultimo:null, mod:null};
@@ -11085,7 +11086,13 @@ function hojaPermisos(p, desdeMenu){
   if(permX && !desdeMenu){ const h = document.getElementById('hoja-permisos'); if(h) h.querySelector('.hoja-cab').insertAdjacentHTML('afterend', '<p class="perm-aviso">Es necesario activar estos permisos para que funcionen bien los recordatorios. Si aun así quieres cerrar, vuelve a tocar la cruz.</p>'); }
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => window.revisarPermisos(), 600); });
-const S_ = () => D.salud;
+const S_ = () => {
+  const S = D.salud;
+  if(typeof S.avisosPasos !== 'boolean') S.avisosPasos = S.pasosOn !== false;
+  if(typeof S.avisosAgua !== 'boolean') S.avisosAgua = S.aguaOn !== false;
+  if(typeof S.avisosMov !== 'boolean') S.avisosMov = S.movOn !== false;
+  return S;
+};
 function claveDia(f){ const d = new Date(f); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 const minutosHoy = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes(); };
 /* 7.63 (Gustavo): el horario de los avisos del cuerpo es aparte del de Focus; por defecto, 5:30 a 22:00 */
@@ -11160,16 +11167,16 @@ function abrirAvisos(){
 }
 function botonPausa(tipo){
   const S = S_();
-  const on = tipo === 'todo' ? pausa.salud && pausa.tareas : tipo === 'salud' ? !(!pausa.salud && S.pasosOn && S.aguaOn && S.movOn) : pausa[tipo];
+  const on = tipo === 'todo' ? pausa.salud && pausa.tareas : tipo === 'salud' ? !(!pausa.salud && S.avisosPasos && S.avisosAgua && S.avisosMov) : pausa[tipo];
   return `<div class="pausa-fila"><button class="quiet-btn ${on ? 'on' : ''}" aria-pressed="${on}" onclick="alternarPausa('${tipo}')">${TXT_PAUSA[tipo][on ? 1 : 0]}</button></div>`;
 }
 function alternarPausa(tipo){
   const antes = {...pausa};
   if(tipo === 'todo'){ const v = !(pausa.salud && pausa.tareas); pausa.salud = v; pausa.tareas = v; }
   else if(tipo === 'salud'){
-    const S = S_(), activar = pausa.salud || !(S.pasosOn && S.aguaOn && S.movOn);
+    const S = S_(), activar = pausa.salud || !(S.avisosPasos && S.avisosAgua && S.avisosMov);
     pausa.salud = !activar;
-    S.pasosOn = S.aguaOn = S.movOn = activar;
+    S.avisosPasos = S.avisosAgua = S.avisosMov = activar;
     const ahora = Date.now();
     S.aguaNext = ahora + S.aguaMin * 60000;
     S.movNext = ahora + S.movMin * 60000;
@@ -11278,27 +11285,27 @@ function vSalud(){
       <label class="fila-aj"><span><input type="checkbox" ${S.caminarOn ? 'checked' : ''} onchange="ajCheck('caminarOn', this)"> Recordarme caminar si voy atrasado</span></label>
       <p class="peq suave" style="margin:2px 0 0">A las 11:00 si no llevo 2.000 pasos · 13:00, 4.000 · 16:00, 6.000 · 18:00, 8.000.</p>` : '<p class="peq suave" style="margin:2px 0 0">Los pasos los cuenta la app de Amable Life en tu móvil y aquí los ves. Sus avisos se ajustan allí.</p>'}
     </details>
-    <label class="fila-aj aviso-fila"><span><input type="checkbox" ${S.pasosOn ? 'checked' : ''} onchange="ajCheck('pasosOn', this)"> Avisos cada</span><span class="aviso-der"><input type="number" min="100" max="5000" step="100" inputmode="numeric" value="${S.cada}" onchange="ajSalud('cada', this, 100, 5000)"><span>pasos</span></span></label>
+    <label class="fila-aj aviso-fila"><span><input type="checkbox" ${S.avisosPasos ? 'checked' : ''} onchange="ajCheck('avisosPasos', this)"> Avísame cada</span><span class="aviso-der"><input type="number" min="100" max="5000" step="100" inputmode="numeric" value="${S.cada}" onchange="ajSalud('cada', this, 100, 5000)"><span>pasos</span></span></label>
   </section>`, agua: `<section class="tarjeta salud-sec" id="sec-agua" style="--c:#14a3a3">
     <h3>💧 Vasos de agua</h3>
     <div class="contador"><button class="cont-btn" onclick="sumarSalud('agua', -AGUA_PASO)" aria-label="Quitar medio vaso">−</button>
       <div><b>${fmtVasos(h.agua)}</b> / ${S.aguaGoal}<small>vasos hoy</small></div>
       <button class="cont-btn" onclick="sumarSalud('agua', AGUA_PASO)" aria-label="Añadir medio vaso">+</button></div>
     <div class="vasos">${vasos}</div>
-    ${S.aguaOn ? `<p class="peq suave" style="text-align:center;margin:8px 0">${prox(S.aguaOn, S.aguaNext)}</p>` : ''}
+    ${S.aguaOn && S.avisosAgua ? `<p class="peq suave" style="text-align:center;margin:8px 0">${prox(true, S.aguaNext)}</p>` : ''}
     <label class="fila-aj">Meta (vasos al día) <input type="number" min="1" max="20" inputmode="numeric" value="${S.aguaGoal}" onchange="ajSalud('aguaGoal', this, 1, 20)"></label>
     <p class="peq suave s-horario">Los avisos de agua salen entre las ${hm(horarioCuerpo.ini)} y las ${hm(horarioCuerpo.fin)}, solo con la app abierta.</p>
-    <label class="fila-aj aviso-fila"><span><input type="checkbox" ${S.aguaOn ? 'checked' : ''} onchange="ajCheck('aguaOn', this, 'aguaNext', 'aguaMin')"> Avisarme para beber agua cada (minutos)</span><input type="number" min="10" max="240" inputmode="numeric" value="${S.aguaMin}" onchange="ajSalud('aguaMin', this, 10, 240, 'aguaNext')"></label>
+    <label class="fila-aj aviso-fila"><span><input type="checkbox" ${S.avisosAgua ? 'checked' : ''} onchange="ajCheck('avisosAgua', this, 'aguaNext', 'aguaMin')"> Avísame para beber agua cada (minutos)</span><input type="number" min="10" max="240" inputmode="numeric" value="${S.aguaMin}" onchange="ajSalud('aguaMin', this, 10, 240, 'aguaNext')"></label>
   </section>`, mov: `<section class="tarjeta salud-sec" id="sec-mov" style="--c:#22a35a">
     <h3>🤸 Pausas activas</h3>
     <div class="contador"><button class="cont-btn" onclick="sumarSalud('mov', -1)" aria-label="Quitar una pausa activa">−</button>
       <div><b>${h.mov}</b><small>pausas activas hoy</small></div>
       <button class="cont-btn" onclick="sumarSalud('mov', 1)" aria-label="Me he movido">+</button></div>
     <p class="peq" style="text-align:center;margin:8px 0">💡 ${MOV_TIPS[new Date().getHours() % MOV_TIPS.length]}</p>
-    ${S.movOn ? `<p class="peq suave" style="text-align:center;margin:0 0 8px">${prox(S.movOn, S.movNext)}</p>` : ''}
+    ${S.movOn && S.avisosMov ? `<p class="peq suave" style="text-align:center;margin:0 0 8px">${prox(true, S.movNext)}</p>` : ''}
     <p class="peq s-explica">Una pausa activa es levantarte y moverte un par de minutos: estirar, caminar, girar los hombros. Si activas el aviso, te lo recuerdo cada tantos minutos; cuando la hagas, pulsa <b>+</b>.</p>
     <p class="peq suave s-horario">Los avisos de movimiento salen entre las ${hm(horarioCuerpo.ini)} y las ${hm(horarioCuerpo.fin)}, solo con la app abierta.</p>
-    <label class="fila-aj aviso-fila"><span><input type="checkbox" ${S.movOn ? 'checked' : ''} onchange="ajCheck('movOn', this, 'movNext', 'movMin')"> Avisarme para una pausa activa cada (minutos)</span><input type="number" min="10" max="240" inputmode="numeric" value="${S.movMin}" onchange="ajSalud('movMin', this, 10, 240, 'movNext')"></label>
+    <label class="fila-aj aviso-fila"><span><input type="checkbox" ${S.avisosMov ? 'checked' : ''} onchange="ajCheck('avisosMov', this, 'movNext', 'movMin')"> Avísame para una pausa activa cada (minutos)</span><input type="number" min="10" max="240" inputmode="numeric" value="${S.movMin}" onchange="ajSalud('movMin', this, 10, 240, 'movNext')"></label>
   </section>`};
   // 4.55 (Gustavo): en el ordenador, tres columnas siempre abiertas (nada que plegar): arriba en grande «Pasos», «Vasos» o «Pausas»;
   // debajo el dibujo, el número y el interruptor de sus avisos; luego cómo vas y todo su detalle
@@ -11318,8 +11325,8 @@ function vSalud(){
   return `<h2 style="margin-top:18px">Tu cuerpo hoy</h2>${botonPausa('salud')}${horarioCuerpoLink()}
   <div class="salud-tiles">
     ${tile('pasos', icoSalud('pasos', 's-svg'), fmtN(p.steps), 'pasos', estPasos, subPasos, '#f08a24', desliz('pasosOn'))}${saludAbierta === 'pasos' ? secciones.pasos : ''}
-    ${tile('agua', icoSalud('agua', 's-svg'), fmtVasos(h.agua) + '<i>/' + S.aguaGoal + '</i>', 'vasos', estAgua, prox(S.aguaOn, S.aguaNext), '#14a3a3', desliz('aguaOn', 'aguaNext', 'aguaMin'))}${saludAbierta === 'agua' ? secciones.agua : ''}
-    ${tile('mov', icoSalud('mov', 's-svg'), h.mov, h.mov === 1 ? 'pausa activa' : 'pausas activas', estMov, prox(S.movOn, S.movNext), '#22a35a', desliz('movOn', 'movNext', 'movMin'))}${saludAbierta === 'mov' ? secciones.mov : ''}
+    ${tile('agua', icoSalud('agua', 's-svg'), fmtVasos(h.agua) + '<i>/' + S.aguaGoal + '</i>', 'vasos', estAgua, S.aguaOn && S.avisosAgua ? prox(true, S.aguaNext) : '', '#14a3a3', desliz('aguaOn', 'aguaNext', 'aguaMin'))}${saludAbierta === 'agua' ? secciones.agua : ''}
+    ${tile('mov', icoSalud('mov', 's-svg'), h.mov, h.mov === 1 ? 'pausa activa' : 'pausas activas', estMov, S.movOn && S.avisosMov ? prox(true, S.movNext) : '', '#22a35a', desliz('movOn', 'movNext', 'movMin'))}${saludAbierta === 'mov' ? secciones.mov : ''}
   </div>
   ${saludAbierta ? '' : '<p class="peq suave" style="text-align:center;margin:6px 0 14px">Toca una fila para ver el detalle.</p>'}`;
 }
@@ -11375,7 +11382,7 @@ function responderAviso(hecho){
 /* Recordatorio para caminar: 2.000 pasos a las 11, 4.000 a las 13, 6.000 a las 16 y 8.000 a las 18 */
 const CAMINAR = [[660, 2000], [780, 4000], [960, 6000], [1080, 8000]];
 function caminarTick(){
-  const S = S_(); if(!S.pasosOn || !S.caminarOn || !esApp) return;
+  const S = S_(); if(!S.pasosOn || !S.avisosPasos || !S.caminarOn || !esApp) return;
   const k = claveDia(new Date()), m = minutosHoy();
   if(!S.caminarHecho || S.caminarHecho.k !== k) S.caminarHecho = {k, n: 0};
   let idx = -1; CAMINAR.forEach(([t], i) => { if(m >= t) idx = i; });
@@ -11394,8 +11401,8 @@ function saludTick(){
   caminarTick();
   if(!avisoSalud && !$('#hoja') && vista !== 'evaluar' && enHorario() && !$('#splash')){
     if(pausa.salud){}
-    else if(S.aguaOn && ahora >= S.aguaNext) lanzarAviso('agua');
-    else if(S.movOn && ahora >= S.movNext) lanzarAviso('mov');
+    else if(S.aguaOn && S.avisosAgua && ahora >= S.aguaNext) lanzarAviso('agua');
+    else if(S.movOn && S.avisosMov && ahora >= S.movNext) lanzarAviso('mov');
   }
   if(vista === 'salud' && !$('#hoja')){ const y = window.scrollY; render(); window.scrollTo(0, y); }
 }
@@ -11404,7 +11411,7 @@ let pasosUlt = null, configUlt = '';
 function configNativa(){
   if(!esApp) return;
   const suena = !pausa.salud;
-  const S = S_(), cfg = JSON.stringify({goal: S.meta, voice: S.pasosOn && S.voz && suena, every: S.cada, blockOn: S.pasosOn && S.bloqueOn && suena, block: S.bloque, sound: suena ? 'campana' : 'ninguno'});
+  const S = S_(), cfg = JSON.stringify({goal: S.meta, voice: S.pasosOn && S.avisosPasos && S.voz && suena, every: S.cada, blockOn: S.pasosOn && S.avisosPasos && S.bloqueOn && suena, block: S.bloque, sound: suena ? 'campana' : 'ninguno'});
   if(cfg === configUlt) return;
   configUlt = cfg;
   try{ AndroidEquilibra.setConfig(cfg); }catch(e){}
