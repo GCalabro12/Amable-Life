@@ -665,8 +665,8 @@ html:not(.claro) .tz-link{color:#60a5fa}
 .marca-f{margin-bottom:8px}
 .marca-f b{font-size:14px;margin-right:6px;color:var(--tinta)}
 .marca-f small{font-size:12px;color:var(--suave)}
-.marca-ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.marca-ops button{width:40px;height:40px;border-radius:12px;border:2px solid transparent;background:rgba(var(--bl),.07);font-size:22px;cursor:pointer;display:grid;place-items:center;padding:0;line-height:1}
+.marca-ops{display:flex;flex-wrap:nowrap;gap:4px;margin-top:2px;overflow-x:auto;padding-bottom:2px}
+.marca-ops button{width:34px;height:34px;border-radius:10px;border:2px solid transparent;background:rgba(var(--bl),.07);font-size:19px;cursor:pointer;display:grid;place-items:center;padding:0;line-height:1}
 .marca-ops button.sel{border-color:var(--oro);background:rgba(247,195,91,.2)}
 .pal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;padding:8px 10px 10px;max-width:440px}
 .pal-c{aspect-ratio:1;border:0;border-radius:4px;cursor:pointer;padding:0;min-width:0}
@@ -3213,7 +3213,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v9.37';
+const VERSION = 'v9.38';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3770,7 +3770,7 @@ const tareaDificilHoy = () => {
 /* 7.27 (Gustavo: «ponlo también en Focus»): la tarea difícil de hoy, con la diana del centramiento; tocar el nombre abre la tarjeta */
 function tareaDificilCardHTML(){
   const k = hoyK(), e = tareaDificilHoy(); if(!e) return '';
-  return `<section class="td-card" style="--c:${colorEv(e)}"><small>Tarea difícil de hoy</small><button type="button" class="td-btn" data-ev="${e.id}" data-k="${k}" onclick="verEvento('${e.id}','${k}', this)">${dianaEv(e, k)}<span class="td-t">${esc(e.t)}</span></button></section>`;
+  return `<section class="td-card" style="--c:${colorEv(e)}"><small>Tarea difícil de hoy</small><button type="button" class="td-btn" data-ev="${e.id}" data-k="${k}" onclick="verEvento('${e.id}','${k}', this)">${dianaEv(e, k)}<span class="td-t">${nombreEv(e)}</span></button></section>`;
 }
 function pipDianaHTML(){
   if(!tareaDificilHoy()) return '';
@@ -4913,7 +4913,7 @@ function proximaHTML(){
   const x = proximaPrioritaria(); if(!x) return '';
   const {e, k} = x, hoy = hoyK(), dia = k === hoy ? '' : k === sumarDias(hoy, 1) ? 'Mañana · ' : fechaLarga(k) + ' · ';
   return `<section class="prox-prio"><h3>${ICO_BANDERA('#ef4444').replace('width="14" height="14"', 'width="18" height="18"')} Próxima tarea prioritaria</h3>
-    <div class="ev-blk"><button class="ev-mini${marcaCls(e)}" style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${k}" onclick="verEvento('${e.id}','${k}', this)">${ICO_CAL}<b>${dia}${e.todo ? 'Todo el día' : `${hm(e.ini)}–${hm(e.fin)}`}</b><span>${dianaEv(e, k)}${repIco(e)}${campEv(e)}${esc(e.t)}</span></button></div></section>`;
+    <div class="ev-blk"><button class="ev-mini${marcaCls(e)}" style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${k}" onclick="verEvento('${e.id}','${k}', this)">${ICO_CAL}<b>${dia}${e.todo ? 'Todo el día' : `${hm(e.ini)}–${hm(e.fin)}`}</b><span>${dianaEv(e, k)}${repIco(e)}${campEv(e)}${nombreEv(e)}</span></button></div></section>`;
 }
 /* 4.51 (Gustavo): lo completado en el bloque de ahora sale debajo, fuera del recuadro rojo: las tareas tachadas
    (también las que ya se archivaron) y lo del calendario hecho. Tocar la casilla lo vuelve a dejar pendiente */
@@ -5690,7 +5690,7 @@ function habitosPanelHTML(a){
   const frec = e => { const f = e.frec || 'diario';
     if(f === 'diario'){ const d = (e.dias || []).slice().sort(); return d.length === 7 ? 'Cada día' : d.length ? d.map(k => DIAS_L[k]).join(' ') : 'Sin días'; }
     return txtHabito(e); };
-  return `<p class="pa-sub">Prácticas integrales</p><div class="pa-habs">${ev.map(e => `<div class="pa-hab" role="button" tabindex="0" onclick="verEvento('${e.id}','${hoyK()}', this)">${ICO_BROTE}<span><b>${esc(e.t)}</b><small>${frec(e)} · ${e.todo ? 'sin hora' : `${hm(e.ini)} – ${hm(e.fin)}`}</small>${objDe(e) ? `<small class="pa-obj">Objetivo: ${esc(objTxtO(objDe(e)))} · llevas ${objProg(e, hoyK())}${objPer(objDe(e)) === 'dia' ? ' hoy' : ' ' + OBJ_PER[objPer(objDe(e))][1]}</small>` : ''}</span>${lapiz(`event.stopPropagation(); editarEvento('${e.id}','${hoyK()}')`)}</div>${paDescHTML(e)}`).join('')}
+  return `<p class="pa-sub">Prácticas integrales</p><div class="pa-habs">${ev.map(e => `<div class="pa-hab" role="button" tabindex="0" onclick="verEvento('${e.id}','${hoyK()}', this)">${ICO_BROTE}<span><b>${nombreEv(e)}</b><small>${frec(e)} · ${e.todo ? 'sin hora' : `${hm(e.ini)} – ${hm(e.fin)}`}</small>${objDe(e) ? `<small class="pa-obj">Objetivo: ${esc(objTxtO(objDe(e)))} · llevas ${objProg(e, hoyK())}${objPer(objDe(e)) === 'dia' ? ' hoy' : ' ' + OBJ_PER[objPer(objDe(e))][1]}</small>` : ''}</span>${lapiz(`event.stopPropagation(); editarEvento('${e.id}','${hoyK()}')`)}</div>${paDescHTML(e)}`).join('')}
     ${sueltos.map(t => `<div class="pa-hab suelto">${ICO_BROTE}<span><b>${esc(t)}</b><small>Sin día ni hora · <button class="link" onclick="P = P || {}; empezarDefHab()">Definir día y hora</button></small></span></div>`).join('')}</div>`;
 }
 /* 5.61 (Gustavo): debajo de cada práctica integral del panel, su descripción, desplegada; el triángulo la pliega y se recuerda.
@@ -6949,6 +6949,7 @@ const prioDe = e => PRIO[e && e.prio] || PRIO[0];
    Se guarda en D.prefs (viaja por la nube). Se reconocen el de siempre, el elegido y los que se usaron antes (`usadas`) */
 const MARCA_DEF = {rana: '🐸', estrella: '⭐'};
 const MARCA_OPC = {rana: ['🐸', '🔥', '🐉', '🦁', '⚡', '🧗', '🥊', '💎', '💲'], estrella: ['⭐', '🏆', '🚀', '💖', '🌈', '👑', '💵']};
+const ICONOS_TAREA = ['🐸', '🔥', '🐉', '🦁', '⚡', '🧗', '🥊', '💎', '💲', '⭐', '🏆', '🚀'];
 const marcaE = m => ((typeof D !== 'undefined' && D && D.prefs && D.prefs.marcas) || {})[m] || MARCA_DEF[m];
 const marcasDe = m => { const u = ((typeof D !== 'undefined' && D && D.prefs && D.prefs.usadas) || {})[m] || []; const L = [...new Set([MARCA_DEF[m], marcaE(m), ...u])]; return [...new Set([...L, ...L.map(e => e.replace(/\uFE0F/g, ''))])].filter(Boolean); };
 const marcaDe = t => { const x = String(t || '').trimStart(); if(!x) return null; for(const m of ['rana', 'estrella']) if(marcasDe(m).some(e => x.startsWith(e))) return m; return null; };
@@ -6956,14 +6957,21 @@ const sinMarca = t => { const x = String(t || '').trimStart();
   for(const m of ['rana', 'estrella']){ const e = marcasDe(m).filter(z => x.startsWith(z)).sort((a, b) => b.length - a.length)[0]; if(e) return x.slice(e.length).replace(/^\uFE0F?\s*/u, ''); }
   return x; };
 const ponMarca = (t, m) => m ? marcaE(m) + ' ' + sinMarca(t) : (marcaDe(t) ? sinMarca(t) : t);
+const nombreEv = e => e && e.icono ? `${e.icono} ${esc(sinMarca(e.t || ''))}` : esc((e && e.t) || '');
 function marcaPanHTML(){
-  const fila = m => `<div class="marca-f"><b>${m === 'rana' ? 'Tarea difícil' : 'Tarea estrella'}</b><small>${m === 'rana' ? 'la que te cuesta mucho o intentas evitar' : 'muy importante para hoy'}</small><div class="marca-ops">${MARCA_OPC[m].map(e => `<button type="button" class="${marcaE(m) === e ? 'sel' : ''}" aria-label="Usar ${e}" onclick="marcaElegir('${m}','${e}')">${e}</button>`).join('')}</div></div>`;
-  return `<div class="marca-pan">${fila('rana')}${fila('estrella')}<p class="peq suave" style="margin:0">Se cambia en todas tus tareas.</p></div>`;
+  const sel = evEd && evEd.icono || '';
+  return `<div class="marca-pan"><div class="marca-ops">${ICONOS_TAREA.map(x => `<button type="button" class="${sel === x ? 'sel' : ''}" aria-label="Usar ${x}" onclick="iconoElegir('${x}')">${x}</button>`).join('')}</div></div>`;
 }
 function marcaEdAbrir(b){
   const ya = document.getElementById('ev-marca-pan'); if(ya){ ya.remove(); return; }
   const w = document.createElement('div'); w.id = 'ev-marca-pan'; w.innerHTML = marcaPanHTML();
   const fila = b.closest('.ev-tipo'); if(fila) fila.after(w); else b.after(w);
+}
+function iconoElegir(e){
+  if(!evEd) return;
+  evEd.icono = evEd.icono === e ? null : e;
+  const t = $('#ev-t'); if(t && evEd.icono){ t.value = sinMarca(t.value); if(typeof tituloEv === 'function') tituloEv(t); }
+  document.querySelectorAll('.marca-pan').forEach(x => x.outerHTML = marcaPanHTML());
 }
 function marcaElegir(m, e){
   if(marcaE(m) === e) return;
@@ -7106,7 +7114,7 @@ function centraMarca(id, k, i, el){
   if(el.checked && L.length === CENTRA_PASOS.length) aviso('Ya te has centrado. Ahora, el primer paso pequeño.', 4000);
 }
 const ICO_CENTRA = '<svg class="centra-ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
-const centraChkHTML = () => `<label class="ev-centra-chk"${evEd.tipo === 'habito' || evEd.prio !== 'rana' ? ' hidden' : ''}><input type="checkbox" ${evEd.centra ? 'checked' : ''} onchange="evCentraChk(this.checked)">${ICO_CENTRA}<span>Centramiento pre-tarea difícil</span></label>`;
+const centraChkHTML = () => `<label class="ev-centra-chk"${evEd.tipo === 'habito' ? ' hidden' : ''}><input type="checkbox" ${evEd.centra ? 'checked' : ''} onchange="evCentraChk(this.checked)">${ICO_CENTRA}<span>Centramiento pre-tarea difícil</span></label>`;
 /* 6.96 (Gustavo): en el ordenador, la casilla va justo detrás del título, a la altura de la rana (se mueve al escribir);
    si el título ocupa más de un renglón, se queda a la derecha */
 function centraPos(){
@@ -7133,7 +7141,7 @@ function evSepArr(ev){
 }
 function centraVer(hab){
   if(!evEd) return; if(hab == null) hab = evEd.tipo === 'habito';
-  const r = !hab && evEd.prio === 'rana';
+  const r = !hab;
   document.querySelectorAll('.ev-centra-chk').forEach(x => x.hidden = !r);
   const d = $('#ev-centra'); if(d) d.hidden = !(r && evEd.centra);
   centraPos();
@@ -7156,6 +7164,7 @@ const prioTxt = e => { const m = marcaDe(e.t); return m ? (m === 'rana' ? 'Prior
 const marcaCls = e => { const m = e && e.tipo !== 'habito' && marcaDe(e.t); return m ? ' ev-' + m : ''; };
 const rangoPrio = e => ({rana: 5, estrella: 4})[marcaDe(e.t)] || e.prio || 0;
 const prioBtnHTML = o => o.e ? `<i class="prio-solo${o.v === 'estrella' ? ' est' : ''}">${o.e}</i>` : ICO_BANDERA(o.c);
+const prioFlagHTML = o => ICO_BANDERA(o.v === 'rana' ? '#ef4444' : o.v === 'estrella' ? '#22c55e' : o.c);
 const prioIcoEv = e => { const m = marcaDe(e.t); return m ? `<i class="prio-solo${m === 'estrella' ? ' est' : ''}">${marcaE(m)}</i>` : ICO_BANDERA(prioDe(e).c); };
 function aplicarPrio(e, v){
   v = /^\d$/.test(String(v)) ? +v : v;
@@ -7295,8 +7304,6 @@ function aspectoAjHTML(){
     <div class="fh-f"><span>Color de las tareas</span><select class="frec-sel fh-sel" onchange="prefsPon({colorModo: this.value}); aspectoRepintar()">${Object.entries(COLOR_MODOS).map(([k, t]) => `<option value="${k}" ${colorModo() === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     ${colorModo() === 'fijo' ? paletaHTML(colorFijo(), 'colorFijoPoner') : ''}
     <p class="peq suave" style="margin:2px 0 14px">Además, en cada tarea puedes elegir su propio color: al crearla o editarla, en «Color».</p>
-    <div class="fh-f"><span>Iconos de la tarea difícil y de la tarea estrella</span></div>
-    ${marcaPanHTML()}
   </div>`;
 }
 function aspectoRepintar(){ const w = document.querySelector('.asp-w'); if(w) w.outerHTML = aspectoAjHTML(); }
@@ -7314,12 +7321,12 @@ function agendaDia(k){
 /* Lo del calendario que cae dentro de un bloque (en Tareas y en Focus) */
 function evsBloqueHTML(k, b, que){
   const es = eventosDe(k).filter(e => !e.todo && e.ini < b.fin && e.fin > b.ini && (!que || (que === 'hechos') === !!hechoEv(e, k))); if(!es.length) return '';
-  return `<div class="ev-blk">${es.map(e => `<button class="ev-mini ${hechoEv(e, k) ? 'ok' : ''}${marcaCls(e)}" style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${k}" onclick="verEvento('${e.id}','${k}', this)">${ICO_CAL}<b>${hm(e.ini)}–${hm(e.fin)}</b><span>${broteEv(e)}${dianaEv(e, k)}${repIco(e)}${campEv(e)}${esc(e.t)}</span></button>`).join('')}</div>`;
+  return `<div class="ev-blk">${es.map(e => `<button class="ev-mini ${hechoEv(e, k) ? 'ok' : ''}${marcaCls(e)}" style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${k}" onclick="verEvento('${e.id}','${k}', this)">${ICO_CAL}<b>${hm(e.ini)}–${hm(e.fin)}</b><span>${broteEv(e)}${dianaEv(e, k)}${repIco(e)}${campEv(e)}${nombreEv(e)}</span></button>`).join('')}</div>`;
 }
 const filaEv = (e, k) => { const ok = hechoEv(e, k), ar = e.area && areaDe(e.area);
   return `<div class="ev ${ok ? 'ok' : ''} ${pasadoEv(e, k) ? 'pasado' : ''}" style="--c:${colorEv(e)}">
     <button class="check cuadro ${ok ? 'hecho' : ''}" ${e.prio && e.tipo !== 'habito' ? `style="--c:${prioDe(e).c}"` : ''} aria-label="${ok ? 'Desmarcar' : 'Marcar como hecho'}" onclick="alternarEv('${e.id}','${k}')">✓</button>
-    <button class="ev-cuerpo" data-ev="${e.id}" data-k="${k}" onclick="verEvento('${e.id}','${k}', this)"><span class="ev-h">${horaEv(e)}${e.tipo === 'habito' ? ` · ${ICO_REP} Práctica` : repite(e) ? ` · ${ICO_REP}` : ''}${campEv(e) ? ` · ${repIco(e)}${campEv(e)}` : ''}</span><span class="ev-t">${broteEv(e)}${dianaEv(e, k)}${esc(e.t)}</span>${e.descH ? `<span class="ev-d rt">${limpiarHTML(e.descH)}</span>` : e.desc ? `<span class="ev-d">${esc(e.desc)}</span>` : ''}${areasEv(e).map(x => `<span class="ev-a">${ico(x)} ${x.nombre}</span>`).join('')}</button></div>`; };
+    <button class="ev-cuerpo" data-ev="${e.id}" data-k="${k}" onclick="verEvento('${e.id}','${k}', this)"><span class="ev-h">${horaEv(e)}${e.tipo === 'habito' ? ` · ${ICO_REP} Práctica` : repite(e) ? ` · ${ICO_REP}` : ''}${campEv(e) ? ` · ${repIco(e)}${campEv(e)}` : ''}</span><span class="ev-t">${broteEv(e)}${dianaEv(e, k)}${nombreEv(e)}</span>${e.descH ? `<span class="ev-d rt">${limpiarHTML(e.descH)}</span>` : e.desc ? `<span class="ev-d">${esc(e.desc)}</span>` : ''}${areasEv(e).map(x => `<span class="ev-a">${ico(x)} ${x.nombre}</span>`).join('')}</button></div>`; };
 let agModo = 'dia', agK = null, agN = 7, agW = 2;   // agW: semanas seguidas al arrastrar más de 7 días   // agN: los días seguidos de una franja elegida arrastrando en el mes pequeño
 /* Vistas con columnas de días: Semana (de lunes a domingo), 7 días (desde el día elegido) y la franja arrastrada */
 const CON_COLS = ['semana', '7dias', '3dias', 'rango'];
@@ -7424,7 +7431,7 @@ function atrasHTML(){
   const L = atrasadas(), n = L.reduce((a, x) => a + x.es.length, 0);
   if(!n) return '<p class="atras-vacio">No queda ninguna tarea de días anteriores.</p>';
   return `<div class="atras-cab"><b>Quedaron ${n} ${n === 1 ? 'tarea' : 'tareas'} de días anteriores</b><span>Toca un día para ir a él y hacerlas o eliminarlas.</span></div>`
-    + L.map(({k, es}) => `<button type="button" class="atras-f" onclick="atrasIr('${k}')"><b>${capi(DIAS_LARGO[diaSem(k)])} ${fechaDe(k).getDate()} de ${MESES[fechaDe(k).getMonth()]}</b><i>${es.length}</i><small>${es.slice(0, 3).map(e => esc(e.t)).join(' · ')}${es.length > 3 ? ' …' : ''}</small></button>`).join('');
+    + L.map(({k, es}) => `<button type="button" class="atras-f" onclick="atrasIr('${k}')"><b>${capi(DIAS_LARGO[diaSem(k)])} ${fechaDe(k).getDate()} de ${MESES[fechaDe(k).getMonth()]}</b><i>${es.length}</i><small>${es.slice(0, 3).map(e => nombreEv(e)).join(' · ')}${es.length > 3 ? ' …' : ''}</small></button>`).join('');
 }
 function atrasAbrir(btn){
   let p = $('#atras-pop'); if(p){ cerrarAtras(); return; }
@@ -7570,7 +7577,7 @@ function vAgenda(){
     conHoy = hoy >= todosD[0] && hoy <= todosD[todosD.length - 1];
     const cols = `grid-template-columns:var(--eje,44px) repeat(${dias.length},1fr)`, todos = dias.map(k => evsVer(k).filter(e => e.todo && !((k === hoy || (dias.includes(hoy) && k > hoy && k <= sumarDias(hoy, 30))) && esFlexible(e))));   // 6.21 (Gustavo): si se ve hoy, las flexibles de hoy y de los días siguientes no van en la fila de arriba: están en «Tareas flexibles»
     fijo = `<div class="rj-cab ${dias.length > 3 ? 'muchas' : ''}" style="${cols}"><span></span>${dias.map(k => `<button class="${k === hoy ? 'hoy' : ''}" onclick="if(!ESCRITORIO.matches) agIrDia('${k}')">${k === hoy ? atrasChip() : ''}<i class="rj-l1"><b data-l="${DIAS_3[diaSem(k)]}">${DIAS_CORTO[diaSem(k)]}</b><span>${fechaDe(k).getDate()}</span></i>${numDiaHTML(k)}${fPref.cal ? `<small class="cal-x">${calExtra(k)}</small>` : ''}</button>`).join('')}</div>`;
-    cuerpo = (todos.some(x => x.length) ? `<div class="rj-todo" style="${cols}"><em>sin hora</em>${todos.map((es, n) => `<div data-ksin="${dias[n]}">${es.map(e => `<button class="${marcaCls(e)}" style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${dias[n]}" onclick="verEvento('${e.id}','${dias[n]}', this)">${broteEv(e)}${dianaEv(e, dias[n])}${repIco(e)}${campEv(e)}${esc(e.t)}</button>`).join('')}</div>`).join('')}</div>` : '')
+    cuerpo = (todos.some(x => x.length) ? `<div class="rj-todo" style="${cols}"><em>sin hora</em>${todos.map((es, n) => `<div data-ksin="${dias[n]}">${es.map(e => `<button class="${marcaCls(e)}" style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${dias[n]}" onclick="verEvento('${e.id}','${dias[n]}', this)">${broteEv(e)}${dianaEv(e, dias[n])}${repIco(e)}${campEv(e)}${nombreEv(e)}</button>`).join('')}</div>`).join('')}</div>` : '')
       + rejillaHTML(dias);
   } else if(agModo === 'semanas'){
     const ds = semsDias(), nCols = verFinde() ? 7 : 5;
@@ -7580,7 +7587,7 @@ function vAgenda(){
     for(let w = 0; w < agW; w++){
       if(ns) g += `<span class="ag-wn">${semanaISO(ds[w * 7 + 3])}</span>`;
       for(let n = 0; n < 7; n++){ const k = ds[w * 7 + n], es = evsVer(k); if(!verFinde() && diaSem(k) >= 5) continue;
-        g += `<button class="ag-dia ${k === hoy ? 'hoy' : ''}" onclick="agIrDia('${k}')"><span>${fechaDe(k).getDate()}${fechaDe(k).getDate() === 1 ? ' ' + MESES[fechaDe(k).getMonth()].slice(0, 3) : ''}</span><i>${es.slice(0, 3).map(e => `<em style="background:${colorEv(e)}"></em>`).join('')}</i><span class="ag-dia-evs">${es.slice(0, 6).map(e => `<small style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${k}" onclick="event.stopPropagation(); verEvento('${e.id}','${k}', this)">${e.todo ? '' : hm(e.ini) + ' '}${broteEv(e)}${dianaEv(e, k)}${esc(e.t)}</small>`).join('')}${es.length > 6 ? `<em>+${es.length - 6}</em>` : ''}</span></button>`; }
+        g += `<button class="ag-dia ${k === hoy ? 'hoy' : ''}" onclick="agIrDia('${k}')"><span>${fechaDe(k).getDate()}${fechaDe(k).getDate() === 1 ? ' ' + MESES[fechaDe(k).getMonth()].slice(0, 3) : ''}</span><i>${es.slice(0, 3).map(e => `<em style="background:${colorEv(e)}"></em>`).join('')}</i><span class="ag-dia-evs">${es.slice(0, 6).map(e => `<small style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${k}" onclick="event.stopPropagation(); verEvento('${e.id}','${k}', this)">${e.todo ? '' : hm(e.ini) + ' '}${broteEv(e)}${dianaEv(e, k)}${nombreEv(e)}</small>`).join('')}${es.length > 6 ? `<em>+${es.length - 6}</em>` : ''}</span></button>`; }
     }
     cuerpo = `<div class="ag-mes ag-sems" style="grid-template-columns:${ns ? '30px ' : ''}repeat(${nCols},minmax(0,1fr));--fila:calc((100vh - 150px) / ${agW})">${g}</div>`;
   } else if(agModo === 'anio'){
@@ -7603,7 +7610,7 @@ function vAgenda(){
     for(let n = 0; n < celdas; n++){ const k = sumarDias(ini, n), es = evsVer(k);
       if(nCols === 5 && diaSem(k) >= 5) continue;
       const nMax = ESCRITORIO.matches ? 3 : 4;   // 5.70: en el móvil caben 4 nombres por día
-      g += `<button class="ag-dia ${k.slice(0, 7) !== agK.slice(0, 7) ? 'fuera' : ''} ${k === hoy ? 'hoy' : ''} ${k === agK ? 'sel' : ''}" onclick="agElegir('${k}')"><span ondblclick="event.stopPropagation(); agIrDia('${k}')" title="Doble clic: ver este día en grande">${fechaDe(k).getDate()}</span>${fPref.cal ? `<small class="cal-x">${calExtra(k)}</small>` : ''}<i>${es.slice(0, 3).map(e => `<em style="background:${colorEv(e)}"></em>`).join('')}</i><span class="ag-dia-evs">${es.slice(0, nMax).map(e => `<small style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${k}" onclick="event.stopPropagation(); verEvento('${e.id}','${k}', this)">${e.todo ? '' : `<b class="ag-h">${hm(e.ini)} </b>`}${broteEv(e)}${dianaEv(e, k)}${esc(e.t)}</small>`).join('')}${es.length > nMax ? `<em>+${es.length - nMax}</em>` : ''}</span></button>`; }
+      g += `<button class="ag-dia ${k.slice(0, 7) !== agK.slice(0, 7) ? 'fuera' : ''} ${k === hoy ? 'hoy' : ''} ${k === agK ? 'sel' : ''}" onclick="agElegir('${k}')"><span ondblclick="event.stopPropagation(); agIrDia('${k}')" title="Doble clic: ver este día en grande">${fechaDe(k).getDate()}</span>${fPref.cal ? `<small class="cal-x">${calExtra(k)}</small>` : ''}<i>${es.slice(0, 3).map(e => `<em style="background:${colorEv(e)}"></em>`).join('')}</i><span class="ag-dia-evs">${es.slice(0, nMax).map(e => `<small style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${k}" onclick="event.stopPropagation(); verEvento('${e.id}','${k}', this)">${e.todo ? '' : `<b class="ag-h">${hm(e.ini)} </b>`}${broteEv(e)}${dianaEv(e, k)}${nombreEv(e)}</small>`).join('')}${es.length > nMax ? `<em>+${es.length - nMax}</em>` : ''}</span></button>`; }
     const evs = evsVer(agK);
     cuerpo = `<div class="ag-mes ag-mes-m" style="grid-template-columns:repeat(${nCols},minmax(0,1fr));--filas:${celdas / 7}">${g}</div><div class="ag-lista"><p class="ag-gt">${fechaLarga(agK)}</p>${evs.length ? evs.map(e => filaEv(e, agK)).join('') : `<button class="ag-libre" onclick="nuevoEvento('${agK}')">Libre · ＋ añadir</button>`}</div>`;
   }
@@ -7645,7 +7652,7 @@ function rejillaHTML(dias){
       h += `<div class="rj-ahora" style="top:${y(m)}px"></div>`;
     }
     h += columnasEv(evsVer(k)).map(({e, c, n}) => { const alto = Math.max(20, (e.fin - e.ini) / 60 * AG_PX - 2); const foco = esFocoEv(e); const focoAlto = Math.max(16, Math.min(alto - 4, AG_PX * 1.5 - 4));
-      return `<button class="rj-ev ${hechoEv(e, k) ? 'ok' : ''} ${pasadoEv(e, k) ? 'pasado' : ''}${marcaCls(e)}${foco ? ' foco' : ''}" style="--c:${colorEv(e)};--foco-alto:${focoAlto}px;top:${y(e.ini) + 1}px;height:${alto}px;left:${c / n * 100}%;width:calc(${100 / n}% - 2px)" data-ev="${e.id}" data-k="${k}" onclick="verEvento('${e.id}','${k}', this)">${foco ? `<span class="rj-foco-ico" role="button" tabindex="0" title="Ir a Focus" aria-label="Ir a Focus" onclick="event.stopPropagation(); ir('inicio'); window.scrollTo(0,0)" onkeydown="if(event.key==='Enter'){event.stopPropagation(); ir('inicio'); window.scrollTo(0,0);}">${ICO_FOCUS_COLOR}</span>` : ''}<b>${broteEv(e)}${dianaEv(e, k)}${repIco(e)}${campEv(e)}${esc(e.t)}</b>${alto > 34 && (!sem || ESCRITORIO.matches) ? `<span>${hm(e.ini)} – ${hm(e.fin)}${e.tipo === 'habito' ? ' · práctica' + objDia(e, k) : ''}</span>` : ''}<i class="rj-tir" aria-hidden="true"></i><i class="rj-tir rj-tir-a" aria-hidden="true"></i></button>`; }).join('');
+      return `<button class="rj-ev ${hechoEv(e, k) ? 'ok' : ''} ${pasadoEv(e, k) ? 'pasado' : ''}${marcaCls(e)}${foco ? ' foco' : ''}" style="--c:${colorEv(e)};--foco-alto:${focoAlto}px;top:${y(e.ini) + 1}px;height:${alto}px;left:${c / n * 100}%;width:calc(${100 / n}% - 2px)" data-ev="${e.id}" data-k="${k}" onclick="verEvento('${e.id}','${k}', this)">${foco ? `<span class="rj-foco-ico" role="button" tabindex="0" title="Ir a Focus" aria-label="Ir a Focus" onclick="event.stopPropagation(); ir('inicio'); window.scrollTo(0,0)" onkeydown="if(event.key==='Enter'){event.stopPropagation(); ir('inicio'); window.scrollTo(0,0);}">${ICO_FOCUS_COLOR}</span>` : ''}<b>${broteEv(e)}${dianaEv(e, k)}${repIco(e)}${campEv(e)}${nombreEv(e)}</b>${alto > 34 && (!sem || ESCRITORIO.matches) ? `<span>${hm(e.ini)} – ${hm(e.fin)}${e.tipo === 'habito' ? ' · práctica' + objDia(e, k) : ''}</span>` : ''}<i class="rj-tir" aria-hidden="true"></i><i class="rj-tir rj-tir-a" aria-hidden="true"></i></button>`; }).join('');
     return `<div class="rj-col" data-k="${k}" data-h0="${h0}" onclick="agClicRejilla(event,'${k}',${h0})">${h}</div>`;
   }).join('');
   // 4.78 (Gustavo): «Tareas flexibles» (las de hoy sin hora): un óvalo a la altura de la hora de ahora (baja con ella),
@@ -7696,7 +7703,7 @@ function flexHTML(){
   const fila = ({e, k, hecha, atras}) => { const em = (e.empezo || {})[k], te = (e.termino || {})[k];
     return `<div class="fx-f ${hecha ? 'ok' : ''}" style="--c:${colorEv(e)}">
       <button class="fx-cas" onclick="flexTerminar('${e.id}','${k}')" aria-label="${hecha ? 'Desmarcar' : 'Marcar como terminada'}">${hecha ? '✓' : ''}</button>
-      <div class="fx-t" onclick="fxClic(event,'${e.id}','${k}',this)" ondblclick="fxDbl(event,'${e.id}','${k}')"><b>${esc(e.t)}</b>
+      <div class="fx-t" onclick="fxClic(event,'${e.id}','${k}',this)" ondblclick="fxDbl(event,'${e.id}','${k}')"><b>${nombreEv(e)}</b>
         ${atras ? `<small class="fx-atr">${atras === 1 ? 'De ayer' : `De hace ${atras} días`}</small>` : ''}
         ${hecha ? `<small>Hecha${em ? ` de ${hm(minDe(em))}` : ''}${te ? ` ${em ? 'a' : 'a las'} ${hm(minDe(te))}` : ''}</small>` : ''}</div></div>`; };
   // 4.80: sin ninguna, tres ejemplos inventados (en gris) que se añaden con ＋
@@ -7712,7 +7719,7 @@ function flexProxHTML(){
   const hoy = hoyK(), L = [];
   for(let n = 1; n <= 30; n++){ const k = sumarDias(hoy, n); eventosDe(k).filter(e => esFlexible(e) && !hechoEv(e, k)).forEach(e => L.push({e, k, n})); }
   if(!L.length) return '';
-  return `<p class="fx-prox-t">Para los próximos días</p><div class="fx-lista">${L.map(({e, k, n}) => `<div class="fx-f fx-prox" style="--c:${colorEv(e)}"><button class="fx-cas" onclick="flexTerminar('${e.id}','${k}')" aria-label="Marcar como hecha">${hechoEv(e, k) ? '✓' : ''}</button><div class="fx-t" onclick="fxClic(event,'${e.id}','${k}',this)" ondblclick="fxDbl(event,'${e.id}','${k}')"><b>${esc(e.t)}</b><small>${n === 1 ? 'Mañana' : capi(DIAS_LARGO[diaSem(k)])} ${fechaDe(k).getDate()}</small></div></div>`).join('')}</div>`;
+  return `<p class="fx-prox-t">Para los próximos días</p><div class="fx-lista">${L.map(({e, k, n}) => `<div class="fx-f fx-prox" style="--c:${colorEv(e)}"><button class="fx-cas" onclick="flexTerminar('${e.id}','${k}')" aria-label="Marcar como hecha">${hechoEv(e, k) ? '✓' : ''}</button><div class="fx-t" onclick="fxClic(event,'${e.id}','${k}',this)" ondblclick="fxDbl(event,'${e.id}','${k}')"><b>${nombreEv(e)}</b><small>${n === 1 ? 'Mañana' : capi(DIAS_LARGO[diaSem(k)])} ${fechaDe(k).getDate()}</small></div></div>`).join('')}</div>`;
 }
 const minDe = iso => { const d = new Date(iso); return d.getHours() * 60 + d.getMinutes(); };
 function flexAbrir(btn){
@@ -7824,7 +7831,7 @@ function preguntarRepeticion(e, k, c, estirar){
   repPend = {id: e.id, k, c, estirar};
   const d = fechaDe(k), hora = c.todo ? 'sin hora' : `${hm(c.ini)} – ${hm(c.fin)}`;
   mostrarHoja(`<div id="hoja-rep"><h3 style="margin:0 0 6px">Esta tarea se repite</h3>
-    <p class="peq" style="margin:0 0 14px">«${esc(e.t)}» pasa a ${c.dia && c.dia !== k ? fechaLarga(c.dia) + ', ' : ''}${hora}. ¿A qué quieres aplicar el cambio?</p>
+    <p class="peq" style="margin:0 0 14px">«${nombreEv(e)}» pasa a ${c.dia && c.dia !== k ? fechaLarga(c.dia) + ', ' : ''}${hora}. ¿A qué quieres aplicar el cambio?</p>
     <button class="btn prim ancho" onclick="repAplicar('uno')">Solo el ${d.getDate()} de ${MESES[d.getMonth()]}</button>
     <button class="btn sec ancho rep-todas" style="margin-top:10px" onclick="repAplicar('todas')">A todas las repeticiones</button>
     <button class="link" style="margin-top:8px" onclick="repPend = null; cerrarHoja()">Cancelar</button></div>`, colorEv(e));
@@ -8125,7 +8132,7 @@ function gcBuscarPintar(){
   const q = gcNorm(valor('gc-q'));
   if(!q){ box.innerHTML = '<p class="peq suave" style="margin:0">Busca por el nombre de lo que tienes en el calendario.</p>'; return; }
   const evs = AG_().eventos.filter(e => gcNorm(e.t).includes(q)).map(e => ({e, k: gcProximo(e)})).sort((a, b) => a.k.localeCompare(b.k)).slice(0, 40);
-  box.innerHTML = evs.length ? evs.map(({e, k}) => `<button class="gc-r" style="--c:${colorEv(e)}" onclick="gcIrA('${e.id}','${k}')"><b>${e.prio && e.tipo !== 'habito' ? ICO_BANDERA(prioDe(e).c) + ' ' : ''}${broteEv(e)}${repIco(e)}${campEv(e)}${esc(e.t)}</b><span>${capi(fechaLarga(k))}${k.slice(0, 4) !== hoyK().slice(0, 4) ? ' de ' + k.slice(0, 4) : ''} · ${horaEv(e)}${e.tipo === 'habito' ? ' · práctica integral' : repite(e) ? ' · se repite' : ''}</span></button>`).join('')
+  box.innerHTML = evs.length ? evs.map(({e, k}) => `<button class="gc-r" style="--c:${colorEv(e)}" onclick="gcIrA('${e.id}','${k}')"><b>${e.prio && e.tipo !== 'habito' ? ICO_BANDERA(prioDe(e).c) + ' ' : ''}${broteEv(e)}${repIco(e)}${campEv(e)}${nombreEv(e)}</b><span>${capi(fechaLarga(k))}${k.slice(0, 4) !== hoyK().slice(0, 4) ? ' de ' + k.slice(0, 4) : ''} · ${horaEv(e)}${e.tipo === 'habito' ? ' · práctica integral' : repite(e) ? ' · se repite' : ''}</span></button>`).join('')
     : '<p class="peq suave" style="margin:0">No hay nada con esa palabra.</p>';
 }
 function gcIrA(id, k){ cerrarHoja(); agK = k; gcMiniDes = 0; render(); agVerAhora(); editarEvento(id, k); }
@@ -8160,12 +8167,12 @@ let evEd = null;
 function nuevoEvento(k, ini, pre){
   const dia = k || agK || hoyK(), m = minutosHoy();
   const base = ini != null ? ini : dia === hoyK() ? Math.min(1380, Math.ceil((m + 1) / 30) * 30) : 540;
-  evEd = {id: null, k: dia, tipo: 'tarea', rep: 'no', prio: (pre && pre.prio) || 1, areas: pre && pre.area ? [pre.area] : [], dias: [diaSem(dia)], frec: 'diario', veces: 3, cada: 2, fijo: null, avisos: [], horasAviso: [], acc: (pre && pre.acc) || null, tzs: [], correo: false, adj: [], adjNuevas: [], adjQuitar: [], repN: 1, repU: 'semana', repMes: 'dia', repDias: [], repFin: 'nunca', repFinDia: '', repFinN: 13};
+  evEd = {id: null, k: dia, tipo: 'tarea', rep: 'no', prio: (pre && pre.prio) || 1, areas: pre && pre.area ? [pre.area] : [], dias: [diaSem(dia)], frec: 'diario', veces: 3, cada: 2, fijo: null, avisos: [], horasAviso: [], acc: (pre && pre.acc) || null, tzs: [], correo: false, adj: [], adjNuevas: [], adjQuitar: [], repN: 1, repU: 'semana', repMes: 'dia', repDias: [], repFin: 'nunca', repFinDia: '', repFinN: 13, icono: null};
   pintarEvento({t: (pre && pre.t) || '', dia, todo: !!(pre && pre.todo), ini: base, fin: Math.min(base + ((pre && pre.dur) || 60), 1439)});
 }
 function editarEvento(id, k){
   const e = AG_().eventos.find(x => x.id === id); if(!e) return;
-  evEd = {id, k, tipo: e.tipo || 'tarea', rep: e.rep || 'no', prio: marcaDe(e.t) || e.prio || 0, areas: areasEv(e).map(a => a.id), dias: (e.dias || [diaSem(e.dia)]).slice(),
+  evEd = {id, k, tipo: e.tipo || 'tarea', rep: e.rep || 'no', prio: marcaDe(e.t) || e.prio || 0, icono: e.icono || null, areas: areasEv(e).map(a => a.id), dias: (e.dias || [diaSem(e.dia)]).slice(),
     frec: e.frec || 'diario', veces: e.veces || 3, cada: e.cada || 2, fijo: e.fijo != null ? e.fijo : null, ...avisosEditar(e), acc: e.acc || null, tzs: (e.tzs && e.tzs.length ? e.tzs : e.tz ? [e.tz] : []).slice(), correo: !!(e.correo || (e.correos && e.correos.length)), adj: (e.adj || []).map(a => ({id: a.id, t: a.t})), adjNuevas: [], adjQuitar: [], repN: e.repN || 1, repU: e.repU || 'semana', repMes: e.repMes || 'dia', repDias: (e.repDias || []).slice(), repFin: e.repFin || 'nunca', repFinDia: e.repFinDia || '', repFinN: e.repFinN || 13, armado: false};
   pintarEvento(e);
 }
@@ -8426,12 +8433,12 @@ function pintarEvento(e){
   if(evEd.color === undefined){ const e1 = evEd.id && AG_().eventos.find(x => x.id === evEd.id); evEd.color = (e1 && e1.color) || null; }   // 6.95
   mostrarHoja(`<div class="ev-hoja"><div class="ev-cols" style="--ev-izq:${evSepPct()}%"><div class="ev-col">
     <div class="ev-tipo ev-tabs"><button class="${hab ? '' : 'sel'}" data-ayuda="${AYUDA_TIPO.tarea}" onclick="evTipo('tarea')">Tarea</button><button class="${hab ? 'sel' : ''}" data-ayuda="${AYUDA_TIPO.habito}" onclick="evTipo('habito')">Práctica integral</button>
-      <span class="ev-prios"${hab ? ' style="display:none"' : ''}>${PRIO_OPC.map(o => `<button type="button" class="ev-prio ${evEd.prio === o.v ? 'sel' : ''}" style="--c:${o.c}" title="${o.t}" aria-label="${o.t}" onclick="evPrioB('${o.v}', this)">${prioBtnHTML(o)}</button>`).join('')}</span><button type="button" class="ev-marca-ed" title="Cambiar los iconos de la tarea difícil y de la estrella" onclick="marcaEdAbrir(this)">editar</button><button type="button" class="ev-focus" title="Llevar a Focus" aria-label="Llevar esta tarea a Focus" onclick="evFocus()">${ICO_FOCUS_COLOR}</button><span class="ev-area-et" id="ev-area-et"></span></div>
+      <span class="ev-prios"${hab ? ' style="display:none"' : ''}>${PRIO_OPC.map(o => `<button type="button" class="ev-prio ${evEd.prio === o.v ? 'sel' : ''}" style="--c:${o.c}" title="${o.t}" aria-label="${o.t}" onclick="evPrioB('${o.v}', this)">${prioFlagHTML(o)}</button>`).join('')}</span><button type="button" class="ev-marca-ed" title="Elegir icono de esta tarea" onclick="marcaEdAbrir(this)">editar</button><button type="button" class="ev-focus" title="Llevar a Focus" aria-label="Llevar esta tarea a Focus" onclick="evFocus()">${ICO_FOCUS_COLOR}</button><span class="ev-area-et" id="ev-area-et"></span></div>
     <p class="ev-tipo-ayuda" id="ev-tipo-ayuda">${hab ? AYUDA_TIPO.habito : AYUDA_TIPO.tarea}</p>
     <p class="prio-nota" id="ev-prio-info"${hab ? ' style="display:none"' : ''}>${PRIO_NOTA[evEd.prio] || ''}</p>
     <div class="campo-voz ev-titulo"><textarea id="ev-t" rows="1" maxlength="120" placeholder="Añade un título" aria-label="Título" oninput="tituloEv(this)" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }"></textarea>${centraChkHTML()}${botonMic()}</div>
     <div class="ev-desc">${svgT('<path d="M4 7h16M4 12h16M4 17h11"/>', 20)}<div class="ev-desc-c" ondragover="adjSobre(event)" ondrop="adjSoltar(event)">${rtBarra()}
-      <div id="ev-centra"${hab || evEd.prio !== 'rana' || !evEd.centra ? ' hidden' : ''}>${centraHTML(evEd.id, evEd.k)}</div><div class="rt-ed rt" id="ev-desc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Descripción" data-ph="Añadir descripción" oninput="rtVacio(this); descLarga()" onpaste="evPegar(event)"></div></div>${(Reconocer || esApp) ? `<button class="mic" type="button" aria-label="Dictar la descripción" onmousedown="event.preventDefault()" onclick="dictarDesc(this)">${MIC}</button>` : ''}</div>
+      <div id="ev-centra"${hab || !evEd.centra ? ' hidden' : ''}>${centraHTML(evEd.id, evEd.k)}</div><div class="rt-ed rt" id="ev-desc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Descripción" data-ph="Añadir descripción" oninput="rtVacio(this); descLarga()" onpaste="evPegar(event)"></div></div>${(Reconocer || esApp) ? `<button class="mic" type="button" aria-label="Dictar la descripción" onmousedown="event.preventDefault()" onclick="dictarDesc(this)">${MIC}</button>` : ''}</div>
     <div class="ev-adj-w" ondragover="adjSobre(event)" ondrop="adjSoltar(event)"><input type="file" id="adj-file" accept="image/*" multiple hidden onchange="adjArchivos(this.files); this.value = ''"><div class="ev-adj" id="ev-adj"></div></div>
     <div id="ev-reg" class="ev-reg" hidden></div>
     <div id="ev-hab" ${hab ? '' : 'hidden'}>
@@ -8472,7 +8479,7 @@ function pintarEvento(e){
     </div><div class="ev-sep" title="Arrastra para cambiar el ancho de las columnas" onpointerdown="evSepArr(event)" ondblclick="evSepPon(58)"></div><div class="ev-col" id="ev-col-der"><div id="ev-der-hab"></div>
     <div class="desps" id="ev-dur-c" ${todo ? 'hidden' : ''}>${despHTML('dur', 'Duración de la tarea', ICO_RELOJ.replace('width="12" height="12"', 'width="18" height="18"'))}</div>
     <div class="desps">
-      <div id="ev-prio-c" ${hab ? 'hidden' : ''}>${despHTML('prio', 'Prioridad', ICO_BANDERA('currentColor').replace('width="14" height="14"', 'width="18" height="18"'))}<button type="button" class="ev-marca-ed m" onclick="marcaEdAbrir(this)">Cambiar los iconos de tarea difícil y estrella</button></div>
+      <div id="ev-prio-c" ${hab ? 'hidden' : ''}>${despHTML('prio', 'Prioridad', ICO_BANDERA('currentColor').replace('width="14" height="14"', 'width="18" height="18"'))}<button type="button" class="ev-marca-ed m" onclick="marcaEdAbrir(this)">Elegir icono de esta tarea</button></div>
       ${despHTML('rec', 'Recordatorio de la tarea', ICO_CAMPANA)}
       ${despHTML('snd', 'Sonido del recordatorio', ICO_ALTAVOZ)}
       <div id="ev-snd-aviso"></div>
@@ -8483,7 +8490,7 @@ function pintarEvento(e){
     <div class="ed-bots"><button class="btn prim" onclick="guardarEvento()">Guardar</button>${evEd.id ? '<button class="btn peligro" id="ev-borrar" onclick="borrarEvento()">Borrar</button>' : ''}${evEd.id ? `<button class="btn sec ev-hecha-b" onclick="alternarEv('${evEd.id}','${evEd.k}', true)">${hechoEv(AG_().eventos.find(x => x.id === evEd.id) || {}, evEd.k) ? 'Desmarcar' : '✓ Hecha'}</button>` : ''}<button class="btn sec ev-cancelar" onclick="salirEvento()">Cancelar</button></div>
     </div></div>
     <div id="ev-borrar-rep"></div></div>`, evEd.areas.length ? areaDe(evEd.areas[0]).color : '#f7c35b');
-  $('#ev-t').value = e.t && e.t !== SIN_TITULO ? e.t : ''; tituloEv($('#ev-t'));
+  $('#ev-t').value = e.t && e.icono ? sinMarca(e.t) : (e.t && e.t !== SIN_TITULO ? e.t : ''); tituloEv($('#ev-t'));
   const ds = $('#ev-desc'); if(ds) ds.innerHTML = e.descH ? limpiarHTML(e.descH) : esc(e.desc || '').replace(/\n/g, '<br>');
   pintarDesp('dur');   // la duración ya con las horas puestas (y la línea del día)
   regM = null; regCerrarPop();
@@ -8984,7 +8991,7 @@ function popHTML(e, k, enHoja){
   const nomA = ars.map(a => `<b style="color:${a.color}">${esc(a.nombre)}</b>`), listaA = nomA.length === 1 ? nomA[0] : nomA.slice(0, -1).join(', ') + ' y ' + nomA[nomA.length - 1];
   const etA = acol ? `<span class="ep-area-et ev-area-et">${miniFlor(ars.map(a => a.id))}<span>${ars.length === 1 ? 'Área' : 'Áreas'} ${listaA}</span></span>` : '';
   return `${enHoja ? '' : '<div class="ep-asa" title="Arrastra para mover la tarjeta" onmousedown="popArrastrar(event)"><svg viewBox="0 0 24 12" width="26" height="13" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.8"/><circle cx="12" cy="3" r="1.8"/><circle cx="19" cy="3" r="1.8"/><circle cx="5" cy="9" r="1.8"/><circle cx="12" cy="9" r="1.8"/><circle cx="19" cy="9" r="1.8"/></svg></div>'}<div class="ep-bar">${etA}${b('Editar', ICO_EP_LAPIZ, `popEditar('${e.id}','${k}')`)}${b('Borrar', ICO_PAPELERA, `popBorrar('${e.id}','${k}')`)}${b('Duplicar', ICO_COPIA, `popDuplicar('${e.id}','${k}')`)}<button type="button" class="ep-focus" title="Ponerla la primera en tu bloque de Focus" onclick="popFocus('${e.id}','${k}')">${ICO_DIANA}Focus</button>${enHoja ? '' : b('Cerrar', ICO_CRUZ, 'cerrarPop()')}</div>
-    <div class="ep-fila ep-tit"><i class="ep-cuad" style="background:${colorEv(e)}"></i><div>${hab ? `<p class="ep-hab${acol ? ' ep-acol' : ''}"${acol ? ` style="--ac:${acol}"` : ''}>${ars.map(a => ico(a)).join('')}<span>${esMeta(e) ? 'Práctica importada de Amable Meta' : habAreaTxt(ars)}</span></p>` : ''}<h3 class="${ok ? 'ok' : ''}${acol ? ' ep-acol' : ''}"${acol ? ` style="--ac:${acol}"` : ''}>${iconoTarjeta(e)}${e.metaReg ? esc(e.t) : `<span class="ep-t-ed" title="Cambiar el nombre" onclick="popTitulo(this,'${e.id}','${k}')">${esc(e.t)}</span>`}</h3>
+    <div class="ep-fila ep-tit"><i class="ep-cuad" style="background:${colorEv(e)}"></i><div>${hab ? `<p class="ep-hab${acol ? ' ep-acol' : ''}"${acol ? ` style="--ac:${acol}"` : ''}>${ars.map(a => ico(a)).join('')}<span>${esMeta(e) ? 'Práctica importada de Amable Meta' : habAreaTxt(ars)}</span></p>` : ''}<h3 class="${ok ? 'ok' : ''}${acol ? ' ep-acol' : ''}"${acol ? ` style="--ac:${acol}"` : ''}>${iconoTarjeta(e)}${e.metaReg ? nombreEv(e) : `<span class="ep-t-ed" title="Cambiar el nombre" onclick="popTitulo(this,'${e.id}','${k}')">${nombreEv(e)}</span>`}</h3>
       ${(e.tzs && e.tzs.length || e.tz) && !e.todo && e.tipo !== 'habito' ? `<div class="ep-tz">${tzLineasHTML(k, e.ini, e.fin, e.tzs && e.tzs.length ? e.tzs : [e.tz])}</div>` : ''}${rep ? `<p class="${hab ? '' : 'ep-rep'}">${!hab ? ICO_REPITE.replace('class="campanita repite"', '') : ''}${hab && !esMeta(e) ? `<button type="button" class="ep-ed" title="Cambiar la frecuencia" onclick="popOpc('frec','${e.id}','${k}')">${rep}</button>` : hab ? rep : seRepiteTxt(e) || rep}</p>` : ''}${hab && !esMeta(e) ? `<p>Objetivo: <button type="button" class="ep-ed" title="Cambiar el objetivo" onclick="popOpc('obj','${e.id}','${k}')">${esc(objTxtO(objDe(e)))}</button></p>` : objDe(e) ? `<p>Objetivo: ${esc(objTxtO(objDe(e)))}</p>` : ''}${hab ? habCuentaHTML(e, k) : ''}</div></div>
     <div id="ep-conf"></div>
     <div class="ep-bots">${objDe(e) && !ok ? (objHecho(e, k) ? `<span class="ep-obj-ok">✓ Objetivo ${objPer(objDe(e)) === 'semana' ? 'de la semana' : 'del mes'} cumplido</span>`
@@ -9666,7 +9673,7 @@ document.addEventListener('mousedown', ev => { if($('#ev-ctx') && !ev.target.clo
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape') cerrarCtx(); });
 addEventListener('scroll', cerrarCtx, {passive: true});
 function evPrioB(k, b){ const v = /^\d$/.test(String(k)) ? +k : k; evEd.prio = v; b.parentNode.querySelectorAll('.ev-prio').forEach(x => x.classList.toggle('sel', x === b));
-  const t = $('#ev-t'); if(t){ const n = ponMarca(t.value, typeof v === 'string' ? v : null); if(n !== t.value){ t.value = n; if(typeof tituloEv === 'function') tituloEv(t); } }
+  const t = $('#ev-t'); if(t && !evEd.icono){ const n = ponMarca(t.value, typeof v === 'string' ? v : null); if(n !== t.value){ t.value = n; if(typeof tituloEv === 'function') tituloEv(t); } }
   const pn = $('#ev-prio-info'); if(pn) pn.textContent = PRIO_NOTA[v] || '';
   centraVer();
   if(typeof v === 'string') avisoMarca({t: '', dia: valor('ev-dia') || evEd.k, tipo: 'tarea', id: evEd.id, rep: 'no'}, v); }
@@ -9978,7 +9985,8 @@ function evIniCambia(){
 }
 function guardarEvento(){
   const e0 = evEd; if(!e0) return;
-  const t = valor('ev-t') || SIN_TITULO;
+  let t = valor('ev-t') || SIN_TITULO;
+  if(e0.tipo !== 'habito' && (e0.prio === 'rana' || e0.prio === 'estrella')) t = ponMarca(t, e0.prio);
   if(e0.tipo === 'habito' && (e0.frec || 'diario') === 'diario' && !e0.dias.length){ aviso('Elige qué días'); return; }
   // 5.61 (Gustavo): «Diario» es de 2 días en adelante; con un solo día se guarda como «Semanal · 1 día a la semana», ese día
   let aSemanal = false;
@@ -10007,7 +10015,7 @@ function guardarEvento(){
   const antE = e ? {dia: unoK || e.dia, ini: e.ini, todo: e.todo} : null;
   if(!e){ e = {id: uid(), creada: ahoraISO(), saltar: [], hechos: []}; A.eventos.push(e); }
   Object.assign(e, {t, tipo: e0.tipo, dia, dias: e0.tipo === 'habito' ? e0.dias.slice().sort() : [], frec: e0.tipo === 'habito' ? (e0.frec || 'diario') : null, veces: e0.veces || 3, cada: Math.max(2, e0.cada || 2), todo, ini: todo ? null : ini, fin: todo ? null : fin,
-    area: e0.areas[0] || null, areas: e0.areas.slice(), rep: e0.tipo === 'habito' ? 'no' : (e0.rep || 'no'), prio: e0.tipo === 'habito' ? 0 : marcaDe(t) || typeof e0.prio === 'string' ? 3 : (e0.prio || 0), desc: rtTexto(), descH: rtHTML(), tzs: (evEd.tzs || []).slice(), tz: (evEd.tzs || [])[0] || null, correo: !!evEd.correo, correos: evEd.correo ? [60] : [], adj: adjFinal(), centra: !!e0.centra, color: e0.color || null, ...(evEd.rep === 'pers' ? {repN: evEd.repN, repU: evEd.repU, repMes: evEd.repU === 'mes' ? evEd.repMes || 'dia' : null, repDias: evEd.repDias.slice(), repFin: evEd.repFin, repFinDia: evEd.repFin === 'el' ? evEd.repFinDia : '', repFinN: evEd.repFinN} : {repN: null, repU: null, repMes: null, repDias: null, repFin: null, repFinDia: null, repFinN: null}), avisos: avisosFinal(e0, todo, ini), horasAviso: e0.tipo === 'habito' ? (e0.horasAviso || []).slice().sort((a, b) => a - b) : [], acc: e0.acc || null, obj: e0.tipo === 'habito' ? objLeer() : null, fijo: e0.tipo === 'habito' && e0.frec === 'semanal' && (e0.veces || 3) === 1 && e0.fijo != null ? e0.fijo : null, mod: ahoraISO()});
+    area: e0.areas[0] || null, areas: e0.areas.slice(), rep: e0.tipo === 'habito' ? 'no' : (e0.rep || 'no'), prio: e0.tipo === 'habito' ? 0 : marcaDe(t) || typeof e0.prio === 'string' ? 3 : (e0.prio || 0), icono: e0.tipo === 'habito' ? null : (e0.icono || null), desc: rtTexto(), descH: rtHTML(), tzs: (evEd.tzs || []).slice(), tz: (evEd.tzs || [])[0] || null, correo: !!evEd.correo, correos: evEd.correo ? [60] : [], adj: adjFinal(), centra: !!e0.centra, color: e0.color || null, ...(evEd.rep === 'pers' ? {repN: evEd.repN, repU: evEd.repU, repMes: evEd.repU === 'mes' ? evEd.repMes || 'dia' : null, repDias: evEd.repDias.slice(), repFin: evEd.repFin, repFinDia: evEd.repFin === 'el' ? evEd.repFinDia : '', repFinN: evEd.repFinN} : {repN: null, repU: null, repMes: null, repDias: null, repFin: null, repFinDia: null, repFinN: null}), avisos: avisosFinal(e0, todo, ini), horasAviso: e0.tipo === 'habito' ? (e0.horasAviso || []).slice().sort((a, b) => a - b) : [], acc: e0.acc || null, obj: e0.tipo === 'habito' ? objLeer() : null, fijo: e0.tipo === 'habito' && e0.frec === 'semanal' && (e0.veces || 3) === 1 && e0.fijo != null ? e0.fijo : null, mod: ahoraISO()});
   if(!e0.id && e0.centraN && e0.centraN.length){ e.centraOk = {[dia]: e0.centraN.slice().sort()}; }
   if(!e0.id && e0.centraResN){ e.centraRes = {[dia]: e0.centraResN}; }   // 6.91: marcas hechas antes de guardar
   if(unoK){ e.rep = 'no'; e.acc = null; e.dia = unoDia; }   // 6.27: copia suelta de ese día (o del día que hayas puesto)
@@ -10337,7 +10345,7 @@ function hojaAlarma(e, k, txt, ultima, a){
       : `<div class="af-ico">${ICO_CAMPANA.replace('width="18" height="18"', 'width="64" height="64"')}</div>`}
     <p class="af-hora"><span id="af-hora">${sonLas()}</span>. ${esc(paraTxt(e, k))}</p>
     <p class="af-falta">${esc(faltaTxt(e, k))}</p>
-    <h1>${esPractica(e) ? '' : broteEv(e)}${esc(e.t)}</h1>
+    <h1>${esPractica(e) ? '' : broteEv(e)}${nombreEv(e)}</h1>
     <div class="af-bots">
       <button type="button" class="af-b af-ent${ultima ? ' af-gris' : ''}" onclick="alarmaCerrar()">Enterado</button>
       <p class="af-ent-txt">${esc(entTxt(e, a))}</p>
@@ -11729,7 +11737,7 @@ async function verTareasCopia(k){
       <div class="cop-buscar-w">${ICO_LUPA}<input type="search" id="cop-buscar" class="cop-buscar" placeholder="Buscar por nombre" oninput="filtrarTareasCopia()"></div>
       <label class="cop-filtro"><input type="checkbox" id="cop-buscar-desc" onchange="filtrarTareasCopia()"> Buscar también en la descripción</label>
       <p class="peq suave cop-cuenta" id="cop-cuenta"></p>
-      <div class="cop-lista" id="cop-lista">${evs.length ? evs.map(e => { const dia = e.dia ? fechaLarga(e.dia) : ''; const hora = e.todo ? 'sin hora' : e.ini != null ? `${hm(e.ini)} – ${hm(e.fin)}` : ''; const tipo = e.tipo === 'habito' ? 'Práctica integral · ' : ''; const buscar = ((e.t || '') + ' ' + (e.desc || '') + ' ' + (e.descH || '')).replace(/<[^>]+>/g, ' ').toLowerCase(); return `<label class="cop-ev" data-titulo="${esc((e.t || '').toLowerCase())}" data-buscar="${esc(buscar)}"><input type="checkbox" value="${esc(e.id)}"><span><b>${esc(e.t)}</b><small>${esc(tipo + dia)}${hora ? ' · ' + esc(hora) : ''}${e.rep && e.rep !== 'no' ? ' · se repite' : ''}</small></span></label>`; }).join('') : '<p class="peq suave">Esta copia no tiene tareas del calendario.</p>'}</div>
+      <div class="cop-lista" id="cop-lista">${evs.length ? evs.map(e => { const dia = e.dia ? fechaLarga(e.dia) : ''; const hora = e.todo ? 'sin hora' : e.ini != null ? `${hm(e.ini)} – ${hm(e.fin)}` : ''; const tipo = e.tipo === 'habito' ? 'Práctica integral · ' : ''; const buscar = ((e.t || '') + ' ' + (e.desc || '') + ' ' + (e.descH || '')).replace(/<[^>]+>/g, ' ').toLowerCase(); return `<label class="cop-ev" data-titulo="${esc((e.t || '').toLowerCase())}" data-buscar="${esc(buscar)}"><input type="checkbox" value="${esc(e.id)}"><span><b>${nombreEv(e)}</b><small>${esc(tipo + dia)}${hora ? ' · ' + esc(hora) : ''}${e.rep && e.rep !== 'no' ? ' · se repite' : ''}</small></span></label>`; }).join('') : '<p class="peq suave">Esta copia no tiene tareas del calendario.</p>'}</div>
       <div class="ed-bots"><button class="btn prim" onclick="recuperarTareasCopia()">Recuperar seleccionadas</button><button class="btn sec" onclick="cerrarHoja()">Cancelar</button></div>`, '#8b5cf6');
     const inp = $('#cop-buscar'); if(inp) inp.addEventListener('input', filtrarTareasCopia);
   }catch(e){ console.warn('copia tareas', e); aviso('No se ha podido abrir esa copia'); }
@@ -13402,3 +13410,4 @@ addEventListener('growpanel-listo', enviarResumen);
 <script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="equilibra" data-nombre="Amable Life" defer></script>
 </body>
 </html>
+
