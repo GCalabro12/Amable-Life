@@ -1616,6 +1616,9 @@ html:not(.claro) .aj-eliminar .aj-sub > summary{color:#f87171}
 
 .ev-titulo{margin-top:10px;position:relative;border-bottom:2px solid var(--linea)}
 .ev-titulo:focus-within{border-bottom-color:var(--oro)}
+.ev-titulo-fila{display:flex;align-items:flex-start;gap:4px}
+.ev-icono-slot{flex:0 0 2.5ch;min-width:2.5ch;font-size:22px;line-height:1.3;min-height:1.3em;display:flex;align-items:center;justify-content:center;padding-top:10px;box-sizing:border-box}
+.ev-titulo-fila textarea{flex:1;min-width:0;width:auto}
 .ev-titulo input,.ev-titulo textarea{font-size:22px;font-weight:600;line-height:1.3;border-bottom:0;border-radius:0;background:none;padding:10px 2px 8px 2px}
 .ev-titulo textarea{display:block;min-height:0;margin-top:0;resize:none;overflow-y:hidden}
 .ev-titulo input{width:100%}
@@ -3224,7 +3227,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v9.47';
+const VERSION = 'v9.48';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -6988,6 +6991,7 @@ function iconoElegir(e){
   if(!evEd) return;
   evEd.icono = evEd.icono === e ? null : e;
   const t = $('#ev-t'); if(t && evEd.icono){ t.value = sinMarca(t.value); if(typeof tituloEv === 'function') tituloEv(t); }
+  const slot = document.getElementById('ev-icono-slot'); if(slot) slot.textContent = evEd.icono || '';
   document.querySelectorAll('.marca-pan').forEach(x => x.outerHTML = marcaPanHTML());
 }
 function marcaElegir(m, e){
@@ -8442,9 +8446,9 @@ function pintarEvento(e){
   if(evEd.color === undefined){ const e1 = evEd.id && AG_().eventos.find(x => x.id === evEd.id); evEd.color = (e1 && e1.color) || null; }   // 6.95
   mostrarHoja(`<div class="ev-hoja"><div class="ev-cols" style="--ev-izq:${evSepPct()}%"><div class="ev-col">
     <div class="ev-tipo ev-tabs"><button class="${hab ? '' : 'sel'}" data-ayuda="${AYUDA_TIPO.tarea}" onclick="evTipo('tarea')">Tarea</button><button class="${hab ? 'sel' : ''}" data-ayuda="${AYUDA_TIPO.habito}" onclick="evTipo('habito')">Práctica</button>
-      <span class="ev-prios"${hab ? ' style="display:none"' : ''}><span class="ev-prios-t">Prioridad tarea</span><span class="ev-prios-b">${PRIO_OPC.map(o => `<button type="button" class="ev-prio color-chip ${evEd.prio === o.v ? 'sel' : ''}" style="--c:${o.c}" title="${o.t}" aria-label="${o.t}" onclick="evPrioB('${o.v}', this)"><i class="color-cuad"></i><small>${PRIO_CORTO[o.v]}</small></button>`).join('')}</span></span><button type="button" class="ev-marca-ed" title="Elegir icono de esta tarea" onclick="marcaEdAbrir(this)">emoji</button><button type="button" class="ev-focus" title="Llevar a Focus" aria-label="Llevar esta tarea a Focus" onclick="evFocus()">${ICO_FOCUS_COLOR}</button><span class="ev-area-et" id="ev-area-et"></span></div>
+      <span class="ev-prios"${hab ? ' style="display:none"' : ''}><span class="ev-prios-t">Color = prioridad</span><span class="ev-prios-b">${PRIO_OPC.map(o => `<button type="button" class="ev-prio color-chip ${evEd.prio === o.v ? 'sel' : ''}" style="--c:${o.c}" title="${o.t}" aria-label="${o.t}" onclick="evPrioB('${o.v}', this)"><i class="color-cuad"></i><small>${PRIO_CORTO[o.v]}</small></button>`).join('')}</span></span><button type="button" class="ev-marca-ed" title="Elegir icono de esta tarea" onclick="marcaEdAbrir(this)">emoji</button><button type="button" class="ev-focus" title="Llevar a Focus" aria-label="Llevar esta tarea a Focus" onclick="evFocus()">${ICO_FOCUS_COLOR}</button><span class="ev-area-et" id="ev-area-et"></span></div>
     <p class="ev-tipo-ayuda" id="ev-tipo-ayuda">${hab ? AYUDA_TIPO.habito : AYUDA_TIPO.tarea}</p>
-    <div class="campo-voz ev-titulo"><textarea id="ev-t" rows="1" maxlength="123" placeholder="Añade un título" aria-label="Título" oninput="tituloEv(this)" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }"></textarea>${centraChkHTML()}</div>
+    <div class="campo-voz ev-titulo"><div class="ev-titulo-fila"><span class="ev-icono-slot" id="ev-icono-slot" aria-hidden="true">${evEd.icono || ''}</span><textarea id="ev-t" rows="1" maxlength="123" placeholder="Añade un título" aria-label="Título" oninput="tituloEv(this)" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }"></textarea></div>${centraChkHTML()}</div>
     <div class="ev-desc">${svgT('<path d="M4 7h16M4 12h16M4 17h11"/>', 20)}<div class="ev-desc-c" ondragover="adjSobre(event)" ondrop="adjSoltar(event)">${rtBarra()}
       <div id="ev-centra"${hab || !evEd.centra ? ' hidden' : ''}>${centraHTML(evEd.id, evEd.k)}</div><div class="rt-ed rt" id="ev-desc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Descripción" data-ph="Añadir descripción" oninput="rtVacio(this); descLarga()" onpaste="evPegar(event)"></div></div>${(Reconocer || esApp) ? `<button class="mic" type="button" aria-label="Dictar la descripción" onmousedown="event.preventDefault()" onclick="dictarDesc(this)">${MIC}</button>` : ''}</div>
     <div class="ev-adj-w" ondragover="adjSobre(event)" ondrop="adjSoltar(event)"><input type="file" id="adj-file" accept="image/*" multiple hidden onchange="adjArchivos(this.files); this.value = ''"><div class="ev-adj" id="ev-adj"></div></div>
