@@ -3246,7 +3246,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v9.67';
+const VERSION = 'v9.68';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3331,7 +3331,7 @@ function normalizar(d){
     ini: Number(us.ini) || null, fin: Number(us.fin) || null, pausa: !!us.pausa,
     restante: Math.max(0, Number(us.restante) || 0), hechos: Math.max(0, Number(us.hechos) || 0),
     descansoElegido: us.descansoElegido !== undefined ? !!us.descansoElegido : (us.fase === 'descanso' && !!us.fin),
-    descansoDur: [10, 20].includes(Number(us.descansoDur)) ? Number(us.descansoDur) : 20,
+    descansoDur: [5, 10, 20].includes(Number(us.descansoDur)) ? Number(us.descansoDur) : 20,
     tarea: String(us.tarea || ''), tareaId: String(us.tareaId || ''),
     evaluando: !!us.evaluando, evalIni: Number(us.evalIni) || null, evalFin: Number(us.evalFin) || null,
     mod: String(us.mod || '')
@@ -4119,7 +4119,7 @@ function atencionCardHTML(uUlt){
     <div class="foco-ult-tit"><b>Bloque de atención y energía 90/10</b><button type="button" class="foco-masinfo" onclick="abrirPorque90()">más info</button><button type="button" class="ult-avisos-btn ${pausa.tareas ? 'off' : 'on'}" id="ult-avisos-btn" aria-label="Avisos de Focus" aria-expanded="${ultAvisosAbierto}" onclick="ultAvisosTocar()">${ICO_ALTAVOZ}</button></div>
     ${ultAvisosAbierto ? `<div class="ult-avisos-panel" id="ult-avisos-panel"><button type="button" class="ult-avisos-x" onclick="ultAvisosCerrar()" aria-label="Cerrar avisos de Focus">✕</button>${avisosFocusHTML()}</div>` : ''}
     ${ultraPanelHTML(uUlt)}
-    <div class="ult-aviso-descanso" id="ult-aviso-desc" hidden>Descanso al acabar · elige 10 o 20 min</div>
+    <div class="ult-aviso-descanso" id="ult-aviso-desc" hidden>Descanso al acabar · elige 5, 10 o 20 min</div>
     <div class="ult-pie">
       <button type="button" class="link foco-horario" onclick="abrirAjustesUltra()">Ajustes de los bloques de atención y energía</button>
       ${uUlt.fase === 'trabajo' ? `<div class="ult-mini"><button type="button" class="btn sec" onclick="ultNuevo()">Nuevo</button><button type="button" class="btn sec" onclick="ultPausar()">${uUlt.pausa ? 'Seguir' : 'Pausar'}</button><button type="button" class="btn peligro" onclick="ultParar()">Terminar</button></div>` : ''}
@@ -4235,8 +4235,8 @@ function abrirPorque90(){
       <li><b>15 a 75 minutos: el túnel.</b> La acetilcolina y la dopamina se estabilizan y entras en foco profundo sin esfuerzo.</li>
       <li><b>75 a 90 minutos: la fatiga.</b> Las reservas empiezan a agotarse. Forzar dos o tres horas seguidas no da más: sube el cortisol y aparecen los errores.</li>
     </ul>
-    <h3>El descanso de 20 minutos</h3>
-    <p>Al acabar el bloque, para de verdad. Nada de leer noticias, correos o redes: eso sigue gastando acetilcolina y dopamina. Camina sin el móvil, mira por la ventana a lo lejos, bebe agua o cierra los ojos. En esos 20 minutos las reservas se recargan.</p>
+    <h3>El descanso: 5, 10 o 20 minutos</h3>
+    <p>Al acabar el bloque, para de verdad. Nada de leer noticias, correos o redes: eso sigue gastando acetilcolina y dopamina. Camina sin el móvil, mira por la ventana a lo lejos, bebe agua o cierra los ojos. Si tienes poco tiempo, 5 minutos ya ayudan; lo ideal son 10 o 20. En esos minutos las reservas se recargan.</p>
     <h3>Cuántos bloques al día</h3>
     <p>Para el trabajo que de verdad exige, Huberman recomienda un máximo de 2 o 3 bloques al día. Los demás, para lo ligero.</p>
     <p class="peq suave">En Focus tienes el bloque de ahora, su cuenta atrás y sus tareas: la app te marca el trabajo; el descanso lo pones tú.</p>
@@ -4246,7 +4246,7 @@ function abrirPorque90(){
 const CLAVE_ULTRA = 'equilibra.ultra';
 const ULTRA_DURS = [90, 60, 45];
 let ult = null, ultPararEn = 0, ultTimerFin = null, ultZonaDicha = '', ultDiaCambiado = false, ultAvisosAbierto = false, ultTriSlot = -1, ultCerebroSlot = -1, ultCerebroY = 0, ultPreviewPct = null;
-let ultDescansoPref = 10; try{ ultDescansoPref = Number(localStorage.getItem('equilibra.ultraDescanso')) === 20 ? 20 : 10; }catch(e){}
+let ultDescansoPref = 10; try{ const d = Number(localStorage.getItem('equilibra.ultraDescanso')); ultDescansoPref = [5, 10, 20].includes(d) ? d : 10; }catch(e){}
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const ultZona = (u, hecho) => { const t = u.dur * 60000; return hecho < t / 6 ? 'calentando' : hecho < t * 5 / 6 ? 'profundo' : 'cierre'; };
 const ultFaseNombre = z => z === 'calentando' ? 'Ahora estás en la fase de entrada' : z === 'profundo' ? 'Ahora estás en la fase de túnel' : 'Ahora estás en la fase de fatiga';
@@ -4265,7 +4265,7 @@ function ultLeer(){
   x.mod = String(x.mod || '');
   if(x.descansoElegido === undefined) x.descansoElegido = x.fase === 'descanso' && !!x.fin;
   x.descansoElegido = !!x.descansoElegido;
-  x.descansoDur = [10, 20].includes(Number(x.descansoDur)) ? Number(x.descansoDur) : 20;
+  x.descansoDur = [5, 10, 20].includes(Number(x.descansoDur)) ? Number(x.descansoDur) : 20;
   if(x.fase === 'descanso' && !x.descansoElegido){ x.fin = null; x.ini = null; x.pausa = true; x.restante = 0; }
   const ahora = Date.now();
   if(x.fase === 'trabajo' && !x.pausa && x.fin && ahora >= x.fin){
@@ -4345,7 +4345,7 @@ function ultEstadoTexto(u){  if(u.fase === 'trabajo'){
     return (u.pausa ? 'En pausa · ' : ultFaseNombre(z) + ' · ') + mmss(rest);
   }
   if(u.fase === 'descanso'){
-    if(!u.descansoElegido) return 'Recarga Neural · elige 10 o 20 min';
+    if(!u.descansoElegido) return 'Recarga Neural · elige 5, 10 o 20 min';
     return 'Recarga Neural · ' + mmss(u.pausa ? u.restante : Math.max(0, u.fin - Date.now()));
   }
   return 'Empezar un bloque de ' + u.dur + ' minutos';
@@ -4542,12 +4542,12 @@ function guardarCentraBloque(){
 }
 function ultDur(d){ const u = ultDatos(); if(u.fase !== 'listo') return; u.dur = d; ultGuardar(false); abrirUltra(); }
 function ultDurAjuste(d){ const u = ultDatos(); if(u.fase !== 'listo') return; u.dur = d; ultGuardar(false); abrirAjustesUltra(); }
-function ultDescansoPrefSet(d, noAbrir){ ultDescansoPref = d === 10 ? 10 : 20; try{ localStorage.setItem('equilibra.ultraDescanso', String(ultDescansoPref)); }catch(e){} if(!noAbrir) abrirUltra(); }
-/* 7.72: al acabar el bloque toca elegir descanso: 10 o 20 minutos */
+function ultDescansoPrefSet(d, noAbrir){ d = Number(d); ultDescansoPref = [5, 10, 20].includes(d) ? d : 10; try{ localStorage.setItem('equilibra.ultraDescanso', String(ultDescansoPref)); }catch(e){} if(!noAbrir) abrirUltra(); }
+/* 7.72: al acabar el bloque toca elegir descanso: 5, 10 o 20 minutos */
 function ultDescanso(d){
   const u = ultDatos(); if(u.fase !== 'descanso') return;
-  const ahora = Date.now();
-  u.descansoElegido = true; u.descansoDur = d === 10 ? 10 : 20; u.pausa = false; u.restante = 0;
+  const ahora = Date.now(); d = Number(d);
+  u.descansoElegido = true; u.descansoDur = [5, 10, 20].includes(d) ? d : 20; u.pausa = false; u.restante = 0;
   u.ini = ahora; u.fin = ahora + u.descansoDur * 60000;
   ultGuardar(); ultProgramarFin(); const y = window.scrollY; render(); window.scrollTo(0, y); if(pipWin) pintarFlotante();
 }
@@ -4757,8 +4757,8 @@ function aplicarCuentaBloque(){
 function ultraCuerpoHTML(u, circulos = ''){
   let cuerpo = '';
   if(u.fase === 'listo'){
-    cuerpo = `<div class="cuenta-fila"><canvas class="reloj-arena" id="ult-arena" data-p="0" width="66" height="104" aria-label="Reloj de arena del bloque"></canvas><div class="cuenta-col"><p class="ult-tiempo" id="ult-cero">00:00</p></div><div class="aro-col"><span class="disco aro grande" id="ult-aro" style="--p:0" aria-hidden="true">${FLECHA_ARO}</span></div></div><p class="ult-msg">Trabajo de 90 minutos y 10 o 20 de descanso. Si eres principiante, puedes empezar con 60 o 45.</p>
-        <div class="ult-duraciones"><div class="ult-grupo"><span class="ult-lbl">Duración del foco:</span>${[90, 60, 45].map(d => `<button type="button" class="chip ${u.dur === d ? 'sel' : ''}" style="--c:#e2456b" onclick="ultDur(${d})">${d} min</button>`).join('')}</div><div class="ult-grupo ult-grupo-descanso"><span class="ult-lbl">Duración descanso:</span>${[10, 20].map(d => `<button type="button" class="chip ${ultDescansoPref === d ? 'sel' : ''}" onclick="ultDescansoPrefSet(${d})">${d} min</button>`).join('')}</div></div>
+    cuerpo = `<div class="cuenta-fila"><canvas class="reloj-arena" id="ult-arena" data-p="0" width="66" height="104" aria-label="Reloj de arena del bloque"></canvas><div class="cuenta-col"><p class="ult-tiempo" id="ult-cero">00:00</p></div><div class="aro-col"><span class="disco aro grande" id="ult-aro" style="--p:0" aria-hidden="true">${FLECHA_ARO}</span></div></div><p class="ult-msg">Trabajo de 90 minutos y 5, 10 o 20 de descanso. Si eres principiante, puedes empezar con 60 o 45.</p>
+        <div class="ult-duraciones"><div class="ult-grupo"><span class="ult-lbl">Duración del foco:</span>${[90, 60, 45].map(d => `<button type="button" class="chip ${u.dur === d ? 'sel' : ''}" style="--c:#e2456b" onclick="ultDur(${d})">${d} min</button>`).join('')}</div><div class="ult-grupo ult-grupo-descanso"><span class="ult-lbl">Duración descanso:</span>${[5, 10, 20].map(d => `<button type="button" class="chip ${ultDescansoPref === d ? 'sel' : ''}" onclick="ultDescansoPrefSet(${d})">${d} min</button>`).join('')}</div></div>
         <button class="btn prim ancho" onclick="ultEmpezar()">Empezar bloque de ${u.dur} min</button>${circulos}`;
   } else if(u.fase === 'trabajo'){
     const ahora = Date.now(), total = u.dur * 60000, rest = u.pausa ? u.restante : Math.max(0, u.fin - ahora), z = ultZona(u, total - rest);
@@ -4783,8 +4783,8 @@ function ultraCuerpoHTML(u, circulos = ''){
   } else if(!u.descansoElegido){
     cuerpo = `<p class="ult-fase">Recarga Neural</p>
       <p class="ult-msg">¿Cuánto quieres descansar?</p>
-      <div class="ult-bots"><button class="btn sec" onclick="ultDescanso(10)">10 minutos</button><button class="btn sec" onclick="ultDescanso(20)">20 minutos</button></div>
-      <ul class="ult-sug dos-col"><li>Mira un punto lejano por la ventana.</li><li>Camina 10 minutos sin el teléfono.</li><li>Haz un Descanso sin dormir.</li><li>Aprovecha para hidratarte.</li><li>Haz una pequeña siesta o cierra los ojos y relájate.</li></ul>
+      <div class="ult-bots"><button class="btn sec" onclick="ultDescanso(5)">5 minutos</button><button class="btn sec" onclick="ultDescanso(10)">10 minutos</button><button class="btn sec" onclick="ultDescanso(20)">20 minutos</button></div>
+      <ul class="ult-sug dos-col"><li>Mira un punto lejano por la ventana.</li><li>Camina unos minutos sin el teléfono.</li><li>Haz un Descanso sin dormir.</li><li>Aprovecha para hidratarte.</li><li>Haz una pequeña siesta o cierra los ojos y relájate.</li></ul>
       <p class="peq suave">Permite que las vesículas sinápticas se recarguen.</p>
       <div class="ult-bots"><button class="btn sec" onclick="ultSaltar()">Saltar descanso</button></div>${circulos}`;
   } else {
@@ -4795,10 +4795,10 @@ function ultraCuerpoHTML(u, circulos = ''){
     cuerpo = `<p class="ult-fase">Recarga Neural</p>
       <p class="ult-tiempo" id="ult-cuenta" onclick="editarCuentaBloque()" title="Poner el tiempo restante de la cuenta atrás">${mmss(rest)}</p>
       <div class="ult-barra-caja"><b class="ult-trans" id="ult-trans" style="${transStyle}">${mmss(hecho)}</b><div class="ult-barra rest" role="progressbar" aria-label="Progreso del descanso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="ult-barra"><i class="fill" id="ult-fill" style="width:${pct}%"></i><i class="marca" id="ult-marca" style="left:${pct}%"></i></div></div>
-      <div class="ult-eje"><span>0</span>${[2, 4, 6, 8].map(n => `<span style="left:${(n / (u.descansoDur || 20) * 100).toFixed(1)}%">${n}</span>`).join('')}<span>${u.descansoDur || 20}</span></div>
+      <div class="ult-eje"><span>0</span>${((u.descansoDur || 20) <= 5 ? [1, 2, 3, 4] : [2, 4, 6, 8]).map(n => `<span style="left:${(n / (u.descansoDur || 20) * 100).toFixed(1)}%">${n}</span>`).join('')}<span>${u.descansoDur || 20}</span></div>
       <div class="ult-zonas"><span class="z-desc">Descanso</span></div>
       <p class="ult-msg">Es hora de descansar. Suelta el foco ${u.descansoDur || 20} minutos. Nada de pantallas: el descanso es parte del método.</p>
-      <ul class="ult-sug dos-col"><li>Mira un punto lejano por la ventana.</li><li>Camina 10 minutos sin el teléfono.</li><li>Haz un Descanso sin dormir.</li><li>Aprovecha para hidratarte.</li><li>Haz una pequeña siesta o cierra los ojos y relájate.</li></ul>
+      <ul class="ult-sug dos-col"><li>Mira un punto lejano por la ventana.</li><li>Camina unos minutos sin el teléfono.</li><li>Haz un Descanso sin dormir.</li><li>Aprovecha para hidratarte.</li><li>Haz una pequeña siesta o cierra los ojos y relájate.</li></ul>
       <p class="peq suave">Permite que las vesículas sinápticas se recarguen.</p>
       <div class="ult-bots"><button class="btn sec" onclick="ultSaltar()">Saltar descanso</button></div>${circulos}`;
   }
@@ -4831,7 +4831,7 @@ function pipUltHTML(u){
     </div>`;
   }
   if(u.fase === 'descanso'){
-    if(!u.descansoElegido) return `<div class="pip-ult"><p class="pip-ult-fase">Recarga Neural</p><p class="pip-ult-rima">¿Cuánto quieres descansar?</p><div class="pip-ult-bots"><button type="button" class="btn sec" onclick="ultDescanso(10)">10 min</button><button type="button" class="btn sec" onclick="ultDescanso(20)">20 min</button></div></div>`;
+    if(!u.descansoElegido) return `<div class="pip-ult"><p class="pip-ult-fase">Recarga Neural</p><p class="pip-ult-rima">¿Cuánto quieres descansar?</p><div class="pip-ult-bots"><button type="button" class="btn sec" onclick="ultDescanso(5)">5 min</button><button type="button" class="btn sec" onclick="ultDescanso(10)">10 min</button><button type="button" class="btn sec" onclick="ultDescanso(20)">20 min</button></div></div>`;
     const ahora = Date.now(), total = (u.descansoDur || 20) * 60000, rest = u.pausa ? u.restante : Math.max(0, u.fin - ahora), pct = Math.max(0, Math.min(100, (total - rest) / total * 100));
     return `<div class="pip-ult"><p class="pip-ult-fase">Recarga Neural</p><p class="pip-ult-cuenta" id="pip-ult-cuenta">${mmss(rest)}</p><div class="pip-ult-barra"><i id="pip-ult-fill" style="width:${pct}%"></i></div><div class="pip-ult-bots"><button type="button" class="btn sec" onclick="ultSaltar()">Saltar descanso</button></div></div>`;
   }
@@ -4889,7 +4889,7 @@ function abrirAjustesUltra(){
     <div class="ult-dur">${[90, 60, 45].map(d => `<button type="button" class="chip ${u.dur === d ? 'sel' : ''}" style="--c:#e2456b" onclick="ultDurAjuste(${d})" ${activo ? 'disabled' : ''}>${d} min</button>`).join('')}</div>
     ${activo ? '<p class="peq suave">Termina el bloque actual para cambiar la duración.</p>' : ''}
     <p class="aj-tit">Descanso</p>
-    <div class="ult-dur">${[10, 20].map(d => `<button type="button" class="chip ${ultDescansoPref === d ? 'sel' : ''}" style="--c:#8b5cf6" onclick="ultDescansoPrefSet(${d}, true); abrirAjustesUltra()">${d} min</button>`).join('')}</div>
+    <div class="ult-dur">${[5, 10, 20].map(d => `<button type="button" class="chip ${ultDescansoPref === d ? 'sel' : ''}" style="--c:#8b5cf6" onclick="ultDescansoPrefSet(${d}, true); abrirAjustesUltra()">${d} min</button>`).join('')}</div>
     <div class="ed-bots"><button class="btn prim" onclick="cerrarHoja()">Hecho</button></div>`, '#e2456b');
 }
 function abrirHorarioFoco(){
