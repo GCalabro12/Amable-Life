@@ -1860,13 +1860,8 @@ html:not(.claro) .pa-obj{color:#4ade80!important}
 .centra-vel{flex:none;padding:4px 7px;border:1px solid rgba(22,163,74,.35);border-radius:8px;background:rgba(22,163,74,.07);color:#15803d;font:inherit;font-size:11px;font-weight:800;cursor:pointer}
 .centra-vel.on{background:#16a34a;border-color:#16a34a;color:#fff}
 .centra-barra{position:relative;height:8px;border-radius:99px;background:rgba(var(--bl),.12)}
-.centra-prog{flex:1;min-width:0;position:relative;height:20px;display:flex;align-items:center}
-.centra-range{width:100%;height:20px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;--p:0%}
-.centra-range::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#16a34a var(--p),rgba(var(--bl),.12) var(--p))}
-.centra-range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin-top:-4px;border-radius:50%;background:#fff;border:2px solid #16a34a;box-shadow:0 0 0 2px #fff}
-.centra-range::-moz-range-track{height:8px;border-radius:99px;background:rgba(var(--bl),.12)}
-.centra-range::-moz-range-progress{height:8px;border-radius:99px;background:#16a34a}
-.centra-range::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #16a34a;box-shadow:0 0 0 2px #fff}
+.centra-prog{flex:1;min-width:0;position:relative;height:18px;display:flex;align-items:center}
+.centra-barra{cursor:pointer;touch-action:none}
 .centra-barra i{position:relative;display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#16a34a,#7dff3a)}
 .centra-barra i::after{content:'';position:absolute;right:-7px;top:50%;transform:translateY(-50%);width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #16a34a}
 .centra-int2{margin:2px 12px 6px;font-size:12.5px;color:var(--suave);line-height:1.4}
@@ -3243,7 +3238,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v9.58';
+const VERSION = 'v9.59';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -7062,7 +7057,7 @@ const centraHTML = (id, k) => { const ok = centraMarcas(id, k);
   const lab = (q, i) => `<label class="centra-p"><input type="checkbox" ${ok.includes(i) ? 'checked' : ''} onchange="centraMarca('${id || ''}', '${k || ''}', ${i}, this)"><span><b>${q}</b></span></label>`;
   const resp = i => { const v = centraResGet(id, k, i); return `<textarea class="centra-resp" rows="${Math.max(1, Math.ceil(String(v).length / 30))}" aria-label="Tu respuesta" oninput="centraCrece(this)" onchange="centraResPon('${id || ''}', '${k || ''}', ${i}, this.value)">${esc(v)}</textarea>`; };
   return `<details class="centra"${ok.length < centraPasos().length ? ' open' : ''} ontoggle="if(typeof popEncajar === 'function') popEncajar()"><summary><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span>Centramiento pre-tarea difícil</span></summary>`
-  + `<p class="centra-int">Si ves que te falta energía para hacer esta tarea, tómate 1 minuto. Puedes usar el audio y responder escribiendo o simplemente pensando.</p><div class="centra-audio"><button type="button" class="centra-mic" aria-label="Escuchar las preguntas o parar" title="Escuchar las preguntas" onclick="centraLeer(this)"><svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg><svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg></button><button type="button" class="centra-vel${centraVel === 1.5 ? ' on' : ''}" aria-label="Velocidad x 1,5" title="Poner la lectura a x 1,5" onclick="centraVelTocar(this)">x 1,5</button><div class="centra-prog"><input type="range" class="centra-range" min="0" max="100" step="1" value="0" aria-label="Avanzar o retroceder la lectura" oninput="centraMover(this)" onchange="centraBuscar(this)"></div></div>`
+  + `<p class="centra-int">Si ves que te falta energía para hacer esta tarea, tómate 1 minuto. Puedes usar el audio y responder escribiendo o simplemente pensando.</p><div class="centra-audio"><button type="button" class="centra-mic" aria-label="Escuchar las preguntas o parar" title="Escuchar las preguntas" onclick="centraLeer(this)"><svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg><svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg></button><button type="button" class="centra-vel${centraVel === 1.5 ? ' on' : ''}" aria-label="Velocidad x 1,5" title="Poner la lectura a x 1,5" onclick="centraVelTocar(this)">x 1,5</button><div class="centra-prog"><div class="centra-barra" role="slider" tabindex="0" aria-label="Avanzar o retroceder la lectura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" onpointerdown="centraArrastrar(event, this)"><i></i></div></div></div>`
   + centraPasos().map(([, q], i) => lab(q, i) + (i < 3 ? resp(i) : '')).join('') + `</details>`; };
 /* 7.16 (Gustavo): el campo crece hacia abajo según se escribe */
 function centraCrece(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
@@ -7076,12 +7071,27 @@ function centraResPon(id, k, i, v){
 /* 7.09: el micrófono de «Centramiento»: lee cada pregunta en orden, con su pausa, y resalta la que lee. Otro toque lo para */
 let centraLeyendo = null, centraVel = 1;
 function centraVelTocar(b){ centraVel = centraVel === 1 ? 1.5 : 1; if(b){ b.classList.toggle('on', centraVel === 1.5); b.setAttribute('aria-pressed', String(centraVel === 1.5)); } }
-function centraMover(el){ el.style.setProperty('--p', (+el.value || 0) + '%'); }
-function centraBuscar(el){
-  const box = el.closest('.centra'), b = box && box.querySelector('.centra-mic'); if(!b) return;
-  const n = centraPasos().length, idx = Math.max(0, Math.min(n - 1, Math.floor((+el.value || 0) / 100 * n)));
-  b.dataset.start = idx;
-  if(centraLeyendo){ centraParar(); centraLeer(b, idx); }
+function centraFijarBarra(bar, pct){
+  pct = Math.max(0, Math.min(100, pct));
+  const f = bar && bar.querySelector('i'); if(f) f.style.width = pct + '%';
+  if(bar) bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+}
+function centraArrastrar(ev, bar){
+  ev.preventDefault();
+  const box = bar.closest('.centra'), btn = box && box.querySelector('.centra-mic'); if(!btn) return;
+  const r = bar.getBoundingClientRect(), pct = e => Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100));
+  const mov = e => centraFijarBarra(bar, pct(e));
+  const fin = e => {
+    try{ bar.releasePointerCapture && bar.releasePointerCapture(ev.pointerId); }catch(x){}
+    bar.removeEventListener('pointermove', mov); bar.removeEventListener('pointerup', fin); bar.removeEventListener('pointercancel', fin);
+    const p = pct(e); centraFijarBarra(bar, p);
+    const n = centraPasos().length, idx = Math.max(0, Math.min(n - 1, Math.floor(p / 100 * n)));
+    btn.dataset.start = idx;
+    if(centraLeyendo){ centraParar(); centraLeer(btn, idx); }
+  };
+  try{ bar.setPointerCapture && bar.setPointerCapture(ev.pointerId); }catch(x){}
+  bar.addEventListener('pointermove', mov); bar.addEventListener('pointerup', fin); bar.addEventListener('pointercancel', fin);
+  mov(ev);
 }
 function centraParar(){ if(centraLeyendo){ const f = centraLeyendo; centraLeyendo = null; f(); } }
 function centraLeer(btn, startIdx){
@@ -7109,10 +7119,10 @@ function centraLeer(btn, startIdx){
     u.onend = () => seguir(pausa); u.onerror = () => seguir(pausa);
     speechSynthesis.speak(u);
   };
-  const rango = box && box.querySelector('.centra-range');
-  const pintaPct = pct => { pct = Math.max(0, Math.min(100, pct)); if(rango){ rango.value = Math.round(pct); rango.style.setProperty('--p', pct.toFixed(1) + '%'); } };
-  const mover = () => { if(!rango || parado) return; pintaPct((Date.now() - inicio) / TOT * 100); raf = requestAnimationFrame(mover); };
-  centraLeyendo = () => { parado = true; clearTimeout(t); cancelAnimationFrame(raf); try{ speechSynthesis.cancel(); }catch(e){} btn.classList.remove('leyendo'); marcar(-1); pintaPct(0); btn.dataset.start = '0'; };
+  const barra = box && box.querySelector('.centra-barra i');
+  const pintaPct = pct => centraFijarBarra(box && box.querySelector('.centra-barra'), pct);
+  const mover = () => { if(!barra || parado) return; centraFijarBarra(box.querySelector('.centra-barra'), (Date.now() - inicio) / TOT * 100); raf = requestAnimationFrame(mover); };
+  centraLeyendo = () => { parado = true; clearTimeout(t); cancelAnimationFrame(raf); try{ speechSynthesis.cancel(); }catch(e){} btn.classList.remove('leyendo'); marcar(-1); centraFijarBarra(box && box.querySelector('.centra-barra'), 0); btn.dataset.start = '0'; };
   pintaPct(i / n * 100);
   mover();
   decir();
