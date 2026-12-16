@@ -3105,6 +3105,10 @@ body.v-listas .envoltura{max-width:980px}
 .li-chk{width:20px;height:20px;flex:none;border-radius:6px;border:2px solid rgba(43,37,48,.45);background:rgba(255,255,255,.6);display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;cursor:pointer;padding:0;line-height:1}
 .li-asa{flex:none;width:14px;height:20px;display:grid;place-items:center;color:#6b5f73;opacity:.45;cursor:grab;touch-action:none;margin-left:-2px}
 .li-cab .li-asa{width:22px;height:26px;margin:0 0 0 2px;opacity:.5}
+.li-barra .li-asa-b{width:26px;height:44px;margin:0 -8px 0 0;color:#4a4552;opacity:.55}
+.li-barra .li-asa-b svg{width:15px;height:24px}
+.li-barra .li-asa-b:hover,.li-barra .li-asa-b:active{opacity:1}
+.li-grupo.li-mov .li-barra{box-shadow:0 10px 26px rgba(40,20,60,.35);background:#e1e0e7}
 .li-cab .li-asa:hover,.li-cab .li-asa:active{opacity:.95}
 .li-c.li-mov{position:relative;z-index:2;opacity:.92;box-shadow:0 10px 24px rgba(40,20,60,.3)}
 .li-items li:hover .li-asa{opacity:.9}
@@ -3143,15 +3147,16 @@ body.v-listas .envoltura{max-width:980px}
 .li-menu .li-op.peligro{color:#c2185b}
 .li-vacio{color:var(--suave);text-align:center;margin:30px 0}
 /* ---------- 9.74 Listas GTD ---------- */
-.li-barra{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 0;padding:8px 14px;min-height:48px;box-sizing:border-box;border:1.5px solid var(--linea);border-radius:14px;background:rgba(var(--bl),.045);color:var(--tinta);font:inherit;font-size:15px;font-weight:800;text-align:left;cursor:pointer}
+.li-barra{display:flex;align-items:center;gap:14px;width:100%;margin:14px 0 0;padding:10px 18px;min-height:64px;box-sizing:border-box;border:2.5px solid #4a4552;border-radius:18px;background:#e9e8ee;color:#2a2433;font:inherit;font-size:28px;font-weight:800;text-align:left;cursor:pointer;box-shadow:0 2px 10px rgba(40,20,60,.12)}
 .li-barra-nombre{flex:none;white-space:nowrap}
 .li-barra-hueco{flex:1 1 auto}
-.li-nueva{flex:none;padding:6px 12px;font-size:13.5px;line-height:1.2;border-radius:12px;box-shadow:0 2px 8px rgba(226,69,107,.28)}
-.li-barra:hover{background:rgba(var(--bl),.085)}
+.li-nueva{flex:none;padding:10px 18px;font-size:17px;line-height:1.2;border-radius:14px;box-shadow:0 2px 8px rgba(226,69,107,.28)}
+.li-barra:hover{background:#e1e0e7}
 .li-barra:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
-.li-barra .li-flecha{display:inline-block;font-size:12px;line-height:1;color:var(--suave);transition:transform .15s}
+.li-barra .li-flecha{display:inline-block;font-size:40px;line-height:1;color:#4a4552;transition:transform .15s}
 .li-barra[aria-expanded="false"] .li-flecha{transform:rotate(-90deg)}
-.li-cuenta{flex:none;font-size:12px;font-weight:800;color:var(--suave);font-variant-numeric:tabular-nums}
+.li-cuenta{flex:none;font-size:22px;font-weight:800;color:#4a4552;font-variant-numeric:tabular-nums}
+@media (max-width:620px){.li-barra{gap:7px;padding:8px 10px;min-height:50px;font-size:17px;border-radius:14px}.li-barra .li-flecha{font-size:24px}.li-cuenta{font-size:14px}.li-nueva{padding:6px 9px;font-size:12px;border-radius:10px}.li-barra .li-asa-b{width:20px;height:36px;margin:0 -5px 0 0}.li-barra .li-asa-b svg{width:11px;height:18px}}
 .li-sec{padding-top:12px}
 .li-gtd-intro{margin:0 0 10px;font-size:13px;line-height:1.4;color:var(--suave)}
 .li-desc{margin:1px 2px 7px;font-size:12px;line-height:1.35;color:#4a4055}
@@ -3285,7 +3290,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v9.84';
+const VERSION = 'v9.86';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -12875,6 +12880,28 @@ function listaArr(ev, id){
     l.items.sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id)); if(l.items.map(x => x.id).join() !== ant) listaCambio(l); };
   addEventListener('pointermove', mov); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
 }
+let ultimoArrastre = 0;
+function grupoOrdArr(ev, clave){
+  const asa = ev.currentTarget, grupo = asa.closest('.li-grupo');
+  if(!grupo || (ev.button != null && ev.button > 0)) return;
+  ev.preventDefault(); ev.stopPropagation();
+  grupo.classList.add('li-mov'); const pid = ev.pointerId; let movido = false;
+  const cont = grupo.parentNode;
+  const mov = e => { if(e.pointerId !== pid) return; const x = e.clientX, y = e.clientY;
+    const otro = [...cont.children].filter(g => g.classList && g.classList.contains('li-grupo') && g !== grupo)
+      .find(g => { const r = g.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+    if(!otro) return;
+    const rb = otro.querySelector('.li-barra').getBoundingClientRect();
+    const antes = y < rb.top + rb.height / 2 ? otro : otro.nextSibling;
+    if(antes !== grupo){ cont.insertBefore(grupo, antes); movido = true; } };
+  const fin = e => { if(e && e.pointerId !== pid) return;
+    removeEventListener('pointermove', mov); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin); grupo.classList.remove('li-mov');
+    if(!movido) return;
+    ultimoArrastre = Date.now();
+    const orden = [...cont.children].filter(g => g.classList && g.classList.contains('li-grupo')).map(g => g.dataset.grupo);
+    const u = listaUI(); u.ord = orden; listaUIPon(u); render(); };
+  addEventListener('pointermove', mov); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
+}
 function listaOrdArr(ev, id){
   const asa = ev.currentTarget, card = asa.closest('.li-c'), grid = card && card.parentNode;
   if(!grid || (ev.button != null && ev.button > 0)) return;
@@ -12930,7 +12957,7 @@ function listaUI(){
   catch(e){ return {gen: true, gtd: true, info: false}; }
 }
 function listaUIPon(o){ try{ localStorage.setItem('equilibra.listaUI', JSON.stringify(o)); }catch(e){} }
-function listaUITog(k){ const ui = listaUI(); ui[k] = !ui[k]; listaUIPon(ui); render(); }
+function listaUITog(k){ if(Date.now() - ultimoArrastre < 300) return; const ui = listaUI(); ui[k] = !ui[k]; listaUIPon(ui); render(); }
 function listaGTDEnsure(){
   const L = listasDe();
   const n = ahoraISO();
@@ -12954,7 +12981,7 @@ function listaGTDEnsure(){
   if(cambios) guardar();
 }
 function gtdSeccionHTML(gtd, ui){
-  return `<div class="li-barra" role="button" tabindex="0" aria-expanded="${ui.gtd}" onclick="listaUITog('gtd')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();listaUITog('gtd')}"><span class="li-cuenta">${gtd.length}</span><span class="li-barra-nombre">Listas GTD</span><span class="li-barra-hueco"></span><span class="li-flecha" aria-hidden="true">▾</span></div>
+  return `<div class="li-barra" role="button" tabindex="0" aria-expanded="${ui.gtd}" onclick="listaUITog('gtd')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();listaUITog('gtd')}"><span class="li-cuenta">${gtd.length}</span><span class="li-barra-nombre">Listas GTD</span><span class="li-barra-hueco"></span><span class="li-flecha" aria-hidden="true">▾</span><span class="li-asa li-asa-b" title="Arrastra para subir o bajar la sección" aria-label="Mover la sección" onclick="event.stopPropagation()" onpointerdown="grupoOrdArr(event,'gtd')">${ICO_SEIS}</span></div>
     <div class="li-sec" ${ui.gtd ? '' : 'hidden'}>
       <p class="li-gtd-intro">Getting Things Done: cada cosa que te llega va a una de estas listas según cuándo la harás y de quién depende. Revísalas una vez por semana. <button class="li-mas" aria-expanded="${ui.info}" onclick="listaUITog('info')">${ui.info ? 'Menos info' : 'Más info'}</button></p>
       <div class="li-info" ${ui.info ? '' : 'hidden'}>${GTD_INFO}<button class="li-mas li-mas-fin" onclick="listaUITog('info')">Menos info</button></div>
@@ -12967,11 +12994,16 @@ function vListas(){
   const gtd = L.filter(l => l.gtd);
   const gen = L.filter(l => !l.gtd);
   const ui = listaUI();
+  const hGen = `<span class="li-asa li-asa-b" title="Arrastra para subir o bajar la sección" aria-label="Mover la sección" onclick="event.stopPropagation()" onpointerdown="grupoOrdArr(event,'gen')">${ICO_SEIS}</span>`;
+  const bloqueGen = `<section class="li-grupo" data-grupo="gen">
+    <div class="li-barra" role="button" tabindex="0" aria-expanded="${ui.gen}" onclick="listaUITog('gen')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();listaUITog('gen')}"><span class="li-cuenta">${gen.length}</span><span class="li-barra-nombre">Listas generales</span><span class="li-barra-hueco"></span><button class="btn prim li-nueva" onclick="event.stopPropagation();listaNueva()">＋ Nueva lista</button><span class="li-flecha" aria-hidden="true">▾</span>${hGen}</div>
+    <div class="li-sec" ${ui.gen ? '' : 'hidden'}>${gen.length ? `<div class="li-grid">${gen.map(listaCardHTML).join('')}</div>` : '<p class="li-vacio">Aún no tienes listas generales. Crea una con «＋ Nueva lista».</p>'}</div>
+  </section>`;
+  const bloqueGtd = gtd.length ? `<section class="li-grupo" data-grupo="gtd">${gtdSeccionHTML(gtd, ui)}</section>` : '';
+  const ord = Array.isArray(ui.ord) && ui.ord.length === 2 && ui.ord.includes('gen') && ui.ord.includes('gtd') ? ui.ord : ['gen', 'gtd'];
   return `<div class="li-top"><button class="link" onclick="ir('agenda')">${ICO_IZQ.replace('width="24" height="24"', 'width="18" height="18"')} Calendario</button></div>
     <div class="li-top"><h2>${ICO_LISTAS}Listas</h2></div>
-    <div class="li-barra" role="button" tabindex="0" aria-expanded="${ui.gen}" onclick="listaUITog('gen')" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();listaUITog('gen')}"><span class="li-cuenta">${gen.length}</span><span class="li-barra-nombre">Listas generales</span><span class="li-barra-hueco"></span><button class="btn prim li-nueva" onclick="event.stopPropagation();listaNueva()">＋ Nueva lista</button><span class="li-flecha" aria-hidden="true">▾</span></div>
-    <div class="li-sec" ${ui.gen ? '' : 'hidden'}>${gen.length ? `<div class="li-grid">${gen.map(listaCardHTML).join('')}</div>` : '<p class="li-vacio">Aún no tienes listas generales. Crea una con «＋ Nueva lista».</p>'}</div>
-    ${gtd.length ? gtdSeccionHTML(gtd, ui) : ''}`;
+    ${ord.map(k => k === 'gen' ? bloqueGen : bloqueGtd).join('')}`;
 }
 function listaCambio(l, foco){ l.mod = ahoraISO(); delete l.ej; guardar(); if(vista === 'listas') render(); pintarPosits(); if(pipWin) pintarFlotante();
   if(foco) setTimeout(() => { const i = document.querySelector(foco.startsWith('.posit') ? foco : `.li-c[data-id="${l.id}"] ${foco}`); if(i) i.focus(); }, 60); }
