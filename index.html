@@ -1525,7 +1525,11 @@ body.rj-estirando, body.rj-estirando *{cursor:ns-resize!important;user-select:no
 .fx-ej .fx-cas{border-style:dashed}
 .flex-pil.todas{background:linear-gradient(90deg,#16a34a,#22c55e);box-shadow:0 4px 14px rgba(34,163,90,.4)}
 .flex-pil.todas i{color:#16a34a}
-#flex-pop{position:fixed;z-index:60;background:var(--tarjeta);color:var(--tinta);border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.28);padding:12px 12px 10px;box-sizing:border-box;max-height:calc(100vh - 16px);max-width:calc(100vw - 16px);min-height:160px;min-width:min(300px,calc(100vw - 16px));overflow:auto;resize:both}
+#flex-pop{position:fixed;z-index:60;background:var(--tarjeta);color:var(--tinta);border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.28);padding:12px 12px 10px;box-sizing:border-box;max-height:calc(100vh - 16px);max-width:calc(100vw - 16px);min-height:160px;min-width:min(300px,calc(100vw - 16px));overflow:auto}
+/* 11.47: esquina visible para ensanchar la lista de Próximas acciones */
+.fx-resize{position:fixed;z-index:61;width:32px;height:32px;display:grid;place-items:center;cursor:nwse-resize;touch-action:none;color:#7c3aed;border-radius:0 0 16px 0;background:linear-gradient(135deg,transparent 40%,rgba(124,58,237,.14) 100%)}
+.fx-resize svg{width:28px;height:28px;display:block;pointer-events:none;filter:drop-shadow(0 0 1px rgba(255,255,255,.9))}
+html:not(.claro) .fx-resize{color:#c4b5fd;background:linear-gradient(135deg,transparent 40%,rgba(196,181,253,.18) 100%)}
 .li-add.fx-add{display:block;width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--linea);border-radius:10px;background:rgba(var(--bl),.05);color:var(--tinta);font-size:14px}
 .li-add.fx-add::placeholder{color:var(--suave)}
 .fx-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -3547,7 +3551,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v11.46';
+const VERSION = 'v11.47';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -8639,8 +8643,41 @@ function flexAbrir(btn){
   if(alto > tope){ p.style.height = tope + 'px'; alto = tope; }
   const abajo = r.bottom + 8;
   p.style.top = (abajo + alto < innerHeight - 70 ? abajo : Math.max(12, r.top - alto - 8)) + 'px';
+  flexResizePoner();
+  if(window.ResizeObserver){ try{ if(flexRO) flexRO.disconnect(); flexRO = new ResizeObserver(flexResizePos); flexRO.observe(p); }catch(e){} }
 }
-function cerrarFlex(){ const p = $('#flex-pop'); if(p) p.remove(); }
+/* 11.47: esquina propia para ensanchar Próximas acciones, más visible y con rayitas moradas */
+let flexRO = null;
+const FX_RESIZE_SVG = '<svg viewBox="0 0 26 26" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 22L22 4M8 22L22 8M12 22L22 12M16 22L22 16M20 22L22 20"/></svg>';
+function flexResizePoner(){
+  let h = document.getElementById('flex-resize');
+  if(!h){ h = document.createElement('div'); h.id = 'flex-resize'; h.className = 'fx-resize'; h.title = 'Arrastra para cambiar el tamaño de la lista'; h.setAttribute('aria-label', 'Cambiar el tamaño de la lista'); h.innerHTML = FX_RESIZE_SVG; h.addEventListener('pointerdown', flexResizeIni); document.body.appendChild(h); }
+  flexResizePos(); requestAnimationFrame(flexResizePos);
+}
+function flexResizePos(){
+  const p = document.getElementById('flex-pop'), h = document.getElementById('flex-resize');
+  if(!p || !h){ if(h && !p) h.remove(); return; }
+  const r = p.getBoundingClientRect();
+  h.style.left = Math.max(4, Math.min(innerWidth - 34, r.right - 32)) + 'px';
+  h.style.top = Math.max(4, Math.min(innerHeight - 34, r.bottom - 32)) + 'px';
+}
+function flexResizeIni(ev){
+  const p = document.getElementById('flex-pop'); if(!p) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const r = p.getBoundingClientRect(), sx = ev.clientX, sy = ev.clientY, w0 = r.width, h0 = r.height;
+  p.style.width = w0 + 'px'; p.style.height = h0 + 'px';
+  const mov = e => {
+    const w = Math.max(300, Math.min(innerWidth - r.left - 8, w0 + e.clientX - sx));
+    const h = Math.max(160, Math.min(innerHeight - r.top - 8, h0 + e.clientY - sy));
+    p.style.width = Math.round(w) + 'px'; p.style.height = Math.round(h) + 'px';
+    flexResizePos();
+  };
+  const fin = () => { removeEventListener('pointermove', mov); removeEventListener('pointerup', fin); removeEventListener('pointercancel', fin); try{ ev.currentTarget.releasePointerCapture(ev.pointerId); }catch(e){} flexResizePos(); };
+  try{ ev.currentTarget.setPointerCapture(ev.pointerId); }catch(e){}
+  addEventListener('pointermove', mov); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
+}
+addEventListener('resize', flexResizePos);
+function cerrarFlex(){ const p = $('#flex-pop'); if(p) p.remove(); const h = document.getElementById('flex-resize'); if(h) h.remove(); if(flexRO){ try{ flexRO.disconnect(); }catch(e){} flexRO = null; } }
 function irListaGTD(){
   cerrarFlex();
   const ui = listaUI(); if(!ui.gtd){ ui.gtd = true; listaUIPon(ui); }
@@ -8848,7 +8885,7 @@ document.addEventListener('mousedown', e => {
   const p = $('#prox-pop'); if(p && !e.target.closest('#prox-pop') && !e.target.closest('.fx-lista')) cerrarProxima();
 });
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && $('#prox-pop')) cerrarProxima(); });
-document.addEventListener('click', e => { const p = $('#flex-pop'); if(p && e.target.isConnected && !p.contains(e.target) && !e.target.closest('.flex-pil')) cerrarFlex(); });
+document.addEventListener('click', e => { const p = $('#flex-pop'); if(p && e.target.isConnected && !p.contains(e.target) && !e.target.closest('.flex-pil') && !e.target.closest('#flex-resize')) cerrarFlex(); });
 function flexEmpezar(id, k){
   const e = AG_().eventos.find(x => x.id === id); if(!e) return;
   e.empezo = Object.assign({}, e.empezo, {[k]: ahoraISO()}); e.mod = ahoraISO(); guardar();
