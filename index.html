@@ -1997,6 +1997,9 @@ html.claro .ep-tit p.ep-hab{color:#15803d}
 /* 5.53 (Gustavo): «Marcar como hecho», el botón que más se pulsa en la tarjeta, con reborde y letra verdes */
 .ep-hecho.ep-prin{border:2px solid #16a34a;color:#15803d;padding:6px 15px}
 .ep-hecho.ep-prin:hover{background:rgba(22,163,74,.1)}
+.ep-hecho.ep-morado{color:#8b5cf6;border-color:color-mix(in srgb,#8b5cf6 38%,var(--linea))}
+.ep-hecho.ep-morado:hover{background:rgba(139,92,246,.1)}
+html:not(.claro) .ep-hecho.ep-morado{color:#c4b5fd}
 .ed-hecho{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:14px 0 0;padding:10px 15px;font-size:15px}
 html:not(.claro) .ep-hecho.ep-prin{border-color:#4ade80;color:#4ade80}
 .ep-desc{max-height:200px;overflow:auto;min-width:0;word-break:break-word}
@@ -3308,7 +3311,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v9.99';
+const VERSION = 'v10.00';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -9325,7 +9328,8 @@ function popHTML(e, k, enHoja){
     <div class="ep-bots">${objDe(e) && !ok ? (objHecho(e, k) ? `<span class="ep-obj-ok">✓ Objetivo ${objPer(objDe(e)) === 'semana' ? 'de la semana' : 'del mes'} cumplido</span>`
       : `<button type="button" class="ep-hecho ep-mas" onclick="habSumar('${e.id}','${k}')">＋1 · llevas ${objProg(e, k)} de ${objDe(e).n} ${esc(objDe(e).u)}${objPer(objDe(e)) === 'dia' ? '' : ' ' + OBJ_PER[objPer(objDe(e))][1]}</button>`) : ''}<button type="button" class="ep-hecho ${ok ? 'sel' : 'ep-prin'}" onclick="popHecho('${e.id}','${k}', this)">${ok ? (hab ? '✓ Práctica hecha · desmarcar' : '✓ Hecho · desmarcar') : (hab ? 'Marcar como hecha' : 'Marcar como hecho')}</button>
       ${!ok && e.tipo !== 'habito' ? `<button type="button" class="ep-hecho" onclick="popMover('${e.id}','${k}','manana')">Pasar a mañana</button>
-      ${esFlexible(e) ? '' : `<button type="button" class="ep-hecho" onclick="popMover('${e.id}','${k}','flex')">Pasar a flexible</button>`}` : ''}</div>
+      ${esFlexible(e) ? '' : `<button type="button" class="ep-hecho" onclick="popMover('${e.id}','${k}','flex')">Pasar a flexible</button>`}
+      <button type="button" class="ep-hecho ep-morado" onclick="popAPProximas('${e.id}','${k}')">Pasar a Próximas acciones</button>` : ''}</div>
     <div class="ep-fila ep-fila-cuando">${ICO_RELOJ.replace('width="12" height="12"', 'width="20" height="20"')}<div><p class="ep-cuando">${popCuandoHTML(e, k, hab)}</p></div></div><div class="ep-opc" id="ep-opc-hora"></div>   <!-- 6.67 (Gustavo): el día y la hora, debajo de los botones y con un relojito -->
     ${esMeta(e) ? metaTarjetaHTML(e) : ''}
     ${desc && !cen ? `<div class="ep-fila">${ICO_LINEAS}<div class="rt ep-desc" data-ev="${e.id}" data-k="${k}">${descDia(e, k, desc)}</div></div>` : ''}
@@ -9465,6 +9469,44 @@ function popMover(id, k, a){
   const t = x.t.length > 28 ? x.t.slice(0, 27) + '…' : x.t;
   avisoDeshacer(a === 'manana' ? `«${t}» pasa a mañana` : `«${t}» pasa a tareas flexibles${destino === hoy ? ' de hoy' : ''}`,
     () => { A.eventos.splice(0, A.eventos.length, ...JSON.parse(antes)); if(ap) quitarApunte(ap[0], ap[1], e.id); guardar(); rerenderDia(); }, 5000);
+}
+/* «Pasar a Próximas acciones»: mueve la tarea del calendario a la lista GTD del mismo nombre. Con Deshacer. */
+function popAPProximas(id, k){
+  const A = AG_(), e = A.eventos.find(x => x.id === id); if(!e) return;
+  const lp = proximasLista(); if(!lp) return;
+  const titulo = (e.icono ? e.icono + ' ' : '') + (sinMarca(e.t || '') || 'Tarea');
+  const snap = JSON.stringify({eventos: A.eventos, listas: D.listas, acciones: D.acciones, borradas: D.borradas, days: B_().days, comp: D.compromiso || null});
+  const nt = normTitulo(titulo);
+  if(!(lp.items || []).some(it => normTitulo(it.t) === nt)){
+    (lp.items = lp.items || []).push({id: uid(), t: titulo, ok: false});
+    lp.mod = ahoraISO();
+  }
+  const rep = repite(e);
+  // Quita las entradas de Focus de esta tarea (para que no se quede también allí).
+  Object.keys(B_().days || {}).forEach(dk => {
+    if(dk !== k && !e.acc) return;
+    Object.keys(B_().days[dk] || {}).forEach(i => {
+      B_().days[dk][i] = (B_().days[dk][i] || []).filter(a => !(a && ((!rep && e.acc && a.acc === e.acc) || (dk === k && normTitulo(a.t) === normTitulo(e.t)))));
+    });
+  });
+  if(rep){ e.saltar = [...new Set([...(e.saltar || []), k])]; e.mod = ahoraISO(); }
+  else {
+    if(e.acc){
+      D.acciones = D.acciones.filter(a => a.id !== e.acc);
+      D.borradas = [...new Set([...(D.borradas || []), e.acc])];
+      quitarDeTodosBloques(e.acc);
+    }
+    A.eventos = A.eventos.filter(x => x.id !== e.id);
+    D.borradas = [...new Set([...(D.borradas || []), e.id])];
+  }
+  B_().mod = ahoraISO(); guardar(); popCerrarTodo(); rerenderDia(); flexPinta();
+  const t = titulo.length > 28 ? titulo.slice(0, 27) + '…' : titulo;
+  avisoDeshacer(`«${t}» pasa a Próximas acciones`, () => {
+    const s = JSON.parse(snap);
+    A.eventos.splice(0, A.eventos.length, ...s.eventos);
+    D.listas = s.listas; D.acciones = s.acciones; D.borradas = s.borradas; B_().days = s.days; D.compromiso = s.comp || null;
+    guardar(); rerenderDia(); flexPinta();
+  }, 5000);
 }
 /* 5.07 (Gustavo): en la tarjeta, sin pasar por el lápiz, se cambian ahí mismo el día (abre el calendario), la hora de empezar y la de
    terminar (lista de 15 en 15 min), el recordatorio y la prioridad. El día solo en lo que no se repite; en los hábitos, solo las horas. */
