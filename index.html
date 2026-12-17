@@ -3359,19 +3359,10 @@ body.v-listas .envoltura{max-width:980px}
 .li-items li[style*="--c"]:not(.ok) .li-chk{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,rgba(255,255,255,.6))}
 .li-it{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:14px;line-height:1.3;color:#2b2530;padding:2px 0;overflow-wrap:anywhere;cursor:text}
 .li-items li{align-items:flex-start} .li-chk{margin-top:1px}
-/* 11.52: en pantallas estrechas, cuando una tarea ocupa más de un renglón: casilla debajo de las seis rayas,
-   y a la derecha calendario arriba, lápiz debajo y cruz debajo; la cruz también se ve en pantallas táctiles */
+/* 11.53: en pantallas estrechas cada tarea tiene solo un lápiz; al pulsarlo se abre el menú de acciones */
 @media (max-width:620px){
-  .li-items li.li-multi{gap:6px}
-  .li-items li.li-multi .li-izq{flex-direction:column;align-items:center;gap:3px;align-self:flex-start;padding-top:1px}
-  .li-items li.li-multi .li-izq .li-asa{margin-left:0}
-  .li-items li.li-multi .li-chk{margin-top:0}
-  .li-items li.li-multi .li-der{flex-direction:column;align-items:center;gap:2px;align-self:flex-start;padding-top:1px}
-  .li-items li.li-multi .li-der .li-foco{order:0}
-  .li-items li.li-multi .li-der .li-cal{order:1}
-  .li-items li.li-multi .li-der .li-lapiz{order:2}
-  .li-items li.li-multi .li-der .li-x{order:3;width:22px;height:22px;padding:0;display:grid;place-items:center}
-  .li-items li.li-multi .li-it{line-height:1.35}
+  .li-items li .li-cal,.li-items li .li-x,.li-items li .li-foco{display:none}
+  .li-items li .li-lapiz-gen{display:grid}
 }
 .li-it:focus{outline:none;background:rgba(255,255,255,.55);border-radius:6px}
 .li-items li.ok .li-it{text-decoration:line-through;opacity:.55}
@@ -3387,6 +3378,20 @@ body.v-listas .envoltura{max-width:980px}
 .li-items li:hover .li-lapiz{opacity:.9}
 @media (hover:none){.li-lapiz{opacity:.6}}
 @media (hover:none){.li-cal{opacity:.6}}
+.li-lapiz-gen{display:none}
+/* 11.53: menú que se abre al pulsar el lápiz de una tarea en pantallas estrechas */
+.li-opc-bg{position:fixed;inset:0;z-index:100;background:transparent}
+.li-opc{position:fixed;z-index:101;background:var(--tarjeta);color:var(--tinta);border:1px solid rgba(var(--bl),.12);border-radius:14px;box-shadow:0 14px 38px rgba(0,0,0,.28);padding:6px;min-width:210px;max-width:min(280px,calc(100vw - 16px));max-height:min(70vh,430px);overflow:auto;box-sizing:border-box}
+.li-opc button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;color:var(--tinta);font:inherit;font-size:14px;font-weight:700;padding:10px;border-radius:9px;text-align:left;cursor:pointer;line-height:1.25}
+.li-opc button:hover,.li-opc button:active{background:rgba(var(--bl),.08)}
+.li-opc button.peligro{color:#dc2626}
+.li-opc .li-opc-ico{width:18px;height:18px;flex:none;display:grid;place-items:center;font-size:16px;line-height:1}
+.li-opc .li-opc-ico svg{width:16px;height:16px}
+.li-opc .li-opc-sel{margin-left:auto;color:#16a34a;font-weight:900}
+.li-opc .li-opc-t{font-size:11px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.04em;padding:6px 10px 4px}
+.li-opc .li-opc-dot{width:10px;height:10px;border-radius:50%;flex:none}
+.li-opc .li-opc-back{color:var(--suave);font-weight:800;font-size:13px}
+.li-opc .li-opc-vacio{margin:0;padding:8px 10px;font-size:13px;color:var(--suave)}
 .li-add{flex:1;min-width:0;width:auto;border:0;background:none;font:inherit;font-size:13.5px;color:#2b2530;padding:4px 2px}
 .li-add::placeholder{color:#6b5f73}
 .li-add:focus{outline:none}
@@ -3566,7 +3571,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v11.52';
+const VERSION = 'v11.53';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3965,7 +3970,6 @@ function render(){
   pintarRayos();
   pintarFlotante();
   if(habMarca && vista === 'agenda') habResaltar();
-  if(vista === 'listas'){ clearTimeout(listaMultiT); listaMultiT = setTimeout(listaAjustarMulti, 0); }
 }
 /* La tarea en la que te enfocas, siempre en un solo renglón: se achica la letra hasta que quepa */
 /* 5.46 (Gustavo): ventajas de trabajar en bloques de hora y media, en la «i» de Focus */
@@ -14291,6 +14295,10 @@ function listaOrdArr(ev, id){
 let liLapizT = null;
 function liLapizClic(ev, lid, iid){
   ev.stopPropagation(); ev.preventDefault();
+  if(matchMedia('(max-width:620px)').matches){
+    clearTimeout(liLapizT); liLapizT = null;
+    liOpcAbrir(ev.currentTarget, lid, iid); return;
+  }
   const r = ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : null;
   const x = ev.clientX || (r ? r.left + r.width / 2 : innerWidth / 2), y = ev.clientY || (r ? r.top + r.height / 2 : innerHeight / 2);
   clearTimeout(liLapizT);
@@ -14298,30 +14306,72 @@ function liLapizClic(ev, lid, iid){
 }
 function liLapizDoble(ev, lid, iid){
   ev.stopPropagation(); ev.preventDefault();
+  if(matchMedia('(max-width:620px)').matches) return;
   clearTimeout(liLapizT); liLapizT = null;
   cerrarProxima(); cerrarFlex();
   editarProxima(lid, iid);
 }
-const listaItemsHTML = l => `<ul class="li-items">${(l.items || []).map(it => `<li class="${it.ok ? 'ok' : ''}" data-iid="${it.id}"${l.gtd ? ` style="--c:${colorIt(it)}"` : ''}><div class="li-izq"><span class="li-asa" title="${l.gtd ? 'Arrastra para cambiar de posición o de lista' : 'Arrastra para cambiar de posición'}" aria-label="Mover" onpointerdown="listaArr(event,'${l.id}')">${ICO_SEIS}</span><button class="li-chk" aria-label="${it.ok ? 'Desmarcar' : 'Marcar'}" onclick="listaChk('${l.id}','${it.id}')">${it.ok ? '✓' : ''}</button></div><div class="li-it" contenteditable="true" role="textbox" data-ph="Nuevo elemento" aria-label="Elemento" oninput="listaMultiInput(this)" onblur="listaItemT('${l.id}','${it.id}', this.innerText)" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }">${esc(it.t)}</div><div class="li-der">${l.gtd === 'acciones' && !it.ok && estaEnFocus(it.t) ? `<button type="button" class="li-foco" title="En Focus · Ir a Focus" aria-label="En Focus" onclick="event.stopPropagation(); ir('inicio'); window.scrollTo(0,0)">${ICO_FOCUS_COLOR}</button>` : ''}${l.gtd ? `<button type="button" class="li-lapiz" title="Abrir tarea" aria-label="Abrir tarea" onclick="liLapizClic(event,'${l.id}','${it.id}')" ondblclick="liLapizDoble(event,'${l.id}','${it.id}')">${ICO_EP_LAPIZ}</button>` : ''}${l.gtd ? `<button class="li-cal" title="Añadir al calendario" aria-label="Añadir al calendario" onclick="listaACalendario('${l.id}','${it.id}')">${ICO_CAL}</button>` : ''}<button class="li-x" title="Eliminar fila" aria-label="Eliminar fila" onclick="listaQuitar('${l.id}','${it.id}')">×</button></div></li>`).join('')}</ul>`;
-/* 11.52: marca las tareas que ocupan más de un renglón en pantallas estrechas para colocar las casillas y los iconos en columna */
-let listaMultiT = 0;
-function listaAjustarMulti(){
-  if(vista !== 'listas') return;
-  const estrecha = matchMedia('(max-width:620px)').matches;
-  document.querySelectorAll('.li-items li').forEach(li => {
-    const it = li.querySelector('.li-it'); if(!it) return;
-    if(!estrecha){ li.classList.remove('li-multi'); return; }
-    li.classList.remove('li-multi');
-    const lh = parseFloat(getComputedStyle(it).lineHeight) || 18;
-    li.classList.toggle('li-multi', it.getBoundingClientRect().height > lh * 1.5);
-  });
+/* 11.53: menú de acciones de una tarea, al pulsar su lápiz en pantalla estrecha */
+let liOpc = null, liOpcEsc = null;
+function liOpcAbrir(btn, lid, iid){
+  liOpcCerrar();
+  const l = listaDe(lid), it = l && (l.items || []).find(x => x.id === iid); if(!l || !it) return;
+  const r = btn && btn.getBoundingClientRect ? btn.getBoundingClientRect() : null;
+  liOpc = {lid, iid, modo: 'menu', br: r ? {left: r.left, right: r.right, top: r.top, bottom: r.bottom} : {left: innerWidth - 40, right: innerWidth - 12, top: innerHeight - 70, bottom: innerHeight - 40}};
+  const bg = document.createElement('div'); bg.id = 'li-opc-bg'; bg.className = 'li-opc-bg'; bg.addEventListener('click', liOpcCerrar); document.body.appendChild(bg);
+  const m = document.createElement('div'); m.id = 'li-opc'; m.className = 'li-opc'; m.setAttribute('role', 'menu'); document.body.appendChild(m);
+  liOpcEsc = e => { if(e.key === 'Escape'){ e.preventDefault(); liOpcCerrar(); } };
+  document.addEventListener('keydown', liOpcEsc);
+  liOpcPintar();
 }
-function listaMultiInput(el){
-  if(vista !== 'listas') return;
-  clearTimeout(listaMultiT);
-  listaMultiT = setTimeout(listaAjustarMulti, 40);
+function liOpcCerrar(){
+  const bg = document.getElementById('li-opc-bg'), m = document.getElementById('li-opc');
+  if(bg) bg.remove(); if(m) m.remove();
+  if(liOpcEsc){ document.removeEventListener('keydown', liOpcEsc); liOpcEsc = null; }
+  liOpc = null;
 }
-addEventListener('resize', () => { if(vista === 'listas'){ clearTimeout(listaMultiT); listaMultiT = setTimeout(listaAjustarMulti, 80); } });
+function liOpcPintar(){
+  const m = document.getElementById('li-opc'); if(!m || !liOpc) return;
+  const {lid, iid, modo} = liOpc;
+  m.style.left = '0px'; m.style.top = '0px';
+  if(modo === 'mover'){
+    const destinos = listasDe().filter(x => x && x.id !== lid), gtds = destinos.filter(x => x.gtd), gens = destinos.filter(x => !x.gtd);
+    const fila = x => `<button type="button" role="menuitem" onclick="liOpcMover('${x.id}')"><span class="li-opc-dot" style="background:${colorListaPunto(x)}"></span><span>${esc(x.t || 'Lista')}</span></button>`;
+    m.innerHTML = `<button type="button" class="li-opc-back" onclick="liOpcVolver()">‹ Volver</button>${gtds.length ? `<div class="li-opc-t">Listas GTD</div>${gtds.map(fila).join('')}` : ''}${gens.length ? `<div class="li-opc-t">Listas generales</div>${gens.map(fila).join('')}` : ''}${!destinos.length ? '<p class="li-opc-vacio">No hay otra lista</p>' : ''}`;
+  } else {
+    const l = listaDe(lid), it = l && (l.items || []).find(x => x.id === iid); if(!it) return;
+    const ico = s => `<span class="li-opc-ico">${s}</span>`;
+    m.innerHTML = `<button type="button" role="menuitem" onclick="liOpcAccion('mover')">${ico('⇄')}<span>Mover</span></button>
+      <button type="button" role="menuitem" onclick="liOpcAccion('ok')">${ico('✓')}<span>Tarea completada</span>${it.ok ? '<span class="li-opc-sel">✓</span>' : ''}</button>
+      <button type="button" role="menuitem" onclick="liOpcAccion('editar')">${ico(ICO_EP_LAPIZ)}<span>Editar</span></button>
+      <button type="button" role="menuitem" onclick="liOpcAccion('cal')">${ico(ICO_CAL)}<span>Añadir al calendario</span></button>
+      <button type="button" role="menuitem" class="peligro" onclick="liOpcAccion('borrar')">${ico('×')}<span>Borrar</span></button>`;
+  }
+  const r = m.getBoundingClientRect(), br = liOpc.br;
+  let left = br.right - r.width; left = Math.max(8, Math.min(innerWidth - r.width - 8, left));
+  let top = br.bottom + 6; if(top + r.height > innerHeight - 8) top = br.top - r.height - 6;
+  top = Math.max(8, Math.min(innerHeight - r.height - 8, top));
+  m.style.left = Math.round(left) + 'px'; m.style.top = Math.round(top) + 'px';
+}
+function liOpcAccion(acc){
+  if(!liOpc) return; const {lid, iid} = liOpc;
+  if(acc === 'mover'){ liOpc.modo = 'mover'; liOpcPintar(); return; }
+  liOpcCerrar();
+  if(acc === 'ok') listaChk(lid, iid);
+  else if(acc === 'editar') liOpcEditar(lid, iid);
+  else if(acc === 'cal') listaACalendario(lid, iid);
+  else if(acc === 'borrar') listaQuitar(lid, iid);
+}
+function liOpcVolver(){ if(!liOpc) return; liOpc.modo = 'menu'; liOpcPintar(); }
+function liOpcMover(destId){ if(!liOpc || !destId) return; const {lid, iid} = liOpc; liOpcCerrar(); listaMover(lid, iid, destId, null); }
+function liOpcEditar(lid, iid){
+  const l = listaDe(lid), it = l && (l.items || []).find(x => x.id === iid); if(!l || !it) return;
+  if(l.gtd){ editarProxima(lid, iid); return; }
+  const el = document.querySelector(`.li-c[data-id="${lid}"] .li-items li[data-iid="${iid}"] .li-it`);
+  if(el){ el.focus(); try{ const r = document.createRange(); r.selectNodeContents(el); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }catch(e){} }
+}
+const listaItemsHTML = l => `<ul class="li-items">${(l.items || []).map(it => `<li class="${it.ok ? 'ok' : ''}" data-iid="${it.id}"${l.gtd ? ` style="--c:${colorIt(it)}"` : ''}><div class="li-izq"><span class="li-asa" title="${l.gtd ? 'Arrastra para cambiar de posición o de lista' : 'Arrastra para cambiar de posición'}" aria-label="Mover" onpointerdown="listaArr(event,'${l.id}')">${ICO_SEIS}</span><button class="li-chk" aria-label="${it.ok ? 'Desmarcar' : 'Marcar'}" onclick="listaChk('${l.id}','${it.id}')">${it.ok ? '✓' : ''}</button></div><div class="li-it" contenteditable="true" role="textbox" data-ph="Nuevo elemento" aria-label="Elemento" onblur="listaItemT('${l.id}','${it.id}', this.innerText)" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }">${esc(it.t)}</div><div class="li-der">${l.gtd === 'acciones' && !it.ok && estaEnFocus(it.t) ? `<button type="button" class="li-foco" title="En Focus · Ir a Focus" aria-label="En Focus" onclick="event.stopPropagation(); ir('inicio'); window.scrollTo(0,0)">${ICO_FOCUS_COLOR}</button>` : ''}<button type="button" class="li-lapiz${l.gtd ? '' : ' li-lapiz-gen'}" title="Acciones de la tarea" aria-label="Acciones de la tarea" onclick="liLapizClic(event,'${l.id}','${it.id}')" ondblclick="liLapizDoble(event,'${l.id}','${it.id}')">${ICO_EP_LAPIZ}</button>${l.gtd ? `<button class="li-cal" title="Añadir al calendario" aria-label="Añadir al calendario" onclick="listaACalendario('${l.id}','${it.id}')">${ICO_CAL}</button>` : ''}<button class="li-x" title="Eliminar fila" aria-label="Eliminar fila" onclick="listaQuitar('${l.id}','${it.id}')">×</button></div></li>`).join('')}</ul>`;
+/* 11.53: el lápiz de una tarea en pantalla estrecha abre un menú con todas sus acciones */
 /* ---------- 9.74 Listas GTD ---------- */
 const GTD_LISTAS = [
   { gtd: 'acciones', t: 'Próximas acciones', color: LISTA_COL[4],
