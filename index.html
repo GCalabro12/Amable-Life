@@ -2038,6 +2038,14 @@ html.claro .s-tile .s-est{color:color-mix(in srgb,var(--c) 55%,#1f1838)}
 .fh-sel{margin:0;min-width:0;max-width:60%}
 .cal-x{display:block;font-size:10px;font-weight:600;color:var(--suave);line-height:1.1;margin-top:1px}
 .rj-cab .cal-x{font-size:9.5px}
+/* v11.00: festivos nacionales en el calendario (capa aparte, no son tareas) */
+.ag-fest{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;line-height:1.05;font-weight:800;color:#dc2626;margin-top:-1px;text-align:center}
+.ag-dia.fest>span:first-child,.ag-dia.fest .ag-fest,.rj-cab button.fest .rj-l1 span,.mm button.fest{color:#dc2626}
+.ag-dia.fest.sel>span:first-child{color:#2a1d05}
+.ag-fest-banner{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#fee2e2;color:#991b1b;font-weight:800;font-size:14px}
+.ag-fest-banner small{font-weight:600;opacity:.78;font-size:12px}
+html:not(.claro) .ag-fest,html:not(.claro) .ag-dia.fest>span:first-child,html:not(.claro) .ag-dia.fest .ag-fest,html:not(.claro) .rj-cab button.fest .rj-l1 span,html:not(.claro) .mm button.fest{color:#fca5a5}
+html:not(.claro) .ag-fest-banner{background:rgba(248,113,113,.16);color:#fecaca}
 body.ancho .rj-cab .cal-x{font-size:11px}
 .gc-mini.sin-sem{grid-template-columns:repeat(7,1fr)}
 /* 6.12: el mes pequeño abajo del calendario en el móvil (con dedos: días más grandes) */
@@ -3032,6 +3040,44 @@ input.blk-barra::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:
 .aj-arriba{display:none}
 .aj-tit{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .aj-ver{font-size:12px;font-weight:700;color:var(--suave);border:1px solid var(--linea);border-radius:999px;padding:2px 9px}
+.luna-modos{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 12px}
+.luna-modos .eti{font-weight:800;text-transform:none;letter-spacing:0}
+.luna-modos .seg-tema{flex:1;min-width:230px;justify-content:flex-end}
+.luna-modos .seg-tema button{flex:1;justify-content:center}
+.luna-bloque{margin:10px 0;padding:12px 14px;border-radius:16px;background:var(--tarjeta);border:1px solid var(--linea)}
+.luna-bloque h3{margin:0 0 6px;font-size:16px;font-weight:800}
+.luna-bloque p{margin:5px 0;font-size:14px;line-height:1.35;color:var(--suave)}
+.luna-botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.luna-botones .btn{flex:1;min-width:130px}
+.luna-res{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.luna-res button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1px solid var(--linea);background:rgba(var(--bl),.05);color:var(--tinta);border-radius:11px;padding:8px 10px;cursor:pointer;font:inherit}
+.luna-res button:hover{background:rgba(var(--bl),.1)}
+.luna-res button b{font-size:14px}
+.luna-res button small{color:var(--suave);font-size:12px}
+.luna-err{color:#dc2626!important;font-weight:700}
+.luna-lugar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.luna-lugar b{font-size:16px}
+.luna-nota{font-size:12px!important;margin-top:6px!important}
+.luna-cielo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0;align-items:start}
+.luna-tarjeta{padding:12px 13px;border-radius:16px;background:var(--tarjeta);border:1px solid var(--linea)}
+.luna-tarjeta h3{margin:0 0 8px;font-size:15px;font-weight:800}
+.luna-dato{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:3px 0;font-size:13.5px}
+.luna-dato span{color:var(--suave)}
+.luna-dato b{font-variant-numeric:tabular-nums;font-weight:800}
+.luna-fase{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.luna-emoji{font-size:34px;line-height:1;flex:none}
+.luna-fase b{display:block;font-size:15px}
+.luna-fase small{color:var(--suave);font-size:12px}
+.luna-ver{margin:7px 0 4px;padding:7px 10px;border-radius:11px;font-weight:800;font-size:13.5px;line-height:1.25}
+.luna-ver.si{background:rgba(34,197,94,.16);color:#15803d}
+.luna-ver.no{background:rgba(239,68,68,.13);color:#b91c1c}
+html:not(.claro) .luna-ver.si{color:#86efac}
+html:not(.claro) .luna-ver.no{color:#fca5a5}
+.luna-detalle{margin:2px 0 4px!important;font-size:13px!important;color:var(--tinta)!important}
+.luna-ahora{font-size:12.5px!important;margin:2px 0 7px!important}
+.luna-fest .btn{margin-top:4px}
+.luna-sin p{margin:0}
+@media (max-width:470px){ .luna-cielo{grid-template-columns:1fr} }
 .aj-tema{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 14px;padding:12px 14px;border-radius:16px;background:var(--tarjeta);border:1px solid var(--linea)}
 .aj-tema > span{font-weight:800}
 .seg-tema{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(var(--bl),.08)}
@@ -3322,7 +3368,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v10.08';
+const VERSION = 'v11.00';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -7642,6 +7688,39 @@ function colsDias(){
   return Array.from({length: n}, (_, i) => sumarDias(base, i));
 }
 const semsDias = () => Array.from({length: 7 * agW}, (_, i) => sumarDias(inicioSem(agK), i));
+/* ===== v11.00: festivos nacionales de España (capa del calendario; no son tareas) ===== */
+const FEST_CACHE = {};
+const FEST_BASE = {
+  '01-01': ['Año Nuevo', 'Año Nuevo'], '01-06': ['Día de Reyes', 'Reyes'], '05-01': ['Día del Trabajo', 'Trabajo'],
+  '08-15': ['Asunción de la Virgen', 'Asunción'], '10-12': ['Fiesta Nacional de España', 'Fiesta Nacional'],
+  '11-01': ['Todos los Santos', 'Todos los Santos'], '12-06': ['Día de la Constitución', 'Constitución'],
+  '12-08': ['Inmaculada Concepción', 'Inmaculada'], '12-25': ['Navidad', 'Navidad']
+};
+function pascuaDomingo(y){
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451),
+    mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+  return `${y}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+}
+function festivosAnio(y){
+  if(FEST_CACHE[y]) return FEST_CACHE[y];
+  const F = {};
+  Object.keys(FEST_BASE).forEach(md => { F[`${y}-${md}`] = { n: FEST_BASE[md][0], c: FEST_BASE[md][1] }; });
+  F[sumarDias(pascuaDomingo(y), -2)] = { n: 'Viernes Santo', c: 'Viernes Santo' };
+  return FEST_CACHE[y] = F;
+}
+const festivosOn = () => !!(typeof D !== 'undefined' && D && D.prefs && D.prefs.festivos);
+function festivoInfo(k){ if(!festivosOn() || !/^\d{4}-\d{2}-\d{2}$/.test(k)) return null; return festivosAnio(+k.slice(0, 4))[k] || null; }
+const festivoDe = k => (festivoInfo(k) || {}).n || '';
+const festivoCorto = k => (festivoInfo(k) || {}).c || '';
+const festivoBanner = k => { const f = festivoDe(k); return f ? `<div class="ag-fest-banner"><span>🎉</span><b>${esc(f)}</b><small>Festivo nacional</small></div>` : ''; };
+function proximoFestivo(){
+  if(!festivosOn()) return null;
+  const hoy = hoyK();
+  for(let n = 0; n < 370; n++){ const k = sumarDias(hoy, n), f = festivoDe(k); if(f) return {k, n: f}; }
+  return null;
+}
 const rangoTxt = (a, b) => { const x = fechaDe(a), y = fechaDe(b);
   return x.getMonth() === y.getMonth() ? `${x.getDate()} – ${y.getDate()} de ${MESES[y.getMonth()]}` : `${x.getDate()} de ${MESES[x.getMonth()]} – ${y.getDate()} de ${MESES[y.getMonth()]}`; };
 /* Mostrar fines de semana y tareas completadas (como en Google Calendar): se guarda en este aparato */
@@ -7761,10 +7840,10 @@ function mesPeq(m0, conSem){
   for(let f = 0; f < filas; f++){
     const l = sumarDias(ini, f * 7);
     if(cs) g += `<span class="gc-msem">${semanaISO(sumarDias(l, 3))}</span>`;
-    for(let n = 0; n < 7; n++){ const k = sumarDias(l, n), fuera = k.slice(0, 7) !== mes;
+    for(let n = 0; n < 7; n++){ const k = sumarDias(l, n), fuera = k.slice(0, 7) !== mes, f = festivoDe(k);
       g += conSem
-        ? `<button data-k="${k}" class="${fuera ? 'fuera' : ''} ${k === hoy ? 'hoy' : ''} ${k === agK ? 'sel' : ''} ${franja.has(k) ? 'rango' : ''}">${fechaDe(k).getDate()}</button>`
-        : `<button class="${fuera ? 'fuera' : ''} ${k === hoy ? 'hoy' : ''} ${!fuera && evsVer(k).length ? 'con' : ''}" ${fuera ? 'tabindex="-1"' : ''} onclick="agIrDia('${k}')">${fechaDe(k).getDate()}</button>`; }
+        ? `<button data-k="${k}" class="${fuera ? 'fuera' : ''} ${k === hoy ? 'hoy' : ''} ${k === agK ? 'sel' : ''} ${franja.has(k) ? 'rango' : ''} ${f ? 'fest' : ''}"${f ? ` title="${esc(f)}"` : ''}>${fechaDe(k).getDate()}</button>`
+        : `<button class="${fuera ? 'fuera' : ''} ${k === hoy ? 'hoy' : ''} ${!fuera && evsVer(k).length ? 'con' : ''} ${f ? 'fest' : ''}" ${fuera ? 'tabindex="-1"' : ''}${f ? ` title="${esc(f)}"` : ''} onclick="agIrDia('${k}')">${fechaDe(k).getDate()}</button>`; }
   }
   return `<div class="mm ${conSem ? 'gc-mini' : ''} ${conSem && !cs ? 'sin-sem' : ''}">${g}</div>`;
 }
@@ -7876,14 +7955,14 @@ function vAgenda(){
   if(agModo === 'dia'){
     tit = fechaLarga(agK) + (agK === hoy ? ' · hoy' : '') + (fPref.cal ? ` · ${calExtra(agK)}` : ''); conHoy = agK === hoy;
     const todo = evsVer(agK).filter(e => e.todo && !(agK === hoy && esFlexible(e)));   // (un día suelto que no es hoy: sus flexibles siguen aquí, si no, no se verían)
-    cuerpo = (agK === hoy ? atrasChip() : '') + `<button type="button" class="de-dia" onclick="verDiaEst(event,'${agK}',this)">${icoEst(16)} Cómo va el día</button>` + (todo.length ? `<div class="ag-grupo"><p class="ag-gt">Sin hora</p>${todo.map(e => filaEv(e, agK)).join('')}</div>` : '')
+    cuerpo = festivoBanner(agK) + (agK === hoy ? atrasChip() : '') + `<button type="button" class="de-dia" onclick="verDiaEst(event,'${agK}',this)">${icoEst(16)} Cómo va el día</button>` + (todo.length ? `<div class="ag-grupo"><p class="ag-gt">Sin hora</p>${todo.map(e => filaEv(e, agK)).join('')}</div>` : '')
       + `<p class="peq suave ag-vacio">Toca una hora para añadir algo a esa hora.</p>` + rejillaHTML([agK]);
   } else if(CON_COLS.includes(agModo)){
     const todosD = colsDias(), sinFinde = todosD.filter(k => diaSem(k) < 5), dias = verFinde() || !sinFinde.length ? todosD : sinFinde;
     tit = rangoTxt(todosD[0], todosD[todosD.length - 1]);
     conHoy = hoy >= todosD[0] && hoy <= todosD[todosD.length - 1];
     const cols = `grid-template-columns:var(--eje,44px) repeat(${dias.length},1fr)`, todos = dias.map(k => evsVer(k).filter(e => e.todo && !((k === hoy || (dias.includes(hoy) && k > hoy && k <= sumarDias(hoy, 30))) && esFlexible(e))));   // 6.21 (Gustavo): si se ve hoy, las flexibles de hoy y de los días siguientes no van en la fila de arriba: están en «Tareas flexibles»
-    fijo = `<div class="rj-cab ${dias.length > 3 ? 'muchas' : ''}" style="${cols}"><span></span>${dias.map(k => `<button class="${k === hoy ? 'hoy' : ''}" onclick="if(!ESCRITORIO.matches) agIrDia('${k}')">${k === hoy ? atrasChip() : ''}<i class="rj-l1"><b data-l="${DIAS_3[diaSem(k)]}">${DIAS_CORTO[diaSem(k)]}</b><span>${fechaDe(k).getDate()}</span></i>${numDiaHTML(k)}${fPref.cal ? `<small class="cal-x">${calExtra(k)}</small>` : ''}</button>`).join('')}</div>`;
+    fijo = `<div class="rj-cab ${dias.length > 3 ? 'muchas' : ''}" style="${cols}"><span></span>${dias.map(k => `<button class="${k === hoy ? 'hoy' : ''} ${festivoDe(k) ? 'fest' : ''}" onclick="if(!ESCRITORIO.matches) agIrDia('${k}')">${k === hoy ? atrasChip() : ''}<i class="rj-l1"><b data-l="${DIAS_3[diaSem(k)]}">${DIAS_CORTO[diaSem(k)]}</b><span>${fechaDe(k).getDate()}</span></i>${numDiaHTML(k)}${festivoDe(k) ? `<small class="ag-fest" title="${esc(festivoDe(k))}">${esc(festivoCorto(k))}</small>` : ''}${fPref.cal ? `<small class="cal-x">${calExtra(k)}</small>` : ''}</button>`).join('')}</div>`;
     cuerpo = (todos.some(x => x.length) ? `<div class="rj-todo" style="${cols}"><em>sin hora</em>${todos.map((es, n) => `<div data-ksin="${dias[n]}">${es.map(e => `<button class="${marcaCls(e)}" style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${dias[n]}" onclick="verEvento('${e.id}','${dias[n]}', this)">${broteEv(e)}${dianaEv(e, dias[n])}${repIco(e)}${campEv(e)}${nombreEv(e)}</button>`).join('')}</div>`).join('')}</div>` : '')
       + rejillaHTML(dias);
   } else if(agModo === 'semanas'){
@@ -7894,7 +7973,7 @@ function vAgenda(){
     for(let w = 0; w < agW; w++){
       if(ns) g += `<span class="ag-wn">${semanaISO(ds[w * 7 + 3])}</span>`;
       for(let n = 0; n < 7; n++){ const k = ds[w * 7 + n], es = evsVer(k); if(!verFinde() && diaSem(k) >= 5) continue;
-        g += `<button class="ag-dia ${k === hoy ? 'hoy' : ''}" onclick="agIrDia('${k}')"><span>${fechaDe(k).getDate()}${fechaDe(k).getDate() === 1 ? ' ' + MESES[fechaDe(k).getMonth()].slice(0, 3) : ''}</span><i>${es.slice(0, 3).map(e => `<em style="background:${colorEv(e)}"></em>`).join('')}</i><span class="ag-dia-evs">${es.slice(0, 6).map(e => `<small style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${k}" onclick="event.stopPropagation(); verEvento('${e.id}','${k}', this)">${e.todo ? '' : hm(e.ini) + ' '}${broteEv(e)}${dianaEv(e, k)}${nombreEv(e)}</small>`).join('')}${es.length > 6 ? `<em>+${es.length - 6}</em>` : ''}</span></button>`; }
+        g += `<button class="ag-dia ${k === hoy ? 'hoy' : ''} ${festivoDe(k) ? 'fest' : ''}" onclick="agIrDia('${k}')"><span>${fechaDe(k).getDate()}${fechaDe(k).getDate() === 1 ? ' ' + MESES[fechaDe(k).getMonth()].slice(0, 3) : ''}</span>${festivoDe(k) ? `<small class="ag-fest" title="${esc(festivoDe(k))}">${esc(festivoCorto(k))}</small>` : ''}<i>${es.slice(0, 3).map(e => `<em style="background:${colorEv(e)}"></em>`).join('')}</i><span class="ag-dia-evs">${es.slice(0, 6).map(e => `<small style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${k}" onclick="event.stopPropagation(); verEvento('${e.id}','${k}', this)">${e.todo ? '' : hm(e.ini) + ' '}${broteEv(e)}${dianaEv(e, k)}${nombreEv(e)}</small>`).join('')}${es.length > 6 ? `<em>+${es.length - 6}</em>` : ''}</span></button>`; }
     }
     cuerpo = `<div class="ag-mes ag-sems" style="grid-template-columns:${ns ? '30px ' : ''}repeat(${nCols},minmax(0,1fr));--fila:calc((100vh - 150px) / ${agW})">${g}</div>`;
   } else if(agModo === 'anio'){
@@ -7905,8 +7984,8 @@ function vAgenda(){
     const fin = sumarDias(agK, 29);
     tit = rangoTxt(agK, fin); conHoy = hoy >= agK && hoy <= fin;
     let h = '';
-    for(let n = 0; n < 30; n++){ const k = sumarDias(agK, n), es = evsVer(k);
-      if(es.length) h += `<div class="ag-grupo ag-ag"><p class="ag-gt">${capi(fechaLarga(k))}${k === hoy ? ' · hoy' : ''}</p>${es.map(e => filaEv(e, k)).join('')}</div>`; }
+    for(let n = 0; n < 30; n++){ const k = sumarDias(agK, n), es = evsVer(k), f = festivoDe(k);
+      if(es.length || f) h += `<div class="ag-grupo ag-ag"><p class="ag-gt">${capi(fechaLarga(k))}${k === hoy ? ' · hoy' : ''}</p>${f ? festivoBanner(k) : ''}${es.map(e => filaEv(e, k)).join('')}</div>`; }
     cuerpo = h || `<p class="suave" style="margin:18px 8px">No tienes nada en el calendario del ${rangoTxt(agK, fin)}.</p>`;
   } else {
     tit = MESES[d0.getMonth()].replace(/^./, c => c.toUpperCase()) + ' ' + d0.getFullYear();
@@ -7914,12 +7993,12 @@ function vAgenda(){
     conHoy = hoy.slice(0, 7) === agK.slice(0, 7);
     const celdas = Math.ceil((desdeInicio(primero) + nDias) / 7) * 7, nCols = verFinde() ? 7 : 5;
     let g = ordenDias().filter(i => verFinde() || i < 5).map(i => `<span class="ag-ds">${DIAS_CORTO[i]}</span>`).join('');
-    for(let n = 0; n < celdas; n++){ const k = sumarDias(ini, n), es = evsVer(k);
+    for(let n = 0; n < celdas; n++){ const k = sumarDias(ini, n), es = evsVer(k), f = festivoDe(k);
       if(nCols === 5 && diaSem(k) >= 5) continue;
-      const nMax = ESCRITORIO.matches ? 3 : 4;   // 5.70: en el móvil caben 4 nombres por día
-      g += `<button class="ag-dia ${k.slice(0, 7) !== agK.slice(0, 7) ? 'fuera' : ''} ${k === hoy ? 'hoy' : ''} ${k === agK ? 'sel' : ''}" onclick="agElegir('${k}')"><span ondblclick="event.stopPropagation(); agIrDia('${k}')" title="Doble clic: ver este día en grande">${fechaDe(k).getDate()}</span>${fPref.cal ? `<small class="cal-x">${calExtra(k)}</small>` : ''}<i>${es.slice(0, 3).map(e => `<em style="background:${colorEv(e)}"></em>`).join('')}</i><span class="ag-dia-evs">${es.slice(0, nMax).map(e => `<small style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${k}" onclick="event.stopPropagation(); verEvento('${e.id}','${k}', this)">${e.todo ? '' : `<b class="ag-h">${hm(e.ini)} </b>`}${broteEv(e)}${dianaEv(e, k)}${nombreEv(e)}</small>`).join('')}${es.length > nMax ? `<em>+${es.length - nMax}</em>` : ''}</span></button>`; }
+      const nMax = f ? (ESCRITORIO.matches ? 2 : 3) : (ESCRITORIO.matches ? 3 : 4);   // 5.70: en el móvil caben 4 nombres por día
+      g += `<button class="ag-dia ${k.slice(0, 7) !== agK.slice(0, 7) ? 'fuera' : ''} ${k === hoy ? 'hoy' : ''} ${k === agK ? 'sel' : ''} ${f ? 'fest' : ''}" onclick="agElegir('${k}')"><span ondblclick="event.stopPropagation(); agIrDia('${k}')" title="Doble clic: ver este día en grande">${fechaDe(k).getDate()}</span>${f ? `<small class="ag-fest" title="${esc(f)}">${esc(festivoCorto(k))}</small>` : ''}${fPref.cal ? `<small class="cal-x">${calExtra(k)}</small>` : ''}<i>${es.slice(0, 3).map(e => `<em style="background:${colorEv(e)}"></em>`).join('')}</i><span class="ag-dia-evs">${es.slice(0, nMax).map(e => `<small style="--c:${colorEv(e)}" data-ev="${e.id}" data-k="${k}" onclick="event.stopPropagation(); verEvento('${e.id}','${k}', this)">${e.todo ? '' : `<b class="ag-h">${hm(e.ini)} </b>`}${broteEv(e)}${dianaEv(e, k)}${nombreEv(e)}</small>`).join('')}${es.length > nMax ? `<em>+${es.length - nMax}</em>` : ''}</span></button>`; }
     const evs = evsVer(agK);
-    cuerpo = `<div class="ag-mes ag-mes-m" style="grid-template-columns:repeat(${nCols},minmax(0,1fr));--filas:${celdas / 7}">${g}</div><div class="ag-lista"><p class="ag-gt">${fechaLarga(agK)}</p>${evs.length ? evs.map(e => filaEv(e, agK)).join('') : `<button class="ag-libre" onclick="nuevoEvento('${agK}')">Libre · ＋ añadir</button>`}</div>`;
+    cuerpo = `<div class="ag-mes ag-mes-m" style="grid-template-columns:repeat(${nCols},minmax(0,1fr));--filas:${celdas / 7}">${g}</div><div class="ag-lista"><p class="ag-gt">${fechaLarga(agK)}</p>${festivoBanner(agK)}${evs.length ? evs.map(e => filaEv(e, agK)).join('') : `<button class="ag-libre" onclick="nuevoEvento('${agK}')">Libre · ＋ añadir</button>`}</div>`;
   }
   return gcTop() + gcLado() + `<div class="gc-main">
     <div class="ag-modos">${[['dia', 'Día'], ...(ESCRITORIO.matches ? [['semana', 'Semana']] : []), ['mes', 'Mes']].map(([k, t]) => `<button class="${agModo === k ? 'sel' : ''}" onclick="agVer('${k}')">${t}</button>`).join('')}</div>
@@ -8403,7 +8482,7 @@ function gcTop(){
     <span class="gc-hueco"></span>
     <!-- 6.39 (Gustavo): fuera la cara de Gaia de esta barra; ya está a la izquierda, debajo de «Crear» -->
     <button class="gc-ico" aria-label="Buscar" data-atajo="la tecla /|para buscar" onclick="gcBuscar()">${ICO_LUPA}</button>   <!-- 5.77 (Gustavo: «¿dónde sale Aria en el ordenador?»): el micrófono también en la barra del calendario del ordenador -->
-    <button class="gc-ico" aria-label="${temaClaro() ? 'Modo noche' : 'Modo día'}" title="${temaClaro() ? 'Modo noche' : 'Modo día'}" onclick="ponerTema(temaClaro() ? 'oscuro' : 'claro')">${temaClaro() ? ICO_LUNA : ICO_SOL}</button>
+    <button class="gc-ico" aria-label="Luna, modo y tu ciudad" title="Luna, modo y tu ciudad" onclick="abrirLuna()">${ICO_LUNA}</button>
     <button class="gc-ico" aria-label="Ajustes" title="Ajustes" onclick="ir('ajustes')">${ICO_RUEDA}</button>
     <div class="gc-vista-w"><button class="gc-vista" aria-haspopup="true" onclick="gcPop('gc-vistas', event)">${nom}${ICO_BAJA}</button>
       <div class="gc-pop der" id="gc-vistas" hidden>${gcVistaB(['dia', 'Día', 'D'])}${gcDiasHTML()}${[['semana', 'Semana', 'W'], ['mes', 'Mes', 'M'], ['anio', 'Año', 'Y'], ['agenda', 'Agenda', 'A']].map(gcVistaB).join('')}
@@ -13406,6 +13485,217 @@ function ponerTema(t){
   try{ localStorage.setItem('equilibra.tema', t); }catch(e){}
   colorBarra();
   const y = window.scrollY; render(); window.scrollTo(0, y);
+}
+/* ===== v11.00: Luna y cielo (modo, ciudad compartida con Amable Sleep, sol, fase lunar y visibilidad) ===== */
+const LUNA_RAD = Math.PI / 180, LUNA_GRAD = 180 / Math.PI;
+const lunaNorm360 = x => ((x % 360) + 360) % 360;
+const lunaNorm180 = x => { x = lunaNorm360(x); return x > 180 ? x - 360 : x; };
+const lunaJD = d => d.getTime() / 86400000 + 2440587.5;
+const lunaHoraTxt = d => d ? new Date(d).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '--:--';
+/* Mismas horas de sol que Amable Sleep (cálculo local, sin conexión) */
+function solHoras(lat, lon, fecha){
+  const rad = Math.PI / 180, deg = 180 / Math.PI, y = fecha.getFullYear(), mes = fecha.getMonth(), d = fecha.getDate();
+  const n = Math.round((Date.UTC(y, mes, d) - Date.UTC(y, 0, 0)) / 864e5), lngH = lon / 15;
+  const calc = (sube, zenit) => {
+    const t = n + ((sube ? 6 : 18) - lngH) / 24, M = 0.9856 * t - 3.289;
+    let L = M + 1.916 * Math.sin(M * rad) + 0.020 * Math.sin(2 * M * rad) + 282.634; L = (L % 360 + 360) % 360;
+    let RA = Math.atan(0.91764 * Math.tan(L * rad)) * deg; RA = (RA % 360 + 360) % 360;
+    RA += Math.floor(L / 90) * 90 - Math.floor(RA / 90) * 90; RA /= 15;
+    const sinD = 0.39782 * Math.sin(L * rad), cosD = Math.cos(Math.asin(sinD));
+    const cosH = (Math.cos(zenit * rad) - sinD * Math.sin(lat * rad)) / (cosD * Math.cos(lat * rad));
+    if(cosH > 1 || cosH < -1) return null;
+    let H = Math.acos(cosH) * deg; if(sube) H = 360 - H; H /= 15;
+    const T = H + RA - 0.06571 * t - 6.622; let UT = (T - lngH) % 24; if(UT < 0) UT += 24;
+    return new Date(Date.UTC(y, mes, d) + UT * 3600e3);
+  };
+  return { alba: calc(true, 96), sale: calc(true, 90.833), pone: calc(false, 90.833) };
+}
+/* Posición de la Luna (Schlyter, baja precisión; con las perturbaciones principales) y fase */
+function lunaPos(lat, lon, fecha){
+  const rad = Math.PI / 180, deg = 180 / Math.PI, d = lunaJD(fecha) - 2451543.5;
+  const N = 125.1228 - 0.0529538083 * d, i = 5.1454, w = 318.0634 + 0.1643573223 * d, a = 60.2666, e = 0.054900;
+  const M = lunaNorm360(115.3654 + 13.0649929509 * d);
+  let E = M + e * deg * Math.sin(M * rad) * (1 + e * Math.cos(M * rad));
+  for(let k = 0; k < 3; k++) E = E - (E - e * deg * Math.sin(E * rad) - M) / (1 - e * Math.cos(E * rad));
+  const x = a * (Math.cos(E * rad) - e), y = a * Math.sqrt(1 - e * e) * Math.sin(E * rad);
+  const v = Math.atan2(y, x) * deg, r = Math.hypot(x, y);
+  const Nr = N * rad, ir = i * rad, vw = (v + w) * rad;
+  const xh = r * (Math.cos(Nr) * Math.cos(vw) - Math.sin(Nr) * Math.sin(vw) * Math.cos(ir));
+  const yh = r * (Math.sin(Nr) * Math.cos(vw) + Math.cos(Nr) * Math.sin(vw) * Math.cos(ir));
+  const zh = r * Math.sin(vw) * Math.sin(ir);
+  let lonM = Math.atan2(yh, xh) * deg, latM = Math.atan2(zh, Math.hypot(xh, yh)) * deg;
+  const ws = 282.9404 + 4.70935e-5 * d, es = 0.016709 - 1.151e-9 * d, Ms = lunaNorm360(356.0470 + 0.9856002585 * d);
+  const Es = Ms + es * deg * Math.sin(Ms * rad) * (1 + es * Math.cos(Ms * rad));
+  const vs = Math.atan2(Math.sqrt(1 - es * es) * Math.sin(Es * rad), Math.cos(Es * rad) - es) * deg;
+  const lonS = lunaNorm360(vs + ws), Lm = lunaNorm360(N + w + M), D = lunaNorm360(Lm - lonS), F = lunaNorm360(Lm - N), Mm = M;
+  lonM += -1.274 * Math.sin((Mm - 2 * D) * rad) + 0.658 * Math.sin(2 * D * rad) - 0.186 * Math.sin(Ms * rad)
+    - 0.059 * Math.sin((2 * Mm - 2 * D) * rad) - 0.057 * Math.sin((Mm - 2 * D + Ms) * rad) + 0.053 * Math.sin((Mm + 2 * D) * rad)
+    + 0.046 * Math.sin((2 * D - Ms) * rad) + 0.041 * Math.sin((Mm - Ms) * rad) - 0.035 * Math.sin(D * rad)
+    - 0.031 * Math.sin((Mm + Ms) * rad) - 0.015 * Math.sin((2 * F - 2 * D) * rad) + 0.011 * Math.sin((Mm - 4 * D) * rad);
+  latM += -0.173 * Math.sin((F - 2 * D) * rad) - 0.055 * Math.sin((Mm - F - 2 * D) * rad)
+    - 0.046 * Math.sin((Mm + F - 2 * D) * rad) + 0.033 * Math.sin((F + 2 * D) * rad) + 0.017 * Math.sin((2 * Mm + F) * rad);
+  const ecl = (23.4393 - 3.563e-7 * d) * rad, lm = lonM * rad, bm = latM * rad;
+  const xe = r * Math.cos(lm) * Math.cos(bm);
+  const ye = r * (Math.sin(lm) * Math.cos(bm) * Math.cos(ecl) - Math.sin(bm) * Math.sin(ecl));
+  const ze = r * (Math.sin(lm) * Math.cos(bm) * Math.sin(ecl) + Math.sin(bm) * Math.cos(ecl));
+  const RA = lunaNorm360(Math.atan2(ye, xe) * deg), Dec = Math.atan2(ze, Math.hypot(xe, ye)) * deg;
+  const jd = lunaJD(fecha), T = (jd - 2451545.0) / 36525;
+  const gmst = lunaNorm360(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - T * T * T / 38710000);
+  const H = lunaNorm180(gmst + lon - RA);
+  const alt = Math.asin(Math.sin(lat * rad) * Math.sin(Dec * rad) + Math.cos(lat * rad) * Math.cos(Dec * rad) * Math.cos(H * rad)) * deg;
+  const elong = lunaNorm360(lonM - lonS);
+  return { alt, RA, Dec, elong, illum: (1 - Math.cos(elong * rad)) / 2 * 100, age: elong / 360 * 29.530588853 };
+}
+function lunaFase(lat, lon, fecha){
+  const p = lunaPos(lat, lon, fecha), e = p.elong, il = p.illum;
+  let nombre = 'Luna nueva', emoji = '🌑';
+  if(il < 1.5){ nombre = 'Luna nueva'; emoji = '🌑'; }
+  else if(il >= 98.5){ nombre = 'Luna llena'; emoji = '🌕'; }
+  else if(e < 180){
+    if(Math.abs(e - 90) <= 7){ nombre = 'Cuarto creciente'; emoji = '🌓'; }
+    else if(e < 90){ nombre = 'Luna creciente'; emoji = '🌒'; }
+    else { nombre = 'Gibosa creciente'; emoji = '🌔'; }
+  } else {
+    if(Math.abs(e - 270) <= 7){ nombre = 'Cuarto menguante'; emoji = '🌗'; }
+    else if(e > 270){ nombre = 'Luna menguante'; emoji = '🌘'; }
+    else { nombre = 'Gibosa menguante'; emoji = '🌖'; }
+  }
+  return { nombre, emoji, illum: Math.round(il), edad: p.age };
+}
+/* Salida y puesta de la luna (muestreo cada 5 min; umbral geocéntrico del borde superior) */
+function lunaHoras(lat, lon, fecha){
+  const y = fecha.getFullYear(), m = fecha.getMonth(), d = fecha.getDate();
+  const t0 = new Date(y, m, d).getTime(), t1 = new Date(y, m, d + 1).getTime(), H = 0.125, paso = 5 * 60000;
+  const sube = [], pone = []; let prevT = t0, prev = lunaPos(lat, lon, new Date(t0)).alt - H;
+  for(let t = t0 + paso; t <= t1; t += paso){
+    const cur = lunaPos(lat, lon, new Date(t)).alt - H;
+    if(prev <= 0 && cur > 0) sube.push(new Date(prevT + (t - prevT) * (-prev) / (cur - prev)));
+    if(prev >= 0 && cur < 0) pone.push(new Date(prevT + (t - prevT) * prev / (prev - cur)));
+    prev = cur; prevT = t;
+  }
+  return { sube, pone };
+}
+/* ¿Se verá esta noche? Desde la puesta del sol hasta la salida del sol de mañana, según tu latitud */
+function lunaVisibilidad(lat, lon, ahora){
+  const y = ahora.getFullYear(), m = ahora.getMonth(), d = ahora.getDate();
+  const sh = solHoras(lat, lon, new Date(y, m, d)), shM = solHoras(lat, lon, new Date(y, m, d + 1));
+  const fase = lunaFase(lat, lon, ahora), altAhora = lunaPos(lat, lon, ahora).alt;
+  const esDia = !!(sh.sale && sh.pone && ahora >= sh.sale && ahora < sh.pone);
+  let ahoraTxt;
+  if(altAhora > 0.125){
+    if(fase.illum < 2) ahoraTxt = 'Ahora está sobre el horizonte, pero es luna nueva y no se ve.';
+    else if(esDia) ahoraTxt = 'Ahora está sobre el horizonte, pero con luz de día.';
+    else ahoraTxt = 'Ahora mismo se ve en el cielo.';
+  } else ahoraTxt = 'Ahora mismo está bajo el horizonte.';
+  const base = { ahoraTxt, alt: altAhora, esDia, fase };
+  if(!sh.pone || !shM.sale) return Object.assign(base, { veredicto: 'no', si: false, detalle: 'En esta latitud no se puede calcular bien la noche de hoy.' });
+  if(fase.illum < 5) return Object.assign(base, { veredicto: 'no', si: false, detalle: 'Es luna nueva: no se ilumina y no se verá esta noche.' });
+  const ini = sh.pone.getTime(), fin = shM.sale.getTime(), paso = 10 * 60000;
+  if(!(fin > ini)) return Object.assign(base, { veredicto: 'no', si: false, detalle: 'No se puede calcular bien la noche de hoy.' });
+  const altEn = t => lunaPos(lat, lon, new Date(t)).alt;
+  const tramos = []; let dentro = false, iniT = 0;
+  if(altEn(ini) > 0.125){ dentro = true; iniT = ini; }
+  for(let t = ini + paso; t <= fin; t += paso){
+    const a = altEn(t);
+    if(!dentro && a > 0.125){ dentro = true; iniT = t; }
+    if(dentro && a <= 0.125){ dentro = false; tramos.push([iniT, t]); }
+  }
+  if(dentro) tramos.push([iniT, fin]);
+  if(!tramos.length) return Object.assign(base, { veredicto: 'no', si: false, detalle: 'Estará bajo el horizonte mientras sea de noche.' });
+  tramos.sort((a, b) => (b[1] - b[0]) - (a[1] - a[0])); const t = tramos[0];
+  const desde = t[0] - ini < 12 * 60000 ? 'desde el atardecer' : `a partir de las ${lunaHoraTxt(new Date(t[0]))}`;
+  const hasta = fin - t[1] < 12 * 60000 ? 'hasta el amanecer' : `hasta las ${lunaHoraTxt(new Date(t[1]))}`;
+  return Object.assign(base, { veredicto: 'si', si: true, detalle: `Se verá esta noche ${desde} ${hasta}.`, ini: new Date(t[0]), fin: new Date(t[1]) });
+}
+/* La ubicación se guarda en las mismas claves de Amable Sleep (mismo dominio: gcalabro12.github.io) */
+function lunaLugar(){
+  let pos = null, g = null;
+  try{ pos = JSON.parse(localStorage.getItem('ronquino-solpos') || 'null'); g = JSON.parse(localStorage.getItem('ronquino-sollug') || 'null'); }catch(e){}
+  if(pos && isFinite(pos.lat) && isFinite(pos.lon)){
+    const nombre = g && g.nombre && isFinite(g.lat) && isFinite(g.lon) && Math.abs(g.lat - pos.lat) < 0.05 && Math.abs(g.lon - pos.lon) < 0.05 ? g.nombre : '';
+    return { lat: +pos.lat, lon: +pos.lon, nombre };
+  }
+  if(g && isFinite(g.lat) && isFinite(g.lon)) return { lat: +g.lat, lon: +g.lon, nombre: g.nombre || '' };
+  return null;
+}
+function lunaPonLugar(lat, lon, nombre){
+  const la = Math.round(lat * 100) / 100, lo = Math.round(lon * 100) / 100;
+  try{
+    localStorage.setItem('ronquino-solpos', JSON.stringify({ lat: la, lon: lo }));
+    localStorage.setItem('ronquino-sollug', JSON.stringify({ lat: la, lon: lo, nombre: String(nombre || '') }));
+  }catch(e){}
+}
+let lunaEstado = { editar: false, q: '', res: [], buscando: false, error: '', geo: false };
+function lunaPinta(forzar){ if(!forzar && !$('#hoja')) return; mostrarHoja(lunaHTML(), '#7c3aed'); }
+function abrirLuna(){ lunaEstado = { editar: false, q: '', res: [], buscando: false, error: '', geo: false }; lunaPinta(true); }
+function lunaTema(t){ ponerTema(t); lunaEstado.error = ''; lunaPinta(true); }
+function lunaEditar(){ lunaEstado.editar = true; lunaEstado.error = ''; lunaEstado.res = []; lunaPinta(true); }
+function lunaCancelarEdicion(){ lunaEstado.editar = false; lunaEstado.error = ''; lunaEstado.res = []; lunaPinta(true); }
+function lunaElegir(i){
+  const r = lunaEstado.res[i]; if(!r) return;
+  lunaPonLugar(r.lat, r.lon, r.name);
+  lunaEstado = { editar: false, q: '', res: [], buscando: false, error: '', geo: false };
+  lunaPinta(true);
+}
+async function lunaBuscar(){
+  const q = String(valor('luna-ciudad') || '').trim(); lunaEstado.q = q;
+  if(!q){ lunaEstado.error = 'Escribe una ciudad'; lunaPinta(true); return; }
+  lunaEstado.buscando = true; lunaEstado.error = ''; lunaEstado.res = []; lunaPinta(true);
+  try{
+    const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=6&language=es&format=json');
+    const d = await r.json();
+    lunaEstado.res = (d.results || []).map(x => ({ name: x.name, admin1: x.admin1 || '', country: x.country || '', lat: x.latitude, lon: x.longitude }));
+    if(!lunaEstado.res.length) lunaEstado.error = 'No he encontrado esa ciudad. Prueba con otra o usa tu ubicación.';
+  }catch(e){ lunaEstado.error = 'No he podido buscar la ciudad. Revisa la conexión o usa tu ubicación.'; }
+  lunaEstado.buscando = false; lunaPinta();
+}
+function lunaGeo(){
+  if(!navigator.geolocation){ lunaEstado.error = 'Este dispositivo no permite saber la ubicación.'; lunaPinta(); return; }
+  lunaEstado.geo = true; lunaEstado.error = ''; lunaPinta(true);
+  navigator.geolocation.getCurrentPosition(async p => {
+    const lat = p.coords.latitude, lon = p.coords.longitude; let nombre = '';
+    try{
+      const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=es');
+      const d = await r.json(); nombre = String(d.city || d.locality || d.principalSubdivision || '').trim();
+    }catch(e){}
+    lunaPonLugar(lat, lon, nombre); lunaEstado = { editar: false, q: '', res: [], buscando: false, error: '', geo: false }; lunaPinta();
+  }, e => {
+    lunaEstado.geo = false; lunaEstado.error = e && e.code === 1 ? 'Sin permiso de ubicación. Puedes escribir tu ciudad.' : 'No he podido saber dónde estás. Prueba otra vez o escribe tu ciudad.'; lunaPinta();
+  }, { enableHighAccuracy: false, timeout: 20000, maximumAge: 3600e3 });
+}
+function lunaFestivos(on){
+  D.prefs = D.prefs || {}; D.prefs.festivos = !!on; guardar(); render(); lunaPinta(true);
+}
+function lunaHTML(){
+  const L = lunaLugar(), editando = !L || lunaEstado.editar, ahora = new Date(), claro = temaClaro();
+  let h = `<div class="hoja-cab"><div><h2><span class="aj-tit-ico">${ICO_LUNA}</span>Luna y cielo</h2></div></div>`;
+  h += `<div class="luna-modos"><span class="eti">Modo</span><div class="seg-tema"><button type="button" class="${claro ? 'sel' : ''}" onclick="lunaTema('claro')">${ICO_SOL} Modo claro</button><button type="button" class="${claro ? '' : 'sel'}" onclick="lunaTema('oscuro')">${ICO_LUNA} Modo oscuro</button></div></div>`;
+  if(editando){
+    h += `<section class="luna-bloque"><h3>${L ? 'Cambiar de ciudad' : '¿Dónde vives?'}</h3><p>Escribe tu ciudad para calcular a qué hora sale y se pone el sol, la fase de la luna y si se verá en el cielo. Se usa la misma ubicación que en Amable Sleep.</p>
+      <div class="campo-voz"><input type="text" id="luna-ciudad" value="${esc(lunaEstado.q || '')}" placeholder="Ciudad (por ejemplo, Madrid)" autocomplete="off" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); lunaBuscar(); }"></div>
+      <div class="luna-botones"><button type="button" class="btn prim" onclick="lunaBuscar()" ${lunaEstado.buscando ? 'disabled' : ''}>${lunaEstado.buscando ? 'Buscando…' : 'Buscar ciudad'}</button><button type="button" class="btn sec" onclick="lunaGeo()" ${lunaEstado.geo ? 'disabled' : ''}>${lunaEstado.geo ? 'Buscando…' : '📍 Usar mi ubicación'}</button></div>
+      ${lunaEstado.error ? `<p class="luna-err">${esc(lunaEstado.error)}</p>` : ''}
+      ${lunaEstado.res.length ? `<div class="luna-res">${lunaEstado.res.map((r, i) => `<button type="button" onclick="lunaElegir(${i})"><b>${esc(r.name)}</b><small>${esc([r.admin1, r.country].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>` : ''}
+      ${L ? `<button type="button" class="link" style="margin-top:8px" onclick="lunaCancelarEdicion()">Volver a ${esc(L.nombre || 'mi ubicación')}</button>` : ''}</section>`;
+  } else {
+    h += `<section class="luna-bloque"><h3>Tu ubicación</h3><div class="luna-lugar"><b>📍 ${esc(L.nombre || `${L.lat.toFixed(2)}°, ${L.lon.toFixed(2)}°`)}</b><button type="button" class="btn sec" onclick="lunaEditar()">Cambiar</button></div><p class="luna-nota">La misma ubicación que en Amable Sleep. Latitud ${L.lat.toFixed(2)}°.</p></section>`;
+  }
+  if(L){
+    const sol = solHoras(L.lat, L.lon, ahora), fase = lunaFase(L.lat, L.lon, ahora), vis = lunaVisibilidad(L.lat, L.lon, ahora);
+    const luzMin = sol.sale && sol.pone ? Math.max(0, Math.round((sol.pone - sol.sale) / 60000)) : null;
+    const luzTxt = luzMin != null ? `${Math.floor(luzMin / 60)} h ${String(luzMin % 60).padStart(2, '0')} min` : '—';
+    h += `<div class="luna-cielo">
+      <section class="luna-tarjeta"><h3>El sol</h3><div class="luna-dato"><span>Alba</span><b>${sol.alba ? lunaHoraTxt(sol.alba) : '—'}</b></div><div class="luna-dato"><span>Sale el sol</span><b>${sol.sale ? lunaHoraTxt(sol.sale) : 'No sale'}</b></div><div class="luna-dato"><span>Se pone el sol</span><b>${sol.pone ? lunaHoraTxt(sol.pone) : 'No se pone'}</b></div><div class="luna-dato"><span>Luz de hoy</span><b>${luzTxt}</b></div></section>
+      <section class="luna-tarjeta"><h3>La luna</h3><div class="luna-fase"><span class="luna-emoji">${fase.emoji}</span><div><b>${fase.nombre}</b><small>${fase.illum}% iluminada</small></div></div><div class="luna-ver ${vis.si ? 'si' : 'no'}">${vis.si ? 'Sí, se verá esta noche' : 'No se verá esta noche'}</div><p class="luna-detalle">${esc(vis.detalle)}</p><p class="luna-ahora">${esc(vis.ahoraTxt)}</p></section>
+    </div>`;
+  } else {
+    h += `<section class="luna-bloque luna-sin"><p>Escribe tu ciudad y te digo a qué hora sale y se pone el sol, en qué fase está la luna y si se verá en el cielo.</p></section>`;
+  }
+  const on = festivosOn(), prox = on ? proximoFestivo() : null;
+  let proxTxt = '';
+  if(prox){ const d = fechaDe(prox.k), anio = d.getFullYear() !== ahora.getFullYear() ? ` de ${d.getFullYear()}` : ''; proxTxt = ` Próximo: <b>${esc(prox.n)}</b>, ${d.getDate()} de ${MESES[d.getMonth()]}${anio}.`; }
+  h += `<section class="luna-bloque luna-fest"><h3>Festivos nacionales</h3>${on ? `<p>Ya están añadidos los festivos nacionales de España al calendario.${proxTxt}</p><button type="button" class="btn sec" onclick="lunaFestivos(false)">Quitar festivos nacionales</button>` : `<p>¿Quieres añadir los festivos nacionales de España al calendario? Se marcarán en el calendario.</p><button type="button" class="btn prim" onclick="lunaFestivos(true)">Añadir festivos nacionales</button>`}</section>`;
+  return h;
 }
 /* 4.38 (Gustavo): «Tu cuenta» del menú abre solo lo de la cuenta (el correo, copia, PIN, Cerrar sesión y Eliminar cuenta) */
 function abrirCuenta(){
