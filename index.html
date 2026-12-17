@@ -3089,6 +3089,13 @@ input.blk-barra::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:
 .luna-tiempo-ico{font-size:30px;line-height:1;flex:none}
 .luna-tiempo-hoy b{display:block;font-size:14.5px}
 .luna-tiempo-hoy small{display:block;color:var(--suave);font-size:12.5px;margin-top:1px}
+.luna-momentos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.luna-mom{border:1px solid var(--linea);border-radius:10px;padding:5px 6px;text-align:center;background:rgba(var(--bl),.03);min-width:0}
+.luna-mom b{display:block;font-size:11px;font-weight:800;color:var(--suave)}
+.luna-mom .lm-ico{display:block;font-size:19px;line-height:1.2}
+.luna-mom .lm-t{display:block;font-size:13px;font-weight:800}
+.luna-mom small{display:block;font-size:10.5px;color:#2563eb;font-weight:700;white-space:nowrap}
+html:not(.claro) .luna-mom small{color:#93c5fd}
 .luna-tiempo-bots{display:flex;gap:8px;margin-top:8px}
 .luna-tiempo-bots .btn{padding:7px 14px;font-size:13px;min-width:0}
 .luna-tiempo-bots .btn.sel{border-color:var(--acento);background:color-mix(in srgb,var(--acento) 16%,transparent)}
@@ -3125,11 +3132,14 @@ html:not(.claro) .luna-ver.si{color:#86efac}
 html:not(.claro) .luna-ver.no{color:#fca5a5}
 .luna-detalle{margin:2px 0 4px!important;font-size:13px!important;color:var(--tinta)!important}
 .luna-ahora{font-size:12.5px!important;margin:2px 0 7px!important}
+.luna-fest{padding:10px 14px}
 .luna-fest .btn{margin-top:4px}
-.luna-fest-fila{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.luna-fest-fila h3{margin:0}
+.luna-fest-fila{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.luna-fest-fila h3{margin:0;font-size:14.5px;line-height:1.2;min-width:0}
 .luna-fest-fila .btn{margin-top:0}
-.luna-fest-ver{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:0;border:0;background:none;color:#7c3aed;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-align:left}
+.luna-fest-acc{display:flex;align-items:center;gap:8px;flex:none}
+.luna-fest-acc .btn{padding:6px 12px;font-size:13px;margin-top:0}
+.luna-fest-ver{display:inline-flex;align-items:center;gap:6px;margin:0;padding:0;border:0;background:none;color:#7c3aed;font:inherit;font-size:13px;font-weight:800;cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-align:left;white-space:nowrap}
 .luna-fest-ver:hover{opacity:.8}
 html:not(.claro) .luna-fest-ver{color:#c4b5fd}
 .luna-fest-pop{position:fixed;z-index:31;max-height:calc(100vh - 24px);overflow:auto;background:var(--tarjeta);border:1px solid var(--linea);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:12px 14px;font-size:13.5px}
@@ -3439,7 +3449,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v11.09';
+const VERSION = 'v11.10';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -14073,11 +14083,12 @@ async function lunaCargarTiempo(L, ahora){
   const abierto = lunaTiempo.abierto || null;
   lunaTiempo = { clave, cargando: true, datos: null, error: false, abierto };
   try{
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7`);
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${L.lat}&longitude=${L.lon}&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,weather_code,precipitation_probability&timezone=auto&forecast_days=7`);
     if(!r.ok) throw new Error('http ' + r.status);
     const d = await r.json(); if(lunaTiempo.clave !== clave) return;
     const dias = (d.daily && d.daily.time || []).map((fecha, i) => ({ fecha, code: d.daily.weather_code ? d.daily.weather_code[i] : null, max: d.daily.temperature_2m_max ? d.daily.temperature_2m_max[i] : null, min: d.daily.temperature_2m_min ? d.daily.temperature_2m_min[i] : null, lluvia: d.daily.precipitation_probability_max ? d.daily.precipitation_probability_max[i] : null }));
-    lunaTiempo = { clave, cargando: false, datos: { dias, actual: d.current || null }, error: !dias.length, abierto: lunaTiempo.abierto || abierto };
+    const horas = (d.hourly && d.hourly.time || []).map((t, i) => ({ t, temp: d.hourly.temperature_2m ? d.hourly.temperature_2m[i] : null, code: d.hourly.weather_code ? d.hourly.weather_code[i] : null, lluvia: d.hourly.precipitation_probability ? d.hourly.precipitation_probability[i] : null }));
+    lunaTiempo = { clave, cargando: false, datos: { dias, horas, actual: d.current || null }, error: !dias.length, abierto: lunaTiempo.abierto || abierto };
   }catch(e){ if(lunaTiempo.clave === clave) lunaTiempo = { clave, cargando: false, datos: null, error: true, abierto: lunaTiempo.abierto || abierto }; }
   if($('#hoja')) lunaPinta();
 }
@@ -14090,21 +14101,41 @@ function lunaTiempoCerrar(){ lunaTiempo.abierto = null; lunaPinta(true); }
 function lunaTiempoFila(d){
   return { inf: lunaTiempoInfo(d.code), f: fechaDe(d.fecha), tmax: lunaTemp(d.max), tmin: lunaTemp(d.min), lluvia: d.lluvia != null ? Math.round(d.lluvia) : null };
 }
+/* Tres momentos del día: mañana (6-12), tarde (12-20) y noche (20-24) */
+const LUNA_MOMENTOS = [['manana', 'Mañana', 6, 12], ['tarde', 'Tarde', 12, 20], ['noche', 'Noche', 20, 24]];
+const lunaTiempoGravedad = c => c == null ? -1 : c >= 95 ? 6 : ((c >= 71 && c <= 77) || (c >= 85 && c <= 86)) ? 5 : ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) ? 4 : (c >= 51 && c <= 57) ? 3 : (c === 45 || c === 48) ? 2 : c === 3 ? 1 : 0;
+function lunaMomentos(datos, fecha){
+  if(!datos || !datos.horas) return [];
+  return LUNA_MOMENTOS.map(([k, nom, a, b]) => {
+    const hs = datos.horas.filter(h => String(h.t).slice(0, 10) === fecha && +String(h.t).slice(11, 13) >= a && +String(h.t).slice(11, 13) < b);
+    if(!hs.length) return null;
+    const temps = hs.map(h => h.temp).filter(v => isFinite(v)), temp = temps.length ? Math.max(...temps) : null;
+    const lluvias = hs.map(h => h.lluvia).filter(v => isFinite(v)), lluvia = lluvias.length ? Math.max(...lluvias) : null;
+    const cods = hs.map(h => h.code).filter(v => v != null).sort((x, y) => lunaTiempoGravedad(y) - lunaTiempoGravedad(x));
+    const inf = lunaTiempoInfo(cods.length ? cods[0] : null);
+    return { k, nom, inf, temp: lunaTemp(temp), lluvia: lluvia != null ? Math.round(lluvia) : null };
+  }).filter(Boolean);
+}
+function lunaMomentosHTML(ms){
+  if(!ms.length) return '';
+  return `<div class="luna-momentos">${ms.map(m => `<div class="luna-mom"><b>${m.nom}</b><span class="lm-ico">${m.inf[1]}</span><span class="lm-t">${m.temp}</span>${m.lluvia != null ? `<small>Lluvia ${m.lluvia}%</small>` : ''}</div>`).join('')}</div>`;
+}
 function lunaTiempoHTML(L, ahora){
   const t = lunaTiempoActual(L, ahora), abierto = t ? t.abierto : (lunaTiempo.abierto || null);
   let cuerpo = '';
   if(t && t.datos && t.datos.dias.length){
     const dias = t.datos.dias, hoy = lunaTiempoFila(dias[0]);
     const resumen = `${hoy.tmax} / ${hoy.tmin}${hoy.lluvia != null ? ` · Lluvia ${hoy.lluvia}%` : ''}`;
+    const mHoy = lunaMomentos(t.datos, dias[0].fecha);
     let panel = '';
     if(abierto === 'manana'){
-      const d = dias[1] || dias[0], x = lunaTiempoFila(d);
-      panel = `<div class="luna-tiempo-panel"><div class="luna-tiempo-panel-cab"><b>Mañana</b><button type="button" class="luna-tiempo-x" aria-label="Cerrar" onclick="lunaTiempoCerrar()">×</button></div><div class="luna-tiempo-fila"><span class="luna-tiempo-ico">${x.inf[1]}</span><div><b>${esc(x.inf[0])}</b><small>${capi(DIAS_LARGO[diaSem(d.fecha)])} ${x.f.getDate()} · ${x.tmax} / ${x.tmin}${x.lluvia != null ? ` · Lluvia ${x.lluvia}%` : ''}</small></div></div></div>`;
+      const d = dias[1] || dias[0], x = lunaTiempoFila(d), mMan = lunaMomentos(t.datos, d.fecha);
+      panel = `<div class="luna-tiempo-panel"><div class="luna-tiempo-panel-cab"><b>Mañana</b><button type="button" class="luna-tiempo-x" aria-label="Cerrar" onclick="lunaTiempoCerrar()">×</button></div><div class="luna-tiempo-fila"><span class="luna-tiempo-ico">${x.inf[1]}</span><div><b>${esc(x.inf[0])}</b><small>${capi(DIAS_LARGO[diaSem(d.fecha)])} ${x.f.getDate()} · ${x.tmax} / ${x.tmin}${x.lluvia != null ? ` · Lluvia ${x.lluvia}%` : ''}</small></div></div>${lunaMomentosHTML(mMan)}</div>`;
     } else if(abierto === 'semana'){
       const filas = dias.map(d => { const x = lunaTiempoFila(d); return `<div class="luna-tiempo-dia"><span class="lt-dia">${capi(DIAS_3[diaSem(d.fecha)])} ${x.f.getDate()}</span><span class="lt-ico">${x.inf[1]}</span><span class="lt-desc">${esc(x.inf[0])}</span><span class="lt-temp">${x.tmax}/${x.tmin}</span><span class="lt-lluvia">${x.lluvia != null ? x.lluvia + '%' : ''}</span></div>`; }).join('');
       panel = `<div class="luna-tiempo-panel"><div class="luna-tiempo-panel-cab"><b>Semana</b><button type="button" class="luna-tiempo-x" aria-label="Cerrar" onclick="lunaTiempoCerrar()">×</button></div>${filas}</div>`;
     }
-    cuerpo = `<div class="luna-tiempo-hoy"><span class="luna-tiempo-ico">${hoy.inf[1]}</span><div><b>Hoy: ${esc(hoy.inf[0])}</b><small>${resumen}</small></div></div>
+    cuerpo = `<div class="luna-tiempo-hoy"><span class="luna-tiempo-ico">${hoy.inf[1]}</span><div><b>Hoy: ${esc(hoy.inf[0])}</b><small>${resumen}</small></div></div>${lunaMomentosHTML(mHoy)}
       <div class="luna-tiempo-bots"><button type="button" class="btn sec ${abierto === 'manana' ? 'sel' : ''}" onclick="lunaTiempoVer('manana')">Mañana</button><button type="button" class="btn sec ${abierto === 'semana' ? 'sel' : ''}" onclick="lunaTiempoVer('semana')">Semana</button></div>${panel}`;
   } else if(t && t.error){
     cuerpo = `<p class="luna-tiempo-err">No he podido cargar el pronóstico del tiempo.</p>`;
@@ -14144,7 +14175,7 @@ function lunaHTML(){
     h += `<section class="luna-bloque luna-sin"><p>Escribe tu ciudad y te digo a qué hora sale y se pone el sol, en qué fase está la luna y si se verá en el cielo.</p></section>`;
   }
   const on = festivosOn();
-  h += `<section class="luna-bloque luna-fest"><div class="luna-fest-fila"><h3>Festivos nacionales, en tu calendario</h3><button type="button" class="btn ${on ? 'sec' : 'prim'}" onclick="lunaFestivos(${on ? 'false' : 'true'})">${on ? 'Quitar' : 'Añadir'}</button></div>${on ? `<button type="button" class="luna-fest-ver" onclick="lunaFestVer(event)">Ver lista</button>` : ''}</section>`;
+  h += `<section class="luna-bloque luna-fest"><div class="luna-fest-fila"><h3>Festivos nacionales, en tu calendario</h3><div class="luna-fest-acc">${on ? `<button type="button" class="luna-fest-ver" onclick="lunaFestVer(event)">Ver lista</button>` : ''}<button type="button" class="btn ${on ? 'sec' : 'prim'} luna-fest-btn" onclick="lunaFestivos(${on ? 'false' : 'true'})">${on ? 'Quitar' : 'Añadir'}</button></div></div></section>`;
   return h;
 }
 /* 4.38 (Gustavo): «Tu cuenta» del menú abre solo lo de la cuenta (el correo, copia, PIN, Cerrar sesión y Eliminar cuenta) */
