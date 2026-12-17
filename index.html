@@ -3382,6 +3382,15 @@ body.v-listas .envoltura{max-width:980px}
 .li-sec{padding-top:12px}
 .li-gtd-intro{margin:0 0 10px;font-size:13px;line-height:1.4;color:var(--suave)}
 .li-desc{margin:1px 2px 7px;font-size:12px;line-height:1.35;color:#4a4055}
+.li-desc-ed{flex:1;min-width:0;cursor:text;border-radius:7px;padding:3px 5px;margin:0;outline:none;white-space:pre-wrap;transition:background .15s,box-shadow .15s}
+.li-desc-w{display:flex;align-items:flex-start;gap:2px;margin:0 -3px 5px}
+.li-desc-lapiz{border:0;background:none;color:#6b5f73;opacity:.35;cursor:pointer;padding:3px 3px;line-height:1;flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:6px}
+.li-desc-lapiz svg{width:14px;height:14px}
+.li-desc-w:hover .li-desc-lapiz,.li-desc-w:focus-within .li-desc-lapiz{opacity:.9}
+@media (hover:none){.li-desc-lapiz{opacity:.6}}
+.li-desc-ed:hover{background:rgba(255,255,255,.45)}
+.li-desc-ed:focus{background:#fff;box-shadow:0 0 0 2px color-mix(in srgb,var(--lc,#7c3aed) 45%,transparent)}
+.li-desc-ed:empty:before{content:attr(data-ph);color:#7a6f84;font-style:italic;opacity:.85}
 .li-mas{display:inline;border:0;background:none;color:var(--acento);font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0 2px;margin-left:2px;text-decoration:underline;text-underline-offset:2px}
 .li-mas:hover{color:var(--acento2)}
 .li-mas-fin{display:inline-block;margin:10px 0 2px;padding:7px 14px;border:1.5px solid var(--linea);border-radius:11px;background:rgba(var(--bl),.06);color:var(--tinta);text-decoration:none;font-size:13px;font-weight:800}
@@ -3512,7 +3521,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v11.36';
+const VERSION = 'v11.37';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -8647,12 +8656,15 @@ function proxMoverLista(lid, iid, destId){
   if(destId === lid){ const box = $('#prox-opc-lista'); if(box){ box.innerHTML = ''; box.dataset.c = ''; } return; }
   const arr = src.items || [], idx = arr.findIndex(x => x.id === iid); if(idx < 0) return;
   const it = arr[idx], pi = proxPopInfo ? { x: proxPopInfo.x, y: proxPopInfo.y } : null;
+  const d0 = { desc: it.desc, descH: it.descH };
+  ponerTextoDefectoGtd(it, dst, src);
   arr.splice(idx, 1); src.mod = ahoraISO();
   (dst.items = dst.items || []).push(it); dst.mod = ahoraISO();
   guardar(); render(); flexPinta(); cerrarProxima();
   avisoDeshacer('Se cambió de lista', () => {
     const a2 = dst.items || [], j = a2.findIndex(x => x.id === iid); if(j < 0) return;
     const it2 = a2[j]; a2.splice(j, 1); dst.mod = ahoraISO();
+    it2.desc = d0.desc; it2.descH = d0.descH;
     const a1 = src.items = src.items || []; a1.splice(Math.min(idx, a1.length), 0, it2); src.mod = ahoraISO();
     guardar(); render(); flexPinta();
     if(pi) verProxima(src.id, it2.id, pi.x, pi.y);
@@ -10152,7 +10164,9 @@ function popAPProximas(id, k){
   const snap = JSON.stringify({eventos: A.eventos, listas: D.listas, acciones: D.acciones, borradas: D.borradas, days: B_().days, comp: D.compromiso || null});
   const nt = normTitulo(titulo);
   if(!(lp.items || []).some(it => normTitulo(it.t) === nt)){
-    (lp.items = lp.items || []).push({id: uid(), t: titulo, ok: false, prio: e.prio || 1});
+    const itN = {id: uid(), t: titulo, ok: false, prio: e.prio || 1, desc: e.desc || '', descH: e.descH || ''};
+    ponerTextoDefectoGtd(itN, lp, null);
+    (lp.items = lp.items || []).push(itN);
     lp.mod = ahoraISO();
   }
   const rep = repite(e);
@@ -11036,6 +11050,10 @@ function evTodo(on){
   const rep = $('#ev-rep-c'); if(rep) rep.hidden = on || evEd.tipo === 'habito';
   const lc = $('#ev-lista-c');
   if(on && !evEd.gtdLista){ listaGTDEnsure(); const lp = listasDe().find(x => x.gtd === 'acciones'); if(lp) evEd.gtdLista = lp.id; }
+  if(on && evEd.tipo !== 'habito'){
+    const dEl = $('#ev-desc'), dl = listaDe(evEd.gtdLista);
+    if(dEl && dl){ const tmp = { desc: rtTexto(), descH: rtHTML() }; if(ponerTextoDefectoGtd(tmp, dl, null)){ dEl.innerHTML = tmp.descH || escTxtGtd(tmp.desc || ''); evEd.desc = tmp.desc; evEd.descH = tmp.descH; } }
+  }
   if(lc) lc.hidden = !on || evEd.tipo === 'habito';
   const ls = $('#ev-gtd-lista'); if(ls && evEd.gtdLista) ls.value = evEd.gtdLista;
   const res = $('#ev-res'), fe = $('#ev-fecha');
@@ -11051,12 +11069,25 @@ function evTodo(on){
 }
 /* 11.26: Lista GTD del editor. Si es una próxima acción de la lista (ventana virtual), moverla de lista al momento. */
 function evGtdListaCambiar(v){
-  if(!evEd) return; evEd.gtdLista = v;
+  if(!evEd) return;
+  const oldLista = evEd.gtdLista; evEd.gtdLista = v;
+  const todo = !!($('#ev-todo') && $('#ev-todo').checked), dEl = $('#ev-desc');
+  const dest = listaDe(v), ant = listaDe(oldLista);
+  if(todo && evEd.tipo !== 'habito' && oldLista !== v && dEl){
+    const tmp = { desc: rtTexto(), descH: rtHTML() };
+    if(dest && ponerTextoDefectoGtd(tmp, dest, ant)){
+      dEl.innerHTML = tmp.descH || escTxtGtd(tmp.desc || '');
+      evEd.desc = tmp.desc; evEd.descH = tmp.descH;
+    }
+  }
   if(!evEd.gtdVirtual) return;
   const old = evEd.gtdVirtual.lid; if(v === old) return;
   const src = listaDe(old), dst = listaDe(v); if(!src || !dst) return;
   const arr = src.items || [], idx = arr.findIndex(x => x.id === evEd.gtdVirtual.iid); if(idx < 0) return;
-  const it = arr[idx]; arr.splice(idx, 1); src.mod = ahoraISO(); (dst.items = dst.items || []).push(it); dst.mod = ahoraISO();
+  const it = arr[idx];
+  if(dEl){ const tmp = { desc: rtTexto(), descH: rtHTML() }; ponerTextoDefectoGtd(tmp, dst, src); dEl.innerHTML = tmp.descH || escTxtGtd(tmp.desc || ''); it.desc = tmp.desc; it.descH = tmp.descH; }
+  else ponerTextoDefectoGtd(it, dst, src);
+  arr.splice(idx, 1); src.mod = ahoraISO(); (dst.items = dst.items || []).push(it); dst.mod = ahoraISO();
   evEd.gtdVirtual.lid = v; guardar(); render(); flexPinta(); aviso(`Pasada a ${dst.t}`);
 }
 /* Pasa un evento flexible a la lista GTD elegida (y lo saca del calendario y de Focus) */
@@ -11065,6 +11096,7 @@ function eventoAGtdLista(e, destId){
   const A = AG_(), m = marcaDe(e.t), g = guardaPrio(m || e.prio || 1, e.t);
   const titulo = m ? g.t : ((e.icono ? e.icono + ' ' : '') + (sinMarca(g.t) || 'Tarea'));
   const it = { id: uid(), t: titulo, ok: false, prio: g.prio, desc: e.desc || '', descH: e.descH || '', area: (e.areas && e.areas[0]) || e.area || null, color: e.color || null };
+  ponerTextoDefectoGtd(it, dst, null);
   Object.keys(B_().days || {}).forEach(dk => Object.keys(B_().days[dk] || {}).forEach(i => {
     B_().days[dk][i] = (B_().days[dk][i] || []).filter(a => !(a && ((e.acc && a.acc === e.acc) || normTitulo(a.t) === normTitulo(e.t))));
   }));
@@ -13782,7 +13814,7 @@ function listaCardHTML(l){
   const sep = !col && items.length > 0;
   return `<div class="li-c${col ? ' li-plegada' : ''}" style="--lc:${l.color}" data-id="${l.id}">
     <div class="li-cab"><div class="li-t" contenteditable="true" role="textbox" data-ph="Título de la lista" aria-label="Título" onblur="listaTit('${l.id}', this.innerText)" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }">${esc(l.t)}</div>${l.gtd ? `<button class="li-col" aria-label="${col ? 'Desplegar la lista' : 'Colapsar la lista'}" aria-expanded="${col ? 'false' : 'true'}" onclick="listaColTog('${l.id}')"><svg viewBox="0 0 10 10" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M1.6 2.2l7 2.8-7 2.8z"/></svg></button>` : ''}<span class="li-asa li-asa-l" title="Arrastra para subir o bajar la lista" aria-label="Mover la lista" onpointerdown="listaOrdArr(event,'${l.id}')">${ICO_SEIS}</span></div>
-    ${l.desc ? `<p class="li-desc">${esc(l.desc)}</p>` : ''}
+    ${l.gtd ? `<div class="li-desc-w"><div class="li-desc li-desc-ed" contenteditable="true" role="textbox" data-ph="Texto por defecto para las tareas de esta lista" aria-label="Texto por defecto de la lista" title="Haz clic para cambiar el texto por defecto de las tareas de esta lista" onblur="listaDesc('${l.id}', this.innerText)" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }">${esc(l.desc || '')}</div><button type="button" class="li-desc-lapiz" title="Cambiar el texto por defecto de las tareas de esta lista" aria-label="Cambiar texto por defecto" onclick="listaDescEditar('${l.id}')">${ICO_EP_LAPIZ}</button></div>` : (l.desc ? `<p class="li-desc">${esc(l.desc)}</p>` : '')}
     ${!l.gtd && listaMenuAb === l.id ? `<div class="li-menu">${l.gtd ? '' : `<div class="li-cols">${LISTA_COL.map(c => `<button style="background:${c}" class="${c === l.color ? 'sel' : ''}" aria-label="Color" onclick="listaColor('${l.id}','${c}')"></button>`).join('')}</div>`}
       ${ESCRITORIO.matches ? `<button class="li-op" onclick="positAlternar('${l.id}')">${positDe(l.id) ? 'Quitar el pósit' : (hayFlotante() ? 'Pegar en la ventana flotante' : 'Pegar como pósit en la pantalla')}</button>` : ''}
       ${l.gtd ? '' : `<button class="li-op peligro" onclick="listaBorrar('${l.id}')">Eliminar la lista</button>`}</div>` : ''}
@@ -13790,10 +13822,46 @@ function listaCardHTML(l){
     <div class="li-cuerpo"${col ? ' hidden' : ''}>${items.length ? listaItemsHTML(l) : ''}</div></div>`;
 }
 const ICO_SEIS = '<svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.5"/><circle cx="7.5" cy="3" r="1.5"/><circle cx="2.5" cy="8" r="1.5"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="2.5" cy="13" r="1.5"/><circle cx="7.5" cy="13" r="1.5"/></svg>';
+/* 11.37: el texto que hay debajo del título de cada lista GTD es el texto por defecto de sus tareas.
+   Se puede editar haciendo clic en él y se pone al principio de la descripción al pasar una tarea a esa lista. */
+const escTxtGtd = t => esc(String(t || '')).replace(/\n/g, '<br>');
+const textoDefectoLista = l => (l && l.gtd) ? String(l.desc || '').trim() : '';
+function ponerTextoDefectoGtd(it, l, anterior){
+  if(!it || !l || !l.gtd) return false;
+  const nuevo = textoDefectoLista(l), viejo = textoDefectoLista(anterior);
+  let d = String(it.desc || ''), h = String(it.descH || '');
+  if(!h && d) h = escTxtGtd(d);
+  if(!d && h) d = limpiarHTML(h);
+  let sd = d, sh = h;
+  if(viejo){
+    if(sd.startsWith(viejo)) sd = sd.slice(viejo.length).replace(/^\s*\n+/, '').replace(/^\s+/, '');
+    const vh = escTxtGtd(viejo);
+    if(sh.startsWith(vh)) sh = sh.slice(vh.length).replace(/^(?:<br\s*\/?>|\s)+/i, '');
+  }
+  if(nuevo && sd.startsWith(nuevo)) return false;
+  if(!nuevo && !viejo) return false;
+  const nd = nuevo ? (sd ? `${nuevo}\n\n${sd}` : nuevo) : sd;
+  const nh = nuevo ? (sh ? `${escTxtGtd(nuevo)}<br><br>${sh}` : escTxtGtd(nuevo)) : sh;
+  if(nd === d && nh === h) return false;
+  it.desc = nd; it.descH = nh;
+  return true;
+}
+function listaDesc(id, t){
+  const l = listaDe(id); if(!l || !l.gtd) return;
+  t = String(t || '').trim().slice(0, 1600);
+  if(t === (l.desc || '')) return;
+  l.desc = t; listaCambio(l);
+}
+function listaDescEditar(id){
+  const d = document.querySelector(`.li-c[data-id="${id}"] .li-desc-ed`); if(!d) return;
+  d.focus();
+  try{ const r = document.createRange(); r.selectNodeContents(d); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }catch(e){}
+}
 function listaMover(id, iid, destId, pos){
   const src = listaDe(id), dst = listaDe(destId); if(!src || !dst || src === dst) return null;
   const a = src.items || [], i = a.findIndex(x => x.id === iid); if(i < 0) return null;
   const [it] = a.splice(i, 1); dst.items = dst.items || [];
+  if(dst.gtd) ponerTextoDefectoGtd(it, dst, src);
   const j = pos == null ? dst.items.length : Math.max(0, Math.min(pos, dst.items.length));
   dst.items.splice(j, 0, it); src.mod = dst.mod = ahoraISO();
   guardar(); if(vista === 'listas') render(); pintarPosits(); if(pipWin) pintarFlotante(); flexPinta();
@@ -14001,11 +14069,11 @@ function listaCambio(l, foco){ l.mod = ahoraISO(); delete l.ej; guardar(); if(vi
 function listaNueva(){ listasDe(); const ui = listaUI(); if(!ui.gen){ ui.gen = true; listaUIPon(ui); } const n = ahoraISO(), l = {id: uid(), t: '', color: LISTA_COL[D.listas.length % LISTA_COL.length], items: [], creada: n, mod: n}; D.listas.unshift(l); listaCambio(l, '.li-t'); }
 function listaAddVacio(id){
   const l = listaDe(id); if(!l) return;
-  const it = {id: uid(), t: '', ok: false, prio: 1}; (l.items = l.items || []).push(it);
+  const it = {id: uid(), t: '', ok: false, prio: 1}; ponerTextoDefectoGtd(it, l, null); (l.items = l.items || []).push(it);
   listaCambio(l, `.li-items li[data-iid="${it.id}"] .li-it`);
 }
 function listaTit(id, t){ const l = listaDe(id); if(!l) return; t = String(t || '').trim().slice(0, 80); if(t === l.t) return; l.t = t; listaCambio(l); }
-function listaAdd(id, t){ const l = listaDe(id); t = String(t || '').trim().slice(0, 200); if(!l || !t) return; (l.items = l.items || []).push({id: uid(), t, ok: false, prio: 1});
+function listaAdd(id, t){ const l = listaDe(id); t = String(t || '').trim().slice(0, 200); if(!l || !t) return; const it = {id: uid(), t, ok: false, prio: 1}; ponerTextoDefectoGtd(it, l, null); (l.items = l.items || []).push(it);
   const enP = document.activeElement && document.activeElement.closest && document.activeElement.closest('.posit'); listaCambio(l, enP ? `.posit[data-id="${id}"] .li-add` : '.li-add'); }
 function listaChk(id, iid){ const l = listaDe(id), it = l && (l.items || []).find(x => x.id === iid); if(!it) return; it.ok = !it.ok; listaCambio(l); }
 function listaItemT(id, iid, t){ const l = listaDe(id), it = l && (l.items || []).find(x => x.id === iid); if(!it) return; t = String(t || '').trim(); if(!t){ listaQuitar(id, iid); return; } if(t === it.t) return; it.t = t.slice(0, 200); listaCambio(l); }
