@@ -692,14 +692,15 @@ html:not(.claro) .tz-link{color:#60a5fa}
 .nueva-desp-btn.abierto > i{transform:rotate(180deg)}
 .nueva-desp-panel{padding:0 12px 8px;border-top:1px solid var(--linea)}
 .nueva-desp-panel .chips{margin:8px 0 0}
-.nueva-flex-btn{margin-top:10px}
-.nueva-flex{margin-top:8px;max-height:210px;overflow:auto;border:1px solid var(--linea);border-radius:12px;background:rgba(var(--bl),.03)}
-.nueva-flex-it{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 11px;border:0;border-bottom:1px solid var(--linea);background:none;color:var(--tinta);font:inherit;font-size:14px;text-align:left;cursor:pointer}
-.nueva-flex-it:last-child{border-bottom:0}
-.nueva-flex-it:hover{background:rgba(var(--bl),.08)}
-.nueva-flex-it b{font-weight:700;min-width:0;overflow-wrap:anywhere}
-.nueva-flex-it small{flex:none;color:var(--suave);font-size:11.5px;font-weight:600}
-.nueva-flex-vacio{margin:0;padding:10px 12px;color:var(--suave);font-size:13px}
+.nueva-flex-fila{display:flex;justify-content:flex-end;margin-top:8px}
+.nueva-flex-link{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:#7c3aed;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:2px}
+.nueva-flex-link:hover{opacity:.8}
+.nueva-flex-link svg{width:16px;height:16px;flex:none}
+.nueva-flex-flecha{font-style:normal;font-size:11px;line-height:1}
+html:not(.claro) .nueva-flex-link{color:#c4b5fd}
+.nueva-flex-pop{position:fixed;z-index:61;background:var(--tarjeta);color:var(--tinta);border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.28);padding:12px 12px 10px;max-height:min(78vh,600px);overflow:auto}
+.nueva-flex-item{width:100%;border:0;border-left:3px solid var(--c);font:inherit;color:var(--tinta);text-align:left;cursor:pointer}
+.nueva-flex-item:hover{filter:brightness(1.03)}
 .ed-tabs{display:flex;gap:8px;margin:4px 0 2px}
 .ed-tabs button{padding:7px 14px;border:0;border-radius:10px;background:rgba(var(--bl),.06);color:var(--suave);font:inherit;font-weight:800;cursor:pointer}
 .ed-tabs button.sel{background:#ead9b9;color:var(--tinta)}
@@ -3451,7 +3452,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v11.11';
+const VERSION = 'v11.12';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -6275,7 +6276,7 @@ document.addEventListener('mousedown', ev => {
 }, true);
 // al soltar fuera de la ventana, ese clic no la cierra
 addEventListener('click', ev => { if(Date.now() - redimFin < 400){ ev.stopPropagation(); ev.preventDefault(); } }, true);
-function cerrarHoja(){ if(typeof lunaFestCerrar === 'function') lunaFestCerrar(); if(typeof cbLeyendo !== 'undefined' && cbLeyendo && typeof cbPararAudio === 'function') cbPararAudio(cbBtn); if(window.consolT){ clearInterval(window.consolT); window.consolT = null; } if($('#hoja[data-voz]')) vozParar(); if(typeof regCerrarPop === 'function') regCerrarPop(); if(alarmaGain) pararAlarma(); hojaAbierta = null; const h = $('#hoja'); if(h){ h.id = ''; h.classList.remove('ver'); setTimeout(() => h.remove(), 300); } }
+function cerrarHoja(){ if(typeof lunaFestCerrar === 'function') lunaFestCerrar(); if(typeof nuevaFlexCerrar === 'function') nuevaFlexCerrar(); if(typeof cbLeyendo !== 'undefined' && cbLeyendo && typeof cbPararAudio === 'function') cbPararAudio(cbBtn); if(window.consolT){ clearInterval(window.consolT); window.consolT = null; } if($('#hoja[data-voz]')) vozParar(); if(typeof regCerrarPop === 'function') regCerrarPop(); if(alarmaGain) pararAlarma(); hojaAbierta = null; const h = $('#hoja'); if(h){ h.id = ''; h.classList.remove('ver'); setTimeout(() => h.remove(), 300); } }
 const cerrarPetalo = cerrarHoja;
 /* La cruz (y tocar fuera) cierra cada hoja como su propio botón de salir */
 /* 6.49 (Gustavo): al tocar fuera de la ventana de crear o editar (calendario y tareas) ya no se cierra, para no perder lo escrito:
@@ -6352,33 +6353,71 @@ function nuevaPonArea(id){
   const hi = document.querySelector('#hoja .hoja-in'); if(hi) hi.style.setProperty('--c', a.color);
   nuevaDespCerrar();
 }
-function nuevaFlexLista(){
-  const p = $('#nueva-flex'), b = $('#nueva-flex-btn'); if(!p) return;
-  const abrir = p.hidden; p.hidden = !abrir; if(b) b.setAttribute('aria-expanded', abrir ? 'true' : 'false');
-  if(abrir) p.scrollIntoView({ block: 'nearest' });
+function nuevaFlexCerrar(){
+  const p = $('#nueva-flex-pop'); if(p) p.remove();
+  const b = $('#nueva-flex-btn'); if(b) b.setAttribute('aria-expanded', 'false');
+}
+function nuevaFlexPos(){
+  const p = $('#nueva-flex-pop'); if(!p) return;
+  const hi = document.querySelector('#hoja .hoja-in'); if(!hi){ p.remove(); return; }
+  const r = hi.getBoundingClientRect(), estrecho = innerWidth < 900 || innerWidth - r.right < 280;
+  p.style.width = (estrecho ? Math.min(340, innerWidth - 20) : Math.min(340, Math.max(260, innerWidth - r.right - 24))) + 'px';
+  const pr = p.getBoundingClientRect();
+  if(estrecho){
+    p.style.left = Math.max(10, (innerWidth - pr.width) / 2) + 'px';
+    p.style.top = Math.max(12, (innerHeight - pr.height) / 2) + 'px';
+  } else {
+    p.style.left = Math.min(innerWidth - pr.width - 10, r.right + 12) + 'px';
+    p.style.top = Math.max(12, Math.min(innerHeight - pr.height - 12, r.top + 16)) + 'px';
+  }
+}
+function nuevaFlexHTML(){
+  const lt = proximasLista(), titulo = (lt && lt.t) || 'Lista Próximas acciones';
+  const filas = nuevaFlexItems.length ? nuevaFlexItems.map((x, i) => {
+    const esEv = !!x.e, tit = esEv ? nombreEv(x.e) : esc(x.it.t);
+    const atr = esEv && x.atras ? `<small class="fx-atr">${x.atras === 1 ? 'De ayer' : `De hace ${x.atras} días`}</small>` : '';
+    return `<button type="button" class="fx-f nueva-flex-item" style="--c:${esEv ? colorEv(x.e) : '#8b5cf6'}" onclick="nuevaElegirFlex(${i})"><span class="fx-cas" aria-hidden="true"></span><span class="fx-t"><b>${tit}</b>${atr}</span></button>`;
+  }).join('') : '<p class="fx-vacio">No tienes próximas tareas pendientes.</p>';
+  return `<div class="fx-cab"><div class="fx-cab-t"><b>${esc(titulo)}</b><button type="button" class="fx-ir-gtd" onclick="nuevaFlexIrGTD()">ir a tu lista GTD</button></div><button type="button" class="ep-ico" aria-label="Cerrar" onclick="nuevaFlexCerrar()">${ICO_CRUZ}</button></div><div class="fx-lista">${filas}</div><input class="li-add fx-add" id="nueva-flex-add" placeholder="+ Añadir próxima acción" aria-label="Añadir próxima acción" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); nuevaFlexAnadir(this.value); }">`;
+}
+function nuevaFlexPinta(){
+  const p = $('#nueva-flex-pop'); if(!p) return;
+  p.innerHTML = nuevaFlexHTML(); nuevaFlexPos();
+}
+function nuevaFlexAbrir(){
+  nuevaFlexCerrar(); nuevaFlexItems = flexPendientes();
+  const p = document.createElement('div'); p.id = 'nueva-flex-pop'; p.className = 'nueva-flex-pop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Listado próximas tareas');
+  p.innerHTML = nuevaFlexHTML(); document.body.appendChild(p);
+  const b = $('#nueva-flex-btn'); if(b) b.setAttribute('aria-expanded', 'true');
+  nuevaFlexPos();
+}
+function nuevaFlexLista(){ if($('#nueva-flex-pop')){ nuevaFlexCerrar(); return; } nuevaFlexAbrir(); }
+function nuevaFlexIrGTD(){ nuevaFlexCerrar(); cerrarHoja(); irListaGTD(); }
+function nuevaFlexAnadir(v){
+  const t = String(v || '').trim().slice(0, 200); if(!t) return;
+  const l = proximasLista(); if(!l) return;
+  (l.items = l.items || []).push({ id: uid(), t, ok: false }); l.mod = ahoraISO(); guardar();
+  nuevaFlexItems = flexPendientes(); nuevaFlexPinta();
+  const inp = $('#nueva-flex-add'); if(inp) inp.focus();
 }
 function nuevaElegirFlex(i){
   const x = nuevaFlexItems[i]; if(!x) return;
-  let titulo = '', area = areaNueva, prio = 0, dur = 0;
+  let titulo = '', area = areaNueva, prio = 0, dur = 60;
   if(x.e){
     const e = x.e; origenFlex = { tipo: 'evento', id: e.id }; titulo = sinMarca(e.t);
     const aid = (e.areas && e.areas[0]) || e.area; if(aid && AREAS.some(z => z.id === aid)) area = aid;
-    prio = e.prio || 0; dur = !e.todo && e.fin > e.ini ? e.fin - e.ini : 0;
+    prio = e.prio || 0; dur = !e.todo && e.fin > e.ini ? e.fin - e.ini : 60;
   } else {
     const it = x.it; origenFlex = { tipo: 'lista', lid: x.lt.id, iid: it.id }; titulo = sinMarca(it.t); prio = marcaDe(it.t) || 0;
   }
+  nuevaFlexCerrar();
   areaNueva = area; prioNueva = prio; durNueva = dur;
   nuevaPintar(nuevaAlBloque, titulo);
 }
 function nuevaPintar(alBloque, titulo){
+  nuevaFlexCerrar();
   const a = areaDe(areaNueva), t = titulo != null ? titulo : ($('#h-nueva') ? $('#h-nueva').value : '');
   const pers = durNueva && !DUR_FIJAS.includes(durNueva), durVal = durNueva ? fmtDur(durNueva) : 'Sin duración';
-  const items = alBloque ? flexPendientes() : []; nuevaFlexItems = items;
-  const flexLista = items.length ? items.map((x, i) => {
-    const esEv = !!x.e, tit = esEv ? nombreEv(x.e) : esc(x.it.t);
-    const fuente = esEv ? (x.atras ? `Calendario · ${x.atras === 1 ? 'de ayer' : 'de hace ' + x.atras + ' días'}` : 'Calendario') : (x.lt.t || 'Lista');
-    return `<button type="button" class="nueva-flex-it" onclick="nuevaElegirFlex(${i})"><b>${tit}</b><small>${esc(fuente)}</small></button>`;
-  }).join('') : '<p class="nueva-flex-vacio">No tienes tareas flexibles pendientes.</p>';
   const durOpc = [0, ...DUR_FIJAS].map(m => `<button type="button" class="chip ${m === (durNueva || 0) ? 'sel' : ''}" style="--c:#8b5cf6" onclick="nuevaPonDur(${m}, this)">${m ? fmtDur(m) : 'Sin duración'}</button>`).join('');
   const areaOpc = [...AREAS].sort((x, y) => (y.id === 'trabajo') - (x.id === 'trabajo')).map(x => `<button type="button" class="chip ${x.id === areaNueva ? 'sel' : ''}" data-area="${x.id}" style="--c:${x.color}" onclick="nuevaPonArea('${x.id}')">${ico(x)} ${x.corto}</button>`).join('');
   mostrarHoja(`<div class="hoja-cab"><div><h2>${alBloque ? 'Nueva tarea para focalizarte' : 'Nueva tarea'}</h2></div></div>
@@ -6386,16 +6425,19 @@ function nuevaPintar(alBloque, titulo){
     <p class="eti" style="margin-top:14px">Prioridad</p>${chipsPrio('prioNueva', prioNueva)}
     <div class="nueva-desp"><button type="button" class="nueva-desp-btn" id="nueva-btn-dur" aria-expanded="false" onclick="nuevaDesp('dur')"><span>Duración</span><b id="nueva-val-dur">${esc(durVal)}</b><i>▾</i></button><div class="nueva-desp-panel" id="nueva-p-dur" hidden><div class="chips" style="justify-content:flex-start;margin:8px 0">${durOpc}<label class="chip dur-pers ${pers ? 'sel' : ''}" style="--c:#8b5cf6">Personalizado <input type="text" inputmode="decimal" class="dur-h" maxlength="4" value="${pers ? horasTxt(durNueva) : ''}" placeholder="2" aria-label="Horas" oninput="nuevaDurPers(this)"> h</label></div></div></div>
     <div class="nueva-desp"><button type="button" class="nueva-desp-btn" id="nueva-btn-area" aria-expanded="false" onclick="nuevaDesp('area')"><span>¿Para qué área?</span><b id="nueva-val-area">${ico(a)} ${a.corto}</b><i>▾</i></button><div class="nueva-desp-panel" id="nueva-p-area" hidden><div class="chips" style="justify-content:flex-start;margin:8px 0">${areaOpc}</div></div></div>
-    ${alBloque ? `<button type="button" class="btn sec ancho nueva-flex-btn" id="nueva-flex-btn" aria-expanded="false" onclick="nuevaFlexLista()">Listado de tareas flexibles</button><div class="nueva-flex" id="nueva-flex" hidden>${flexLista}</div>` : ''}
+    ${alBloque ? `<div class="nueva-flex-fila"><button type="button" class="nueva-flex-link" id="nueva-flex-btn" aria-haspopup="dialog" aria-expanded="false" onclick="nuevaFlexLista()">${ICO_LISTAS}<span>Listado próximas tareas</span><i class="nueva-flex-flecha">▾</i></button></div>` : ''}
     <button class="btn prim ancho${alBloque ? ' btn-focus' : ''}" style="margin-top:10px" onclick="anadirNueva(${!!alBloque})">${alBloque ? 'Añadir a Focus y a Calendario' : 'Añadir tarea'}</button>`, a.color);
   if(t) $('#h-nueva').value = t;
 }
 function abrirNueva(pre, alBloque){
   areaNueva = pre || 'trabajo';   // casi todo lo de Focus es trabajo
-  nuevaAlBloque = !!alBloque; origenFlex = null;
+  nuevaAlBloque = !!alBloque; origenFlex = null; prioNueva = 0; durNueva = 60;
   hojaAbierta = () => abrirNueva(areaNueva, alBloque);
   nuevaPintar(nuevaAlBloque);
 }
+document.addEventListener('mousedown', e => { const p = $('#nueva-flex-pop'); if(!p) return; if(e.target.closest && (e.target.closest('#nueva-flex-pop') || e.target.closest('#nueva-flex-btn'))) return; nuevaFlexCerrar(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && $('#nueva-flex-pop')){ e.preventDefault(); e.stopPropagation(); nuevaFlexCerrar(); } }, true);
+addEventListener('resize', () => { if($('#nueva-flex-pop')) nuevaFlexPos(); });
 /* Una acción que entra en Focus también queda como tarea flexible en el calendario de ese día. */
 let evCambiado = false;
 function asegurarEventoAccion(x, k, ini){
