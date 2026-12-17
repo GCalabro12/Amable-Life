@@ -3486,7 +3486,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v11.22';
+const VERSION = 'v11.23';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -8473,7 +8473,8 @@ const botonFocoHTML = () => `<button type="button" class="fx-foco" title="En Foc
 function proximasLista(){ listaGTDEnsure(); return listasDe().find(l => l.gtd === 'acciones') || null; }
 /* 11.15: las próximas acciones se colorean por prioridad, igual que las tareas del calendario */
 const prioIt = it => { const m = marcaDe(it && it.t); return m || (it && it.prio) || 1; };
-const colorIt = it => { const m = marcaDe(it && it.t); return m === 'rana' ? '#ef4444' : m === 'estrella' ? '#22c55e' : (PRIO[(it && it.prio) || 1] || PRIO[1]).c; };
+const colorIt = it => { const m = marcaDe(it && it.t); return m === 'rana' ? '#ef4444' : m === 'estrella' ? '#22c55e' : (it && it.color) ? it.color : (PRIO[(it && it.prio) || 1] || PRIO[1]).c; };
+const prioColorIt = it => { const m = marcaDe(it && it.t); return m === 'rana' ? '#ef4444' : m === 'estrella' ? '#22c55e' : (PRIO[(it && it.prio) || 1] || PRIO[1]).c; };
 const prioItTxt = it => { const m = marcaDe(it && it.t); return m ? (m === 'rana' ? 'Prioridad alta (tarea difícil)' : 'Prioridad alta (tarea estrella)') : 'Prioridad ' + (PRIO[(it && it.prio) || 1] || PRIO[1]).t.toLowerCase(); };
 function flexHoy(){
   const L = [];
@@ -8551,9 +8552,13 @@ let proxClickT = null, proxPopInfo = null, proxEd = null;
 function cerrarProxima(){ const p = $('#prox-pop'); if(p) p.remove(); proxPopInfo = null; }
 function proxPopHTML(l, it){
   const c = colorIt(it);
+  const ad = it.area && areaDe(it.area) ? areaDe(it.area) : null;
+  const desc = it.descH ? limpiarHTML(it.descH) : it.desc ? esc(it.desc).replace(/\n/g, '<br>') : '';
   return `<div class="ep-bar"><button type="button" class="ep-ico" title="Editar" aria-label="Editar" onclick="event.stopPropagation(); editarProxima('${l.id}','${it.id}')">${ICO_EP_LAPIZ}</button><button type="button" class="ep-ico" title="Borrar" aria-label="Borrar" onclick="event.stopPropagation(); proxBorrar('${l.id}','${it.id}')">${ICO_PAPELERA}</button><button type="button" class="ep-ico" title="Copiar" aria-label="Copiar" onclick="event.stopPropagation(); proxDuplicar('${l.id}','${it.id}')">${ICO_COPIA}</button><button type="button" class="ep-ico" title="Pasar al calendario" aria-label="Pasar al calendario" onclick="event.stopPropagation(); proxCalendario('${l.id}','${it.id}')">${ICO_CAL}</button><button type="button" class="ep-focus" title="Ponerla la primera en tu bloque de Focus" onclick="proxFocus('${l.id}','${it.id}')">${ICO_DIANA}Focus</button><button type="button" class="ep-ico" title="Cerrar" aria-label="Cerrar" onclick="event.stopPropagation(); cerrarProxima()">${ICO_CRUZ}</button></div>
     <div class="ep-fila ep-tit"><i class="ep-cuad" style="background:${c}"></i><div><h3 class="${it.ok ? 'ok' : ''}">${esc(it.t)}</h3><p class="ep-lista-sub">${esc(l.t)}</p></div></div>
-    <div class="ep-fila">${ICO_BANDERA(c)}<div><button type="button" class="ep-ed" title="Cambiar la prioridad" onclick="proxOpcPrio('${l.id}','${it.id}')">${esc(prioItTxt(it))}</button></div></div>
+    <div class="ep-fila">${ICO_BANDERA(prioColorIt(it))}<div><button type="button" class="ep-ed" title="Cambiar la prioridad" onclick="proxOpcPrio('${l.id}','${it.id}')">${esc(prioItTxt(it))}</button></div></div>
+    ${desc ? `<div class="ep-fila">${ICO_LINEAS}<div class="rt ep-desc">${desc}</div></div>` : ''}
+    ${ad ? `<div class="ep-fila">${ICO_PETALO.replace('width="18" height="18"', 'width="20" height="20"')}<div>${ico(ad)} ${esc(ad.nombre)}</div></div>` : ''}
     <div class="ep-opc" id="prox-opc-prio"></div>
     <div class="ep-opc" id="prox-opc-lista"></div>
     <div class="ep-bots"><button type="button" class="ep-hecho ${it.ok ? 'sel' : 'ep-prin'}" onclick="proxHecho('${l.id}','${it.id}')">${it.ok ? '✓ Hecha · desmarcar' : 'Marcar como hecho'}</button><button type="button" class="ep-hecho" title="Cambiar de lista" onclick="proxOpcLista('${l.id}','${it.id}')">Lista</button></div>`;
@@ -8615,13 +8620,12 @@ function proxMoverLista(lid, iid, destId){
 }
 function proxPrio(lid, iid, v){
   const l = listaDe(lid), it = l && (l.items || []).find(x => x.id === iid); if(!l || !it) return;
-  const g = guardaPrio(v, it.t); it.t = g.t; it.prio = g.prio; l.mod = ahoraISO(); guardar(); render(); flexPinta();
+  const g = guardaPrio(v, it.t); it.t = g.t; it.prio = g.prio; it.color = null; l.mod = ahoraISO(); guardar(); render(); flexPinta();
   const p = $('#prox-pop'); if(p) p.innerHTML = proxPopHTML(l, it);
 }
 function proxDuplicar(lid, iid){
   const l = listaDe(lid), arr = l && (l.items || []), idx = arr ? arr.findIndex(x => x.id === iid) : -1; if(!l || idx < 0) return;
-  const it = arr[idx], g = guardaPrio(prioIt(it), it.t);
-  const c = { id: uid(), t: g.t, ok: false, prio: g.prio };
+  const it = arr[idx], c = Object.assign({}, it, { id: uid(), ok: false });
   arr.splice(idx + 1, 0, c); l.mod = ahoraISO(); guardar(); render(); flexPinta(); cerrarProxima();
   aviso('Copiada: ya puedes cambiarla');
   setTimeout(() => editarProxima(lid, c.id), 60);
@@ -8643,20 +8647,7 @@ function proxFocus(lid, iid){
   guardar(); if($('#hoja')) cerrarHoja(); aviso('Tarea añadida al bloque 🌱'); ir('inicio'); window.scrollTo(0, 0);
 }
 function proxEdLista(id, b){ if(!proxEd) return; proxEd.lista = id; b.parentNode.querySelectorAll('.chip').forEach(c => c.classList.toggle('sel', c === b)); }
-function editarProxima(lid, iid){
-  clearTimeout(proxClickT); proxClickT = null; cerrarFlex(); cerrarProxima();
-  const l = listaDe(lid), it = l && (l.items || []).find(z => z.id === iid); if(!l || !it) return;
-  proxEd = {lid, iid, lista: lid, prio: prioIt(it)}; listaGTDEnsure();
-  const gtd = listasDe().filter(x => x.gtd);
-  mostrarHoja(`<div class="hoja-cab"><div><h2>Editar tarea</h2></div></div>
-    <div class="campo-voz" style="margin-top:10px"><input type="text" id="px-t" maxlength="200" value="${esc(it.t)}" onkeydown="if(event.key==='Enter'){event.preventDefault();guardarProxima()}">${botonMic()}</div>
-    <p class="eti" style="margin-top:12px">Lista</p>
-    <div class="chips" style="justify-content:flex-start;margin:8px 0;flex-wrap:wrap">${gtd.map(x => `<button type="button" class="chip ${x.id === lid ? 'sel' : ''}" style="--c:${x.color}" onclick="proxEdLista('${x.id}',this)">${esc(x.t)}</button>`).join('')}</div>
-    <p class="eti" style="margin-top:12px">El color indica la prioridad</p>
-    ${chipsPrio('proxEd.prio', proxEd.prio)}
-    <label class="prox-ed-ok"><input type="checkbox" id="px-ok" ${it.ok ? 'checked' : ''}> Tarea hecha</label>
-    <div class="ed-bots"><button class="btn prim" onclick="guardarProxima()">Guardar</button><button class="btn peligro" onclick="borrarProxima()">Borrar</button><button class="btn sec" onclick="salirProxima()">Cancelar</button></div>`, colorIt(it));
-}
+function editarProxima(lid, iid){ editarEventoGtd(lid, iid); }   // 11.23: el lápiz abre la ventana grande, como en una tarea del calendario
 function guardarProxima(){
   const e = proxEd; if(!e) return;
   const t = valor('px-t').trim(); if(!t){ aviso('Escribe el nombre de la tarea'); return; }
@@ -8668,6 +8659,40 @@ function guardarProxima(){
 }
 function borrarProxima(){ const e = proxEd; if(!e) return; proxEd = null; cerrarHoja(); listaQuitar(e.lid, e.iid); }
 function salirProxima(){ proxEd = null; cerrarHoja(); }
+/* 11.23: ventana grande para una próxima acción de la lista GTD: el mismo editor que una tarea flexible del calendario,
+   sin fecha, hora, duración, repetición ni recordatorio, y guardando los cambios en la tarea de la lista. */
+function editarEventoGtd(lid, iid){
+  clearTimeout(proxClickT); proxClickT = null; clearTimeout(evAutoT); evAutoT = null;
+  cerrarFlex(); cerrarProxima();
+  const l = listaDe(lid), it = l && (l.items || []).find(x => x.id === iid); if(!l || !it) return;
+  const k = hoyK();
+  evEd = { id: null, k, tipo: 'tarea', rep: 'no', prio: prioIt(it), icono: null, areas: it.area && AREAS.some(a => a.id === it.area) ? [it.area] : [], dias: [diaSem(k)], frec: 'diario', veces: 3, cada: 2, fijo: null, avisos: [], horasAviso: [], acc: null, tzs: [], correo: false, adj: [], adjNuevas: [], adjQuitar: [], repN: 1, repU: 'semana', repMes: 'dia', repDias: [], repFin: 'nunca', repFinDia: '', repFinN: 13, armado: false, color: it.color || null, centra: false, gtdVirtual: { lid, iid } };
+  pintarEvento({ t: it.t || '', dia: k, todo: true, ini: null, fin: null, desc: it.desc || '', descH: it.descH || '' });
+  const h = $('#hoja'); if(h){
+    h.querySelectorAll('.ev-tipo > button').forEach(b => { if(b.innerText.trim() === 'Práctica') b.style.display = 'none'; });
+    h.querySelectorAll('.ev-marca-ed').forEach(b => b.style.display = 'none');
+    const adj = h.querySelector('.ev-adj-w'); if(adj) adj.style.display = 'none';
+    const cc = h.querySelector('.ev-centra-chk'); if(cc) cc.style.display = 'none';
+    const ce = h.querySelector('#ev-centra'); if(ce) ce.hidden = true;
+  }
+}
+function guardarEventoGtd(auto){
+  const v = evEd && evEd.gtdVirtual; if(!v) return false;
+  if(!auto){ clearTimeout(evAutoT); evAutoT = null; evGuardarDetener(); }
+  const rawT = valor('ev-t');
+  if(!rawT){ if(auto){ evAutoFallo(); return false; } aviso('Escribe el nombre de la tarea'); return false; }
+  const l = listaDe(v.lid), it = l && (l.items || []).find(x => x.id === v.iid);
+  if(!l || !it){ if(!auto){ evEd = null; cerrarHoja(); } return false; }
+  const g = guardaPrio(evEd.prio, rawT);
+  it.t = g.t; it.prio = g.prio;
+  it.area = (evEd.areas && evEd.areas[0]) || null;
+  it.color = evEd.color || null;
+  it.desc = rtTexto(); it.descH = rtHTML();
+  l.mod = ahoraISO(); guardar(); render(); flexPinta();
+  if(!auto){ evEd = null; cerrarHoja(); aviso('Tarea guardada'); }
+  else evGuardarDetener('Guardada');
+  return true;
+}
 document.addEventListener('mousedown', e => {
   const p = $('#prox-pop'); if(p && !e.target.closest('#prox-pop') && !e.target.closest('.fx-lista')) cerrarProxima();
 });
@@ -9430,7 +9455,7 @@ function pintarEvento(e){
   regM = null; regCerrarPop();
   descLarga(); pintarRegistro(); pintarAreaEt(); adjPintar();
   if(!evEd.id) setTimeout(() => { const t = $('#ev-t'); if(t && matchMedia('(hover: hover)').matches) t.focus(); }, 120);
-  if(ESCRITORIO.matches){ if(!todo) evAbrirFecha(); pedirAvisosAlAbrir(); }   // 6.68: en el ordenador, la hora ya desplegada; si es próxima acción, sin fecha
+  if(ESCRITORIO.matches){ if(!todo) evAbrirFecha(); if(!evEd.gtdVirtual) pedirAvisosAlAbrir(); }   // 6.68: en el ordenador, la hora ya desplegada; si es próxima acción, sin fecha
 }
 /* La línea del día y la hora (como Google: «Lunes, 2 de noviembre · 10:00 – 11:00»); al tocarla se abre para cambiarla */
 /* 6.72 (Gustavo): el correo electrónico, a la izquierda y sin elegir horas: una casilla «Correo electrónico»; al marcarla dice
@@ -10606,6 +10631,7 @@ function popFocus(id, k){
 const ICO_FOCUS_COLOR = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ef4444"/><circle cx="12" cy="12" r="7.2" fill="#fecaca"/><circle cx="12" cy="12" r="4.6" fill="#ef4444"/><circle cx="12" cy="12" r="1.9" fill="#fecaca"/></svg>';
 const ICO_CEREBRO = '<svg viewBox="0 3 36 29" preserveAspectRatio="none" overflow="visible" aria-hidden="true"><path d="M29.75 27.625s2.184-.443 3.542-2.229c1.583-2.083 1.375-4.312 1.375-4.312 1.604-3-.5-5.813-.5-5.813C33.958 12.104 32 10.792 32 10.792c-1.271-3.021-4.083-3.833-4.083-3.833-2.208-2.583-6.125-2.5-6.125-2.5s-3.67-1.345-8.708.167c-.833.25-3.625.833-5.667 2.083C.981 10.649.494 16.793.584 17.792 1.083 23.375 5 24.375 7.5 24.958c.583 1.583 2.729 4.5 6.583 3.417 4.75-.833 6.75-2.25 7.917-2.25s4.417 1.25 7.75 1.5z" fill="#e85ca8" stroke="#a13d5c" stroke-width=".55" stroke-linejoin="round"/><g fill="#b02a6e"><path d="M17.737 18.648c2.328-1.255 3.59-1.138 4.704-1.037.354.032.689.057 1.028.055 1.984-.045 3.591-.881 4.302-1.69.182-.208.161-.523-.046-.706-.206-.182-.521-.163-.706.045-.548.624-1.899 1.313-3.573 1.351-.3.009-.601-.021-.913-.05-1.195-.111-2.679-.247-5.271 1.152-.665.359-1.577.492-2.565.592-2.197-3.171-.875-5.933-.497-6.591.037.002.073.014.111.014.4 0 .802-.098 1.166-.304.24-.136.325-.441.189-.681s-.441-.325-.681-.189c-.64.362-1.482.153-1.88-.467-.149-.233-.458-.301-.69-.151-.232.149-.3.458-.151.69.237.371.571.65.948.837-.521 1.058-1.51 3.84.372 6.951-1.324.13-2.65.317-3.688.986-.67.432-1.355 1.064-1.878 1.791-.629-.108-2.932-.675-3.334-3.231.25-.194.452-.45.577-.766.102-.257-.024-.547-.281-.649s-.547.024-.649.281c-.089.225-.25.389-.454.461-.202.072-.431.048-.643-.07-.243-.135-.546-.046-.68.194-.134.241-.047.546.194.68.284.158.588.238.89.238.037 0 .072-.017.109-.019.476 2.413 2.383 3.473 3.732 3.794-.176.388-.295.788-.331 1.192-.024.274.179.518.454.542l.045.002c.256 0 .475-.195.498-.456.108-1.213 1.265-2.48 2.293-3.145.964-.621 2.375-.752 3.741-.879 1.325-.121 2.577-.237 3.558-.767zm12.866-1.504c-.131.242-.041.546.2.677.076.042.159.062.24.062.176 0 .347-.093.438-.259.019-.034 1.842-3.449-1.571-5.744-.228-.152-.539-.093-.694.136-.154.229-.093.54.136.694 2.644 1.778 1.309 4.326 1.251 4.434zM9.876 9.07c.156 0 .309-.072.406-.208 1.45-2.017 3.458-1.327 3.543-1.295.259.094.544-.038.64-.296.096-.259-.036-.546-.295-.642-.96-.356-3.177-.468-4.7 1.65-.161.223-.11.536.114.697.089.064.191.094.292.094zm13.072-1.888c2.225-.181 3.237 1.432 3.283 1.508.094.158.26.246.431.246.086 0 .174-.022.253-.069.238-.14.318-.446.179-.684-.054-.091-1.34-2.218-4.224-1.998-.275.021-.48.262-.459.538.022.275.271.484.537.459zm9.15 14.611c-.246-.014-.517.181-.539.457-.002.018-.161 1.719-1.91 2.294-.262.086-.405.368-.318.631.068.21.265.344.475.344.052 0 .104-.008.156-.025 2.372-.778 2.586-3.064 2.594-3.161.021-.276-.183-.518-.458-.54z"/><path d="M7.347 16.934c-.072.267.086.541.353.613.043.012.087.017.13.017.221 0 .422-.147.482-.37.19-.711.927-1.167 1.652-1.014.271.055.535-.116.592-.387.057-.27-.116-.535-.387-.592-.426-.09-.854-.048-1.248.086-1.166-1.994-.939-3.96-.936-3.981.036-.273-.156-.524-.429-.562-.272-.033-.524.154-.562.427-.013.097-.28 2.316 1.063 4.614-.334.301-.588.694-.71 1.149zm11.179-2.47c.407-.377 1.06-.37 1.455.015.098.094.223.141.349.141.131 0 .261-.051.358-.152.192-.198.188-.515-.01-.707-.23-.223-.505-.372-.797-.465.296-1.016.179-1.467-.096-2.312-.048-.147-.101-.311-.157-.498l-.03-.1c-.364-1.208-.605-2.005.087-3.13.145-.235.071-.543-.164-.688-.231-.144-.542-.073-.688.164-.928 1.508-.587 2.637-.192 3.944l.03.1c.059.194.113.364.163.517.247.761.322 1.016.02 1.936-.369.069-.722.236-1.01.504-.202.188-.213.505-.025.707.189.202.506.212.707.024zm6.365-2.985c.291 0 .585-.061.859-.191.25-.118.357-.416.239-.666-.117-.25-.419-.354-.665-.239-.502.236-1.121.031-1.384-.457-.131-.244-.436-.333-.677-.205-.243.13-.335.434-.204.677.18.336.448.601.76.785-.537 1.305-.232 2.691.017 3.426.07.209.265.34.474.34.053 0 .106-.008.16-.026.262-.088.402-.372.313-.633-.168-.498-.494-1.756-.002-2.826.038.002.073.015.11.015zm4.797 9.429c-.019-.275-.257-.492-.531-.467-1.014.072-1.878-.697-1.947-1.703-.02-.275-.265-.48-.533-.465-.275.019-.483.258-.465.533.041.59.266 1.122.608 1.555-.804.946-1.857 1.215-2.444 1.284-.519.062-.973.009-1.498-.053-.481-.055-1.025-.118-1.698-.098l-.005.001c-.02-.286-.088-.703-.305-1.05-.146-.233-.455-.304-.689-.158-.233.146-.305.455-.158.689.134.215.159.558.159.725-.504.181-.94.447-1.334.704-.704.458-1.259.82-2.094.632-.756-.173-1.513-.208-2.155-.118-.1-.251-.258-.551-.502-.782-.201-.19-.517-.182-.707.02-.189.2-.181.517.02.707.086.081.154.199.209.317-1.103.454-1.656 1.213-1.682 1.25-.16.224-.107.533.115.694.088.063.19.094.292.094.155 0 .308-.071.406-.205.005-.008.554-.743 1.637-1.04.56-.154 1.363-.141 2.146.037.219.05.422.067.619.07.093.218.129.477.134.573.016.266.236.472.499.472l.027-.001c.275-.015.486-.248.473-.523-.003-.05-.023-.346-.13-.686.461-.167.862-.428 1.239-.673.572-.373 1.113-.726 1.82-.749.592-.021 1.08.036 1.551.091.474.055.94.091 1.454.061.091.253.084.591.07.704-.033.273.16.523.434.559.021.003.042.004.063.004.247 0 .462-.183.495-.435.008-.062.059-.512-.059-.981.718-.193 1.608-.612 2.345-1.471.431.264.934.419 1.469.419.062 0 .125-.002.187-.006.275-.018.483-.255.465-.531z"/></g><path d="M31.4 18 H35.4 V35 H31.4Z" fill="#e85ca8"/><path d="M31.4 27 V35 H35.4 M35.4 27 V35" fill="none" stroke="#a13d5c" stroke-width=".55" stroke-linejoin="round"/></svg>';
 function evFocus(){   // guarda lo que haya en la ventana y lleva la tarea a Focus (igual que «Iniciar Focus» del botón derecho)
+  if(evEd && evEd.gtdVirtual){ const v = evEd.gtdVirtual; if(!guardarEventoGtd(true)) return; evEd = null; cerrarHoja(); proxFocus(v.lid, v.iid); return; }
   if(bloqueAhora() < 0){ sinBloqueAviso(); return; }
   const k = valor('ev-dia') || evEd.k, antes = new Set(AG_().eventos.map(e => e.id)), id = evEd.id;
   guardarEvento();
@@ -10722,6 +10748,7 @@ const chipsDur = (donde, actual) => { const pers = actual && !DUR_FIJAS.includes
     <label class="chip dur-pers ${pers ? 'sel' : ''}" style="--c:#8b5cf6">Personalizado <input type="text" inputmode="decimal" class="dur-h" maxlength="4" value="${pers ? horasTxt(actual) : ''}" placeholder="2" aria-label="Horas" oninput="durPers(this, '${donde}')"> h</label></div>`; };
 const bandAct = a => { const x = a && a.acc && D.acciones.find(z => z.id === a.acc); return bandX(x || a); };
 function evTipo(t){
+  if(evEd && evEd.gtdVirtual && t !== 'tarea') return;
   evEd.tipo = t; const hab = t === 'habito';
   if(hab){ const td = $('#ev-todo'); if(td && td.checked){ td.checked = false; evTodo(false); } }   // una práctica siempre tiene día y hora
   if(hab && !evEd.id && evEd.dias.length <= 1){ evEd.dias = [0, 1, 2, 3, 4, 5, 6]; if(typeof pintarDias === 'function') pintarDias(); }   // diario: de entrada, todos los días
@@ -11013,6 +11040,7 @@ document.addEventListener('click', e => {
   evAutoProgramar();
 }, true);
 function guardarEvento(auto){
+  if(evEd && evEd.gtdVirtual){ guardarEventoGtd(auto); return; }
   const e0 = evEd; if(!e0) return;
   if(!auto){ clearTimeout(evAutoT); evAutoT = null; evGuardarDetener(); } else { e0.ambito = null; }
   const rawT = valor('ev-t');
@@ -11100,6 +11128,11 @@ function borrarEvento2(todo){
   evEd = null; cerrarHoja(); borrarDelCalendario(e0.id, e0.k, todo);
 }
 function salirEvento(){
+  if(evEd && evEd.gtdVirtual){
+    const pend = !!evAutoT; clearTimeout(evAutoT); evAutoT = null; evGuardarDetener();
+    if(pend && $('#ev-t') && valor('ev-t')){ try{ guardarEventoGtd(true); }catch(e){} }
+    evEd = null; cerrarHoja(); return;
+  }
   const pend = !!evAutoT;
   clearTimeout(evAutoT); evAutoT = null; evGuardarDetener();
   if(pend && evEd && $('#ev-t') && valor('ev-t')){ try{ guardarEvento(true); }catch(e){} }
