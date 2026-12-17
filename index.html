@@ -3280,6 +3280,7 @@ body.v-listas .envoltura{max-width:980px}
 .li-ghost-chk{width:16px;height:16px;border:2px solid #8b5cf6;border-radius:5px;flex:none}
 .li-ghost-txt{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .li-items li.ok .li-chk{background:#16a34a;border-color:#16a34a}
+.li-items li[style*="--c"]:not(.ok) .li-chk{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,rgba(255,255,255,.6))}
 .li-it{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:14px;line-height:1.3;color:#2b2530;padding:2px 0;overflow-wrap:anywhere;cursor:text}
 @media (hover:none){ .li-x{display:none} }
 .li-items li{align-items:flex-start} .li-chk{margin-top:1px}
@@ -3460,7 +3461,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v11.14';
+const VERSION = 'v11.15';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3608,7 +3609,7 @@ function faltan(){
 }
 function nuevaAccion(area, texto){
   const orden = Math.min(1, ...pendientes().map(a => a.orden)) - 1;   // las nuevas, siempre arriba
-  D.acciones.push({id: uid(), area, texto, hecha:false, creada: ahoraISO(), hechaEn:null, mod: ahoraISO(), orden});
+  D.acciones.push({id: uid(), area, texto, hecha:false, creada: ahoraISO(), hechaEn:null, mod: ahoraISO(), orden, prio: 1});
 }
 function moverAcciones(ids){
   const resto = pendientes().filter(a => !ids.includes(a.id));
@@ -6152,8 +6153,7 @@ function guardarEdicion(){
     const x = D.acciones.find(a => a.id === e.id); const viejo = x ? x.texto : '';
     if(x){ x.texto = t; x.area = e.area; x.prio = g.prio; x.dur = e.dur || 0; x.mod = ahoraISO(); }
     const ev = AG_().eventos.find(z => z.acc === e.id) || AG_().eventos.find(z => z.tipo !== 'habito' && !repite(z) && (z.t === viejo || sinMarca(z.t) === sinMarca(viejo)));
-    if(ev){ if(!ev.acc) ev.acc = e.id; ev.t = t; ev.area = e.area; ev.areas = e.area ? [e.area] : []; ev.prio = g.prio; ev.icono = x && x.icono ? x.icono : ev.icono; ev.mod = ahoraISO();
-      const mk = marcaDe(t); ev.color = mk === 'rana' ? '#ef4444' : mk === 'estrella' ? '#22c55e' : (g.prio ? PRIO[g.prio].c : ev.color);
+    if(ev){ if(!ev.acc) ev.acc = e.id; ev.t = t; ev.area = e.area; ev.areas = e.area ? [e.area] : []; ev.prio = g.prio; ev.color = null; ev.icono = x && x.icono ? x.icono : ev.icono; ev.mod = ahoraISO();
       if(!ev.todo && ev.ini != null && e.dur) ev.fin = Math.min(1439, ev.ini + e.dur);
     }
     const dias = B_().days;
@@ -6385,7 +6385,7 @@ function nuevaFlexHTML(){
   const filas = nuevaFlexItems.length ? nuevaFlexItems.map((x, i) => {
     const esEv = !!x.e, tit = esEv ? nombreEv(x.e) : esc(x.it.t);
     const atr = esEv && x.atras ? `<small class="fx-atr">${x.atras === 1 ? 'De ayer' : `De hace ${x.atras} días`}</small>` : '';
-    return `<div class="fx-f nueva-flex-item" style="--c:${esEv ? colorEv(x.e) : '#8b5cf6'}" onclick="nuevaElegirFlex(${i})"><button type="button" class="nueva-flex-pick"><span class="fx-cas" aria-hidden="true"></span><span class="fx-t"><b>${tit}</b>${atr}</span></button><button type="button" class="nueva-flex-pencil" title="Abrir tarea" aria-label="Abrir tarea" onclick="nuevaFlexPencilClic(event, ${i})" ondblclick="nuevaFlexPencilDoble(event, ${i})">${ICO_EP_LAPIZ}</button></div>`;
+    return `<div class="fx-f nueva-flex-item" style="--c:${esEv ? colorEv(x.e) : colorIt(x.it)}" onclick="nuevaElegirFlex(${i})"><button type="button" class="nueva-flex-pick"><span class="fx-cas" aria-hidden="true"></span><span class="fx-t"><b>${tit}</b>${atr}</span></button><button type="button" class="nueva-flex-pencil" title="Abrir tarea" aria-label="Abrir tarea" onclick="nuevaFlexPencilClic(event, ${i})" ondblclick="nuevaFlexPencilDoble(event, ${i})">${ICO_EP_LAPIZ}</button></div>`;
   }).join('') : '<p class="fx-vacio">No tienes próximas tareas pendientes.</p>';
   return `<div class="fx-cab"><div class="fx-cab-t"><b>${esc(titulo)}</b><button type="button" class="fx-ir-gtd" onclick="nuevaFlexIrGTD()">ir a tu lista GTD</button></div><button type="button" class="ep-ico" aria-label="Cerrar" onclick="nuevaFlexCerrar()">${ICO_CRUZ}</button></div><div class="fx-lista">${filas}</div><input class="li-add fx-add" id="nueva-flex-add" placeholder="+ Añadir próxima acción" aria-label="Añadir próxima acción" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); nuevaFlexAnadir(this.value); }">`;
 }
@@ -6405,7 +6405,7 @@ function nuevaFlexIrGTD(){ nuevaFlexCerrar(); cerrarHoja(); irListaGTD(); }
 function nuevaFlexAnadir(v){
   const t = String(v || '').trim().slice(0, 200); if(!t) return;
   const l = proximasLista(); if(!l) return;
-  (l.items = l.items || []).push({ id: uid(), t, ok: false }); l.mod = ahoraISO(); guardar();
+  (l.items = l.items || []).push({ id: uid(), t, ok: false, prio: 1 }); l.mod = ahoraISO(); guardar();
   nuevaFlexItems = flexPendientes(); nuevaFlexPinta();
   const inp = $('#nueva-flex-add'); if(inp) inp.focus();
 }
@@ -6441,13 +6441,13 @@ function nuevaFlexPencilEditar(i){
 }
 function nuevaElegirFlex(i){
   const x = nuevaFlexItems[i]; if(!x) return;
-  let titulo = '', area = areaNueva, prio = 0, dur = 60;
+  let titulo = '', area = areaNueva, prio = 1, dur = 60;
   if(x.e){
     const e = x.e; origenFlex = { tipo: 'evento', id: e.id }; titulo = sinMarca(e.t);
     const aid = (e.areas && e.areas[0]) || e.area; if(aid && AREAS.some(z => z.id === aid)) area = aid;
-    prio = e.prio || 0; dur = !e.todo && e.fin > e.ini ? e.fin - e.ini : 60;
+    prio = marcaDe(e.t) || e.prio || 1; dur = !e.todo && e.fin > e.ini ? e.fin - e.ini : 60;
   } else {
-    const it = x.it; origenFlex = { tipo: 'lista', lid: x.lt.id, iid: it.id }; titulo = sinMarca(it.t); prio = marcaDe(it.t) || 0;
+    const it = x.it; origenFlex = { tipo: 'lista', lid: x.lt.id, iid: it.id }; titulo = sinMarca(it.t); prio = marcaDe(it.t) || it.prio || 1;
   }
   nuevaFlexCerrar();
   areaNueva = area; prioNueva = prio; durNueva = dur;
@@ -6470,7 +6470,7 @@ function nuevaPintar(alBloque, titulo){
 }
 function abrirNueva(pre, alBloque){
   areaNueva = pre || 'trabajo';   // casi todo lo de Focus es trabajo
-  nuevaAlBloque = !!alBloque; origenFlex = null; prioNueva = 0; durNueva = 60;
+  nuevaAlBloque = !!alBloque; origenFlex = null; prioNueva = 1; durNueva = 60;
   hojaAbierta = () => abrirNueva(areaNueva, alBloque);
   nuevaPintar(nuevaAlBloque);
 }
@@ -6489,7 +6489,7 @@ function asegurarEventoAccion(x, k, ini){
     return e;
   }
   e = {id: uid(), creada: ahoraISO(), t: x.texto, tipo: 'tarea', dia: k, dias: [], todo: false, ini: start, fin: Math.min(1439, start + 60),
-    rep: 'no', prio: 1, avisos: [], horasAviso: [], areas: x.area ? [x.area] : [], area: x.area || null, icono: x.icono || null, focus: true,
+    rep: 'no', prio: x.prio || 1, avisos: [], horasAviso: [], areas: x.area ? [x.area] : [], area: x.area || null, icono: x.icono || null, focus: true,
     saltar: [], hechos: x.hecha ? [k] : [], acc: x.id, mod: ahoraISO()};
   AG_().eventos.push(e);
   evCambiado = true;
@@ -6510,15 +6510,15 @@ function pasarFlexEventoAFocus(e, t, g){
   let a = e.acc && D.acciones.find(x => x.id === e.acc);
   if(!a){
     const orden = Math.min(0, ...D.acciones.map(x => x.orden || 0)) - 1;
-    a = { id: uid(), area: areaNueva, texto: t, hecha: false, creada: ahoraISO(), hechaEn: null, mod: ahoraISO(), prio: g.prio || 0, dur: durNueva || (!e.todo && e.fin > e.ini ? e.fin - e.ini : 0), icono: e.icono || null, orden };
+    a = { id: uid(), area: areaNueva, texto: t, hecha: false, creada: ahoraISO(), hechaEn: null, mod: ahoraISO(), prio: g.prio || 1, dur: durNueva || (!e.todo && e.fin > e.ini ? e.fin - e.ini : 0), icono: e.icono || null, orden };
     D.acciones.push(a); e.acc = a.id;
   } else {
-    a.texto = t; a.area = areaNueva; a.prio = g.prio || 0; a.dur = durNueva || a.dur || 0; a.mod = ahoraISO();
+    a.texto = t; a.area = areaNueva; a.prio = g.prio || 1; a.dur = durNueva || a.dur || 0; a.mod = ahoraISO();
     if(e.icono && !a.icono) a.icono = e.icono;
   }
-  e.t = t; e.area = areaNueva; e.areas = [areaNueva]; if(g.prio) e.prio = g.prio; e.mod = ahoraISO();
+  e.t = t; e.area = areaNueva; e.areas = [areaNueva]; e.prio = g.prio || e.prio || 1; e.color = null; e.mod = ahoraISO();
   if(!acts.some(x => x.acc === a.id)) acts.unshift({ t, d: false, acc: a.id });
-  guardarBloques(); origenFlex = null; prioNueva = 0; durNueva = 0;
+  guardarBloques(); origenFlex = null; prioNueva = 1; durNueva = 0;
   sonarHecho(); aviso('En Focus'); cerrarHoja(); ir('inicio'); window.scrollTo(0, 0);
   return true;
 }
@@ -6541,10 +6541,10 @@ function anadirNueva(alBloque){
       l.items = (l.items || []).filter(x => x.id !== it.id); l.mod = ahoraISO();
       if(!nuevaTareaBloque(t, areaNueva)){ l.items = antes; l.mod = ahoraISO(); aviso('No se pudo añadir al bloque'); return; }
       const n = D.acciones[D.acciones.length - 1];
-      if(g.prio || durNueva){ n.prio = g.prio; n.dur = durNueva; }
+      n.prio = g.prio; if(durNueva) n.dur = durNueva;
       const ev = AG_().eventos.find(z => z.acc === n.id && z.dia === hoyK());
-      if(ev){ if(g.prio) ev.prio = g.prio; if(durNueva) ev.fin = Math.min(1439, (ev.ini != null ? ev.ini : minutosHoy()) + durNueva); }
-      guardar(); origenFlex = null; prioNueva = 0; durNueva = 0;
+      if(ev){ ev.prio = g.prio; ev.color = null; if(durNueva) ev.fin = Math.min(1439, (ev.ini != null ? ev.ini : minutosHoy()) + durNueva); ev.mod = ahoraISO(); }
+      guardar(); origenFlex = null; prioNueva = 1; durNueva = 0;
       sonarHecho(); cerrarHoja(); render(); aviso('Tarea añadida al bloque 🌱'); return;
     }
     origenFlex = null;
@@ -6553,8 +6553,10 @@ function anadirNueva(alBloque){
   if(!alBloque){ nuevaAccion(areaNueva, t); guardar(); aviso('Tarea añadida 🌱'); petaloAbierto = areaNueva; }
   else if(nuevaTareaBloque(t, areaNueva)) aviso('Tarea añadida al bloque 🌱');
   else { aviso('El bloque ya está completo: la tarea queda en su pétalo'); petaloAbierto = areaNueva; }
-  if(g.prio || durNueva){ const n = D.acciones[D.acciones.length - 1]; n.prio = g.prio; n.dur = durNueva; guardar(); }
-  prioNueva = 0; durNueva = 0;
+  { const n = D.acciones[D.acciones.length - 1]; if(n){ n.prio = g.prio; if(durNueva) n.dur = durNueva; }
+    if(alBloque && n){ const ev = AG_().eventos.find(z => z.acc === n.id && z.dia === hoyK()); if(ev){ ev.prio = g.prio; ev.color = null; if(durNueva && ev.ini != null) ev.fin = Math.min(1439, ev.ini + durNueva); ev.mod = ahoraISO(); } }
+    guardar(); }
+  prioNueva = 1; durNueva = 0;
   sonarHecho(); cerrarHoja(); render();
 }
 /* Ventana flotante del PC: escribir una tarea y que entre en el bloque, en el pétalo elegido debajo (Trabajo de entrada) */
@@ -7459,7 +7461,7 @@ const RECORD_HORA = [{k:0, t:'A la hora'}, {k:5, t:'5 minutos antes'}, {k:30, t:
 const RECORD_DIA = [{k:0, t:'El mismo día (9:00)'}, {k:1440, t:'1 día antes (9:00)'}, {k:2880, t:'2 días antes (9:00)'}, {k:10080, t:'1 semana antes (9:00)'}];
 const PRIO = [{k: 0, t: 'Sin prioridad', c: '#a99fca'}, {k: 1, t: 'Baja', c: '#3b82f6'}, {k: 2, t: 'Media', c: '#f59e0b'}, {k: 3, t: 'Alta', c: '#ef4444'}];
 const ICO_BANDERA = c => `<svg class="bandera" viewBox="0 0 24 24" width="14" height="14" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>`;
-const prioDe = e => PRIO[e && e.prio] || PRIO[0];
+const prioDe = e => PRIO[e && e.prio] || PRIO[1];   // 11.15: ya no hay tareas «Sin prioridad»: si falta, es baja
 /* 5.16 (Gustavo, con la pregunta 9 del diario de Grow Panel): la bandera roja tiene dos tipos: «Prioritaria 🐸» (la tarea más importante del día)
    y «Prioritaria ⭐» (2 importantes). Se marcan con 🐸 o ⭐ al principio del nombre (el criterio de Grow Panel) y llevan prioridad alta (roja) */
 /* 6.95 (Gustavo): el icono de la tarea sapo y el de la estrella se pueden cambiar («editar» junto a las banderas, o Ajustes → Aspecto).
@@ -7769,18 +7771,57 @@ function prioInfo(el, v){
   if(b) b.insertAdjacentHTML('afterend', `<p class="prio-info">${PRIO_INFO[v]}</p>`);
   popEncajar();
 }
-const prioVal = e => marcaDe(e && e.t) || (e && e.prio) || 0;
-const prioTxt = e => { const m = marcaDe(e.t); return m ? (m === 'rana' ? 'Prioridad alta (tarea difícil)' : 'Prioridad alta (tarea estrella)') : e.prio ? 'Prioridad ' + prioDe(e).t.toLowerCase() : 'Sin prioridad'; };
+const prioVal = e => marcaDe(e && e.t) || (e && e.prio) || 1;
+const prioTxt = e => { const m = marcaDe(e.t); return m ? (m === 'rana' ? 'Prioridad alta (tarea difícil)' : 'Prioridad alta (tarea estrella)') : 'Prioridad ' + prioDe(e).t.toLowerCase(); };
 const marcaCls = e => { const m = e && e.tipo !== 'habito' && marcaDe(e.t); return m ? ' ev-' + m : ''; };
-const rangoPrio = e => ({rana: 5, estrella: 4})[marcaDe(e.t)] || e.prio || 0;
+const rangoPrio = e => ({rana: 5, estrella: 4})[marcaDe(e.t)] || e.prio || 1;
 const prioBtnHTML = o => ICO_BANDERA(o.v === 'rana' ? '#ef4444' : o.v === 'estrella' ? '#22c55e' : o.c);
 const prioFlagHTML = o => prioBtnHTML(o);
 const prioIcoEv = e => { const m = marcaDe(e.t); return ICO_BANDERA(m === 'rana' ? '#ef4444' : m === 'estrella' ? '#22c55e' : prioDe(e).c); };
 function aplicarPrio(e, v){
   v = /^\d$/.test(String(v)) ? +v : v;
   if(v === 'rana' || v === 'estrella'){ e.prio = 3; e.t = ponMarca(e.t, v); avisoMarca(e, v); }
-  else { e.prio = v; e.t = ponMarca(e.t, null); }
+  else { e.prio = v || 1; e.t = ponMarca(e.t, null); }
+  e.color = null;   // 11.15: el color vuelve a ser el de la prioridad, sin colores viejos
   e.mod = ahoraISO();
+  // la acción de Focus y los bloques enlazados llevan la misma prioridad
+  const x = e.acc && (D.acciones || []).find(z => z.id === e.acc);
+  if(x){ x.prio = e.prio; x.texto = e.t; x.mod = ahoraISO(); }
+  if(e.acc){ Object.values((B_().days || {})).forEach(dia => Object.values(dia || {}).forEach(arr => (arr || []).forEach(a => { if(a && a.acc === e.acc){ a.t = e.t; a.prio = e.prio; } }))); }
+}
+/* 11.15: ninguna tarea sin prioridad. Las que no tengan (o tengan 0) pasan a prioridad baja,
+   y se quitan los colores viejos que no correspondan a su prioridad (p. ej. una tarea verde «sin prioridad»). */
+const PRIO_PALETA = ['#ef4444', '#22c55e', '#f59e0b', '#3b82f6', '#a99fca'];
+function migrarPrioBaja(obj){
+  const r = obj || D; if(!r) return false; let cambios = 0; const ahora = ahoraISO();
+  const norm = (x, esEvento, esLista) => {
+    if(!x) return false;
+    const txt = x.t != null ? x.t : (x.texto != null ? x.texto : ''), m = marcaDe(txt);
+    const antes = x.prio; let cambio = false;
+    if(m){ if(x.prio !== 3){ x.prio = 3; cambio = true; } }
+    else if(!x.prio || !PRIO[x.prio]){ x.prio = 1; cambio = true; }
+    if(esEvento){
+      const esperada = m === 'rana' ? '#ef4444' : m === 'estrella' ? '#22c55e' : (PRIO[x.prio] || PRIO[1]).c;
+      if(x.color){
+        const c = String(x.color).toLowerCase();
+        if((PRIO_PALETA.includes(c) && c !== esperada.toLowerCase()) || ((!antes || !PRIO[antes]) && ((r.prefs && r.prefs.colorModo) || 'prio') === 'prio')){ x.color = null; cambio = true; }
+      }
+    }
+    if(cambio && x.mod !== undefined) x.mod = ahora;
+    return cambio;
+  };
+  (r.agenda && r.agenda.eventos || []).forEach(e => { if(e && e.tipo !== 'habito' && norm(e, true)) cambios++; });
+  (r.acciones || []).forEach(a => { if(a && norm(a, false)) cambios++; });
+  (r.listas || []).forEach(l => {
+    if(!l || !l.gtd) return;
+    let c = 0; (l.items || []).forEach(it => { if(it && norm(it, false, true)) c++; });
+    if(c){ l.mod = ahora; cambios += c; }
+  });
+  // tareas sueltas de los bloques de Focus (sin acción enlazada)
+  Object.values((r.bloques && r.bloques.days) || {}).forEach(dia => Object.values(dia || {}).forEach(arr => (arr || []).forEach(a => {
+    if(!a || a.acc) return; const m = marcaDe(a.t); if(m){ if(a.prio !== 3) a.prio = 3; } else if(!a.prio) a.prio = 1;
+  })));
+  return cambios > 0;
 }
 function avisoMarca(e, v){
   const otros = AG_().eventos.filter(x => x !== e && (!e.id || x.id !== e.id) && x.tipo !== 'habito' && x.dia === e.dia && !repite(x) && marcaDe(x.t) === v);
@@ -7881,7 +7922,7 @@ const colorFijo = () => (D.prefs && D.prefs.colorFijo) || '#8b5cf6';
 const colorEv = e => e.color || (e.tipo === 'habito' ? COLOR_HAB
   : colorModo() === 'fijo' ? colorFijo()
   : colorModo() === 'area' && e.area && areaDe(e.area) ? areaDe(e.area).color
-  : e.prio && PRIO[e.prio] ? (marcaDe(e.t) === 'estrella' ? '#22c55e' : PRIO[e.prio].c) : (e.area && areaDe(e.area)) ? areaDe(e.area).color : '#f7c35b');
+  : (marcaDe(e.t) === 'estrella' ? '#22c55e' : (PRIO[e.prio] || PRIO[1]).c));   // 11.15: sin prioridad no hay color verde ni de área: baja
 const hslHex = (h, s, l) => { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
   return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
 const PALETA = [36, 47, 58, 70, 82].map(l => [95, 55, 40, 25, 5, 345, 315, 280, 255, 225, 200, 172].map(h => hslHex(h, 72, l))).flat();
@@ -8403,6 +8444,10 @@ function estaEnFocus(t){
 }
 const botonFocoHTML = () => `<button type="button" class="fx-foco" title="En Focus · Ir a Focus" aria-label="En Focus" onclick="event.stopPropagation(); cerrarFlex(); ir('inicio'); window.scrollTo(0,0)">${ICO_FOCUS_COLOR}</button>`;
 function proximasLista(){ listaGTDEnsure(); return listasDe().find(l => l.gtd === 'acciones') || null; }
+/* 11.15: las próximas acciones se colorean por prioridad, igual que las tareas del calendario */
+const prioIt = it => { const m = marcaDe(it && it.t); return m || (it && it.prio) || 1; };
+const colorIt = it => { const m = marcaDe(it && it.t); return m === 'rana' ? '#ef4444' : m === 'estrella' ? '#22c55e' : (PRIO[(it && it.prio) || 1] || PRIO[1]).c; };
+const prioItTxt = it => { const m = marcaDe(it && it.t); return m ? (m === 'rana' ? 'Prioridad alta (tarea difícil)' : 'Prioridad alta (tarea estrella)') : 'Prioridad ' + (PRIO[(it && it.prio) || 1] || PRIO[1]).t.toLowerCase(); };
 function flexHoy(){
   const L = [];
   // 9.89: las «Próximas acciones» del calendario son las de la lista GTD del mismo nombre.
@@ -8428,7 +8473,7 @@ function fxDbl(ev, id, k){
 }
 function flexHTML(){
   const L = flexHoy();
-  const filaLista = ({lt, it, hecha}) => `<div class="fx-f fx-lista ${hecha ? 'ok' : ''}" style="--c:#8b5cf6" onclick="proxClic(event,'${lt.id}','${it.id}')" ondblclick="proxDbl(event,'${lt.id}','${it.id}')">
+  const filaLista = ({lt, it, hecha}) => `<div class="fx-f fx-lista ${hecha ? 'ok' : ''}" style="--c:${colorIt(it)}" onclick="proxClic(event,'${lt.id}','${it.id}')" ondblclick="proxDbl(event,'${lt.id}','${it.id}')">
       <button class="fx-cas" onclick="proximaTog('${it.id}')" aria-label="${hecha ? 'Desmarcar' : 'Marcar como terminada'}">${hecha ? '✓' : ''}</button>
       <div class="fx-t"><b>${esc(it.t)}</b></div>${!hecha && estaEnFocus(it.t) ? botonFocoHTML() : ''}</div>`;
   const fila = ({e, k, hecha, atras}) => { const em = (e.empezo || {})[k], te = (e.termino || {})[k];
@@ -8464,7 +8509,7 @@ function flexEjemplo(t){ flexAdd(t); }
 function flexAdd(t){
   t = String(t || '').trim().slice(0, 200); if(!t) return;
   const l = proximasLista(); if(!l) return;
-  (l.items = l.items || []).push({id: uid(), t, ok: false});
+  (l.items = l.items || []).push({id: uid(), t, ok: false, prio: 1});
   listaCambio(l); render(); flexPinta();
   setTimeout(() => { const i = $('#flex-pop .fx-add'); if(i) i.focus(); }, 40);
 }
@@ -8478,9 +8523,9 @@ function flexPinta(){ const p = $('#flex-pop'); if(p) p.innerHTML = flexHTML(); 
 let proxClickT = null, proxPopInfo = null, proxEd = null;
 function cerrarProxima(){ const p = $('#prox-pop'); if(p) p.remove(); proxPopInfo = null; }
 function proxPopHTML(l, it){
-  const c = l.color || '#8b5cf6';
+  const c = colorIt(it);
   return `<div class="ep-bar"><button type="button" class="ep-ico" title="Editar" aria-label="Editar" onclick="event.stopPropagation(); editarProxima('${l.id}','${it.id}')">${ICO_EP_LAPIZ}</button><button type="button" class="ep-ico" title="Borrar" aria-label="Borrar" onclick="event.stopPropagation(); proxBorrar('${l.id}','${it.id}')">${ICO_PAPELERA}</button><button type="button" class="ep-ico" title="Pasar al calendario" aria-label="Pasar al calendario" onclick="event.stopPropagation(); proxCalendario('${l.id}','${it.id}')">${ICO_CAL}</button><button type="button" class="ep-ico" title="Cerrar" aria-label="Cerrar" onclick="event.stopPropagation(); cerrarProxima()">${ICO_CRUZ}</button></div>
-    <div class="ep-fila ep-tit"><i class="ep-cuad" style="background:${c}"></i><div><h3 class="${it.ok ? 'ok' : ''}">${esc(it.t)}</h3><p>${esc(l.t)}</p></div></div>
+    <div class="ep-fila ep-tit"><i class="ep-cuad" style="background:${c}"></i><div><h3 class="${it.ok ? 'ok' : ''}">${esc(it.t)}</h3><p>${esc(l.t)} · ${esc(prioItTxt(it))}</p></div></div>
     <div class="ep-bots"><button type="button" class="ep-hecho ${it.ok ? 'sel' : 'ep-prin'}" onclick="proxHecho('${l.id}','${it.id}')">${it.ok ? '✓ Hecha · desmarcar' : 'Marcar como hecho'}</button><button type="button" class="ep-hecho" onclick="editarProxima('${l.id}','${it.id}')">Editar</button></div>`;
 }
 function verProxima(lid, iid, x, y){
@@ -8514,21 +8559,23 @@ function proxEdLista(id, b){ if(!proxEd) return; proxEd.lista = id; b.parentNode
 function editarProxima(lid, iid){
   clearTimeout(proxClickT); proxClickT = null; cerrarFlex(); cerrarProxima();
   const l = listaDe(lid), it = l && (l.items || []).find(z => z.id === iid); if(!l || !it) return;
-  proxEd = {lid, iid, lista: lid}; listaGTDEnsure();
+  proxEd = {lid, iid, lista: lid, prio: prioIt(it)}; listaGTDEnsure();
   const gtd = listasDe().filter(x => x.gtd);
   mostrarHoja(`<div class="hoja-cab"><div><h2>Editar tarea</h2></div></div>
     <div class="campo-voz" style="margin-top:10px"><input type="text" id="px-t" maxlength="200" value="${esc(it.t)}" onkeydown="if(event.key==='Enter'){event.preventDefault();guardarProxima()}">${botonMic()}</div>
     <p class="eti" style="margin-top:12px">Lista</p>
     <div class="chips" style="justify-content:flex-start;margin:8px 0;flex-wrap:wrap">${gtd.map(x => `<button type="button" class="chip ${x.id === lid ? 'sel' : ''}" style="--c:${x.color}" onclick="proxEdLista('${x.id}',this)">${esc(x.t)}</button>`).join('')}</div>
+    <p class="eti" style="margin-top:12px">El color indica la prioridad</p>
+    ${chipsPrio('proxEd.prio', proxEd.prio)}
     <label class="prox-ed-ok"><input type="checkbox" id="px-ok" ${it.ok ? 'checked' : ''}> Tarea hecha</label>
-    <div class="ed-bots"><button class="btn prim" onclick="guardarProxima()">Guardar</button><button class="btn peligro" onclick="borrarProxima()">Borrar</button><button class="btn sec" onclick="salirProxima()">Cancelar</button></div>`, '#8b5cf6');
+    <div class="ed-bots"><button class="btn prim" onclick="guardarProxima()">Guardar</button><button class="btn peligro" onclick="borrarProxima()">Borrar</button><button class="btn sec" onclick="salirProxima()">Cancelar</button></div>`, colorIt(it));
 }
 function guardarProxima(){
   const e = proxEd; if(!e) return;
   const t = valor('px-t').trim(); if(!t){ aviso('Escribe el nombre de la tarea'); return; }
   const src = listaDe(e.lid); if(!src) return;
   const arr = src.items || [], idx = arr.findIndex(x => x.id === e.iid); if(idx < 0) return;
-  const it = arr[idx]; it.t = t.slice(0, 200); it.ok = !!($('#px-ok') && $('#px-ok').checked);
+  const it = arr[idx], g = guardaPrio(e.prio, t.slice(0, 200)); it.t = g.t; it.prio = g.prio; it.ok = !!($('#px-ok') && $('#px-ok').checked);
   if(e.lista && e.lista !== e.lid){ const d = listaDe(e.lista); if(d){ arr.splice(idx, 1); d.items = d.items || []; d.items.push(it); d.mod = ahoraISO(); } }
   src.mod = ahoraISO(); guardar(); proxEd = null; cerrarHoja(); render(); flexPinta(); if(pipWin) pintarFlotante();
 }
@@ -8976,7 +9023,7 @@ function nuevoEvento(k, ini, pre){
 function editarEvento(id, k){
   clearTimeout(evAutoT); evAutoT = null;
   const e = AG_().eventos.find(x => x.id === id); if(!e) return;
-  evEd = {id, k, tipo: e.tipo || 'tarea', rep: e.rep || 'no', prio: marcaDe(e.t) || e.prio || 0, icono: e.icono || null, areas: areasEv(e).map(a => a.id), dias: (e.dias || [diaSem(e.dia)]).slice(),
+  evEd = {id, k, tipo: e.tipo || 'tarea', rep: e.rep || 'no', prio: marcaDe(e.t) || e.prio || (e.tipo === 'habito' ? 0 : 1), icono: e.icono || null, areas: areasEv(e).map(a => a.id), dias: (e.dias || [diaSem(e.dia)]).slice(),
     frec: e.frec || 'diario', veces: e.veces || 3, cada: e.cada || 2, fijo: e.fijo != null ? e.fijo : null, ...avisosEditar(e), acc: e.acc || null, tzs: (e.tzs && e.tzs.length ? e.tzs : e.tz ? [e.tz] : []).slice(), correo: !!(e.correo || (e.correos && e.correos.length)), adj: (e.adj || []).map(a => ({id: a.id, t: a.t})), adjNuevas: [], adjQuitar: [], repN: e.repN || 1, repU: e.repU || 'semana', repMes: e.repMes || 'dia', repDias: (e.repDias || []).slice(), repFin: e.repFin || 'nunca', repFinDia: e.repFinDia || '', repFinN: e.repFinN || 13, armado: false};
   pintarEvento(e);
 }
@@ -9030,7 +9077,7 @@ function despValor(id){
   if(id === 'snd') return `${despValor('son')} · ${durAlarmaTxt()}`;
   if(id === 'son') return (alarmaNativa() ? 'Sonido del teléfono' : (ALARMAS.find(a => a.k === alarmaTipo()) || ALARMAS[0]).t) + (alarmaGradual() ? ' · gradual' : '');
   if(id === 'sdur') return durAlarmaTxt();
-  if(id === 'prio') return ({rana: 'Alta (difícil)', estrella: 'Alta (estrella)', 2: 'Media', 1: 'Baja'})[evEd.prio] || 'Sin prioridad';
+  if(id === 'prio') return ({rana: 'Alta (difícil)', estrella: 'Alta (estrella)', 2: 'Media', 1: 'Baja'})[evEd.prio] || 'Baja';
   if(id === 'dur'){ const d = durEv(); return d ? fmtDur(d) : '—'; }
   if(id === 'rep') return (opcionesRep().find(o => o.k === (evEd.rep || 'no')) || {t: 'No se repite'}).t;
   if(id === 'rec' && evEd.tipo === 'habito'){ const l = [...(evEd.avisos.includes(0) ? ['A la hora'] : []), ...(evEd.horasAviso || []).slice().sort((a, b) => a - b).map(T => 'A las ' + hm(T))]; return l.length ? l.join(', ') : 'Sin recordatorio'; }
@@ -9200,13 +9247,10 @@ function despElegir(id, k){
   }
   if(id === 'sdur'){ alarmaDurSet(+k); pintarDesp(id); return; }
   if(id === 'rep'){ if(k === 'pers'){ despTocar(id); repPersAbrir(); return; } evEd.rep = k; pintarDesp(id); despTocar(id); return; }   // una sola: se cierra
-  if(id === 'prio'){   // 5.38: una sola; tocar la elegida la quita (sin prioridad)
-    let v = /^\d$/.test(String(k)) ? +k : k; if(evEd.prio === v) v = 0;
-    const b = [...document.querySelectorAll('.ev-prios .ev-prio')][PRIO_OPC.findIndex(o => o.v === v)];
+  if(id === 'prio'){   // 11.15: tocar la elegida ya no deja «sin prioridad»: pasa a baja
+    let v = /^\d$/.test(String(k)) ? +k : k; if(evEd.prio === v) v = 1;
+    const b = [...document.querySelectorAll('.ev-prios .ev-prio')][PRIO_OPC.findIndex(o => String(o.v) === String(v))];
     if(b) evPrioB(String(v), b);
-    else { evEd.prio = 0; document.querySelectorAll('.ev-prios .ev-prio').forEach(x => x.classList.remove('sel'));
-      const t = $('#ev-t'); if(t){ const n = ponMarca(t.value, null); if(n !== t.value){ t.value = n; tituloEv(t); } }
-      const pn = $('#ev-prio-info'); if(pn) pn.textContent = ''; centraVer(); }
     pintarDesp(id); despTocar(id); return;
   }
   if(id === 'dur'){ const i = minDeHora(valor('ev-ini')); if(i != null) $('#ev-fin').value = hhmm(Math.min(i + +k, 1439)); pintarDesp(id); despTocar(id); return; }
@@ -10513,10 +10557,15 @@ document.addEventListener('contextmenu', ev => {
 document.addEventListener('mousedown', ev => { if($('#ev-ctx') && !ev.target.closest('#ev-ctx')) cerrarCtx(); });
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape') cerrarCtx(); });
 addEventListener('scroll', cerrarCtx, {passive: true});
-function evPrioB(k, b){ const v = /^\d$/.test(String(k)) ? +k : k; evEd.prio = v; const o = PRIO_OPC.find(x => String(x.v) === String(v)); if(o) evEd.color = o.c; b.parentNode.querySelectorAll('.ev-prio').forEach(x => x.classList.toggle('sel', x === b));
-  const dv = $('#dv-color'); if(dv && o) dv.textContent = o.c === '#ef4444' ? 'Urge' : o.c === '#22c55e' ? 'Importante' : o.t;
+function evPrioB(k, b){
+  const v = /^\d$/.test(String(k)) ? +k : k; evEd.prio = v; evEd.color = null;   // 11.15: la prioridad manda en el color; nunca se queda «sin prioridad»
+  if(typeof v === 'number'){ const t = $('#ev-t'); if(t){ const n = ponMarca(t.value, null); if(n !== t.value){ t.value = n; tituloEv(t); } } }
+  b.parentNode.querySelectorAll('.ev-prio').forEach(x => x.classList.toggle('sel', x === b));
+  const dv = $('#dv-color'); if(dv) dv.innerHTML = evColorValor();
+  const lc = $('#dl-color'); if(lc) lc.innerHTML = evColorListaHTML();
   centraVer();
-  if(typeof v === 'string') avisoMarca({t: '', dia: valor('ev-dia') || evEd.k, tipo: 'tarea', id: evEd.id, rep: 'no'}, v); }
+  if(typeof v === 'string') avisoMarca({t: '', dia: valor('ev-dia') || evEd.k, tipo: 'tarea', id: evEd.id, rep: 'no'}, v);
+}
 function evAbrirFecha(){ $('#ev-res').hidden = true; $('#ev-fecha').hidden = false; evTzAlinear(); setTimeout(evTzAlinear, 150); }   // 6.74: las zonas se alinean cuando el día y la hora ya se ven (antes, con la hoja recién abierta, salían todas a la izquierda)
 /* El día: el botón abre el calendario del sistema */
 function evElegirDia(){ const i = $('#ev-dia'); try{ i.showPicker(); }catch(e){ i.focus(); i.click(); } }
@@ -10547,14 +10596,16 @@ const ICO_PETALO = '<svg viewBox="-12 -12 24 24" width="18" height="18" fill="no
 /* 5.37 (Gustavo: «en el bloque de Focus todavía sale Sin prioridad, Baja, Media y Alta»): editar y añadir tareas de Focus
    usan las mismas prioridades que el calendario: alta (tarea rana), alta (tarea estrella), media y baja. Tocar la elegida la quita
    (sin prioridad). La rana y la estrella van al principio del nombre, como en el calendario (`ponMarca`) */
-const prioIni = (texto, prio) => marcaDe(texto) || prio || 0;
-const guardaPrio = (v, t) => typeof v === 'string' ? {prio: 3, t: ponMarca(t, v)} : {prio: v || 0, t: ponMarca(t, null)};
+const prioIni = (texto, prio) => marcaDe(texto) || prio || 1;
+const guardaPrio = (v, t) => typeof v === 'string' ? {prio: 3, t: ponMarca(t, v)} : {prio: v || 1, t: ponMarca(t, null)};
 const chipsPrio = (donde, actual) => `<div class="chips-prio">${PRIO_OPC.map(o => `<button type="button" class="prio-color-chip ${o.v === actual ? 'sel' : ''}" style="--c:${o.c}" title="${o.t}" onclick="chipPrio(this, '${donde}', '${o.v}')"><i class="color-cuad"></i><small>${PRIO_CORTO[o.v]}</small></button>`).join('')}</div>`;
 function chipPrio(b, donde, v){
   v = /^\d$/.test(v) ? +v : v;
-  const ya = b.classList.contains('sel'); if(ya) v = 0;
-  if(donde === 'prioNueva') prioNueva = v; else if(edicion) edicion.prio = v;
-  b.parentNode.querySelectorAll('.prio-color-chip').forEach(c => c.classList.toggle('sel', !ya && c === b));
+  const ya = b.classList.contains('sel'); if(ya) v = 1;   // 11.15: quitar la elegida deja prioridad baja, nunca «sin prioridad»
+  if(donde === 'prioNueva') prioNueva = v; else if(donde === 'proxEd.prio'){ if(proxEd) proxEd.prio = v; } else if(edicion) edicion.prio = v;
+  const cont = b.parentNode, chips = [...cont.querySelectorAll('.prio-color-chip')];
+  const idx = PRIO_OPC.findIndex(o => String(o.v) === String(v));
+  chips.forEach((c, i) => c.classList.toggle('sel', i === idx));
 }
 const bandX = x => x && x.prio ? ICO_BANDERA(prioDe(x).c) + ' ' : '';
 /* Duración (Gustavo): de 15 min a 3 h; en las tareas de Life y en el calendario */
@@ -10897,7 +10948,7 @@ function guardarEvento(auto){
   if(!e){ e = {id: uid(), creada: ahoraISO(), saltar: [], hechos: []}; A.eventos.push(e); }
   const prevT = e.t;
   Object.assign(e, {t, tipo: e0.tipo, dia, dias: e0.tipo === 'habito' ? e0.dias.slice().sort() : [], frec: e0.tipo === 'habito' ? (e0.frec || 'diario') : null, veces: e0.veces || 3, cada: Math.max(2, e0.cada || 2), todo, ini: todo ? null : ini, fin: todo ? null : fin,
-    area: e0.areas[0] || null, areas: e0.areas.slice(), rep: e0.tipo === 'habito' ? 'no' : (e0.rep || 'no'), prio: e0.tipo === 'habito' ? 0 : marcaDe(t) || typeof e0.prio === 'string' ? 3 : (e0.prio || 0), icono: e0.tipo === 'habito' ? null : (e0.icono || null), desc: rtTexto(), descH: rtHTML(), tzs: (evEd.tzs || []).slice(), tz: (evEd.tzs || [])[0] || null, correo: !!evEd.correo, correos: evEd.correo ? [60] : [], adj: adjFinal(), centra: !!e0.centra, color: e0.color || null, ...(evEd.rep === 'pers' ? {repN: evEd.repN, repU: evEd.repU, repMes: evEd.repU === 'mes' ? evEd.repMes || 'dia' : null, repDias: evEd.repDias.slice(), repFin: evEd.repFin, repFinDia: evEd.repFin === 'el' ? evEd.repFinDia : '', repFinN: evEd.repFinN} : {repN: null, repU: null, repMes: null, repDias: null, repFin: null, repFinDia: null, repFinN: null}), avisos: avisosFinal(e0, todo, ini), horasAviso: e0.tipo === 'habito' ? (e0.horasAviso || []).slice().sort((a, b) => a - b) : [], acc: e0.acc || null, obj: e0.tipo === 'habito' ? objLeer() : null, fijo: e0.tipo === 'habito' && e0.frec === 'semanal' && (e0.veces || 3) === 1 && e0.fijo != null ? e0.fijo : null, mod: ahoraISO()});
+    area: e0.areas[0] || null, areas: e0.areas.slice(), rep: e0.tipo === 'habito' ? 'no' : (e0.rep || 'no'), prio: e0.tipo === 'habito' ? 0 : (marcaDe(t) || typeof e0.prio === 'string' ? 3 : (e0.prio || 1)), icono: e0.tipo === 'habito' ? null : (e0.icono || null), desc: rtTexto(), descH: rtHTML(), tzs: (evEd.tzs || []).slice(), tz: (evEd.tzs || [])[0] || null, correo: !!evEd.correo, correos: evEd.correo ? [60] : [], adj: adjFinal(), centra: !!e0.centra, color: e0.color || null, ...(evEd.rep === 'pers' ? {repN: evEd.repN, repU: evEd.repU, repMes: evEd.repU === 'mes' ? evEd.repMes || 'dia' : null, repDias: evEd.repDias.slice(), repFin: evEd.repFin, repFinDia: evEd.repFin === 'el' ? evEd.repFinDia : '', repFinN: evEd.repFinN} : {repN: null, repU: null, repMes: null, repDias: null, repFin: null, repFinDia: null, repFinN: null}), avisos: avisosFinal(e0, todo, ini), horasAviso: e0.tipo === 'habito' ? (e0.horasAviso || []).slice().sort((a, b) => a - b) : [], acc: e0.acc || null, obj: e0.tipo === 'habito' ? objLeer() : null, fijo: e0.tipo === 'habito' && e0.frec === 'semanal' && (e0.veces || 3) === 1 && e0.fijo != null ? e0.fijo : null, mod: ahoraISO()});
   if(!e0.id && e0.centraN && e0.centraN.length){ e.centraOk = {[dia]: e0.centraN.slice().sort()}; }
   if(!e0.id && e0.centraResN){ e.centraRes = {[dia]: e0.centraResN}; }   // 6.91: marcas hechas antes de guardar
   let xAcc = (e.acc && !repite(e)) ? D.acciones.find(z => z.id === e.acc) : null;
@@ -12523,6 +12574,7 @@ function fusionar(local, remoto){
   const sesL = local.ultraSesion, sesR = remoto.ultraSesion;
   if(sesL || sesR) r.ultraSesion = (sesR && (sesR.mod || '') > (sesL && sesL.mod || '')) ? sesR : sesL;
   else r.ultraSesion = null;
+  migrarPrioBaja(r);   // 11.15: al fusionar, ninguna tarea se queda sin prioridad ni con color viejo
   return r;
 }
 /* Gustavo (4.04, «no se actualizan tareas en mi móvil»): al abrir, lo de la nube se unía con lo de aquí pero el Calendario
@@ -13611,7 +13663,7 @@ function listaOrdArr(ev, id){
     const l = listaDe(id); if(l) listaCambio(l); else { guardar(); render(); } };
   addEventListener('pointermove', mov); addEventListener('pointerup', fin); addEventListener('pointercancel', fin);
 }
-const listaItemsHTML = l => `<ul class="li-items">${(l.items || []).map(it => `<li class="${it.ok ? 'ok' : ''}" data-iid="${it.id}"><span class="li-asa" title="${l.gtd ? 'Arrastra para cambiar de posición o de lista' : 'Arrastra para cambiar de posición'}" aria-label="Mover" onpointerdown="listaArr(event,'${l.id}')">${ICO_SEIS}</span><button class="li-chk" aria-label="${it.ok ? 'Desmarcar' : 'Marcar'}" onclick="listaChk('${l.id}','${it.id}')">${it.ok ? '✓' : ''}</button><div class="li-it" contenteditable="true" role="textbox" data-ph="Nuevo elemento" aria-label="Elemento" onblur="listaItemT('${l.id}','${it.id}', this.innerText)" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }">${esc(it.t)}</div>${l.gtd === 'acciones' && !it.ok && estaEnFocus(it.t) ? `<button type="button" class="li-foco" title="En Focus · Ir a Focus" aria-label="En Focus" onclick="event.stopPropagation(); ir('inicio'); window.scrollTo(0,0)">${ICO_FOCUS_COLOR}</button>` : ''}${l.gtd ? `<button class="li-cal" title="Añadir al calendario" aria-label="Añadir al calendario" onclick="listaACalendario('${l.id}','${it.id}')">${ICO_CAL}</button>` : ''}<button class="li-x" title="Eliminar fila" aria-label="Eliminar fila" onclick="listaQuitar('${l.id}','${it.id}')">×</button></li>`).join('')}</ul>`;
+const listaItemsHTML = l => `<ul class="li-items">${(l.items || []).map(it => `<li class="${it.ok ? 'ok' : ''}" data-iid="${it.id}"${l.gtd ? ` style="--c:${colorIt(it)}"` : ''}><span class="li-asa" title="${l.gtd ? 'Arrastra para cambiar de posición o de lista' : 'Arrastra para cambiar de posición'}" aria-label="Mover" onpointerdown="listaArr(event,'${l.id}')">${ICO_SEIS}</span><button class="li-chk" aria-label="${it.ok ? 'Desmarcar' : 'Marcar'}" onclick="listaChk('${l.id}','${it.id}')">${it.ok ? '✓' : ''}</button><div class="li-it" contenteditable="true" role="textbox" data-ph="Nuevo elemento" aria-label="Elemento" onblur="listaItemT('${l.id}','${it.id}', this.innerText)" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); this.blur(); }">${esc(it.t)}</div>${l.gtd === 'acciones' && !it.ok && estaEnFocus(it.t) ? `<button type="button" class="li-foco" title="En Focus · Ir a Focus" aria-label="En Focus" onclick="event.stopPropagation(); ir('inicio'); window.scrollTo(0,0)">${ICO_FOCUS_COLOR}</button>` : ''}${l.gtd ? `<button class="li-cal" title="Añadir al calendario" aria-label="Añadir al calendario" onclick="listaACalendario('${l.id}','${it.id}')">${ICO_CAL}</button>` : ''}<button class="li-x" title="Eliminar fila" aria-label="Eliminar fila" onclick="listaQuitar('${l.id}','${it.id}')">×</button></li>`).join('')}</ul>`;
 /* ---------- 9.74 Listas GTD ---------- */
 const GTD_LISTAS = [
   { gtd: 'acciones', t: 'Lista Próximas acciones', color: LISTA_COL[4],
@@ -13653,7 +13705,7 @@ function listaGTDEnsure(){
   let cambios = 0;
   for(const g of GTD_LISTAS){
     if(L.some(l => l.gtd === g.gtd)) continue;
-    D.listas.push({id: uid(), t: g.t, color: g.color, desc: g.desc, gtd: g.gtd, items: g.items.map(x => ({id: uid(), t: x, ok: false})), creada: n, mod: n});
+    D.listas.push({id: uid(), t: g.t, color: g.color, desc: g.desc, gtd: g.gtd, items: g.items.map(x => ({id: uid(), t: x, ok: false, prio: 1})), creada: n, mod: n});
     cambios++;
   }
   // Una sola vez: las listas GTD creadas con la version anterior quedaron en orden inverso.
@@ -13704,11 +13756,11 @@ function listaCambio(l, foco){ l.mod = ahoraISO(); delete l.ej; guardar(); if(vi
 function listaNueva(){ listasDe(); const ui = listaUI(); if(!ui.gen){ ui.gen = true; listaUIPon(ui); } const n = ahoraISO(), l = {id: uid(), t: '', color: LISTA_COL[D.listas.length % LISTA_COL.length], items: [], creada: n, mod: n}; D.listas.unshift(l); listaCambio(l, '.li-t'); }
 function listaAddVacio(id){
   const l = listaDe(id); if(!l) return;
-  const it = {id: uid(), t: '', ok: false}; (l.items = l.items || []).push(it);
+  const it = {id: uid(), t: '', ok: false, prio: 1}; (l.items = l.items || []).push(it);
   listaCambio(l, `.li-items li[data-iid="${it.id}"] .li-it`);
 }
 function listaTit(id, t){ const l = listaDe(id); if(!l) return; t = String(t || '').trim().slice(0, 80); if(t === l.t) return; l.t = t; listaCambio(l); }
-function listaAdd(id, t){ const l = listaDe(id); t = String(t || '').trim().slice(0, 200); if(!l || !t) return; (l.items = l.items || []).push({id: uid(), t, ok: false});
+function listaAdd(id, t){ const l = listaDe(id); t = String(t || '').trim().slice(0, 200); if(!l || !t) return; (l.items = l.items || []).push({id: uid(), t, ok: false, prio: 1});
   const enP = document.activeElement && document.activeElement.closest && document.activeElement.closest('.posit'); listaCambio(l, enP ? `.posit[data-id="${id}"] .li-add` : '.li-add'); }
 function listaChk(id, iid){ const l = listaDe(id), it = l && (l.items || []).find(x => x.id === iid); if(!it) return; it.ok = !it.ok; listaCambio(l); }
 function listaItemT(id, iid, t){ const l = listaDe(id), it = l && (l.items || []).find(x => x.id === iid); if(!it) return; t = String(t || '').trim(); if(!t){ listaQuitar(id, iid); return; } if(t === it.t) return; it.t = t.slice(0, 200); listaCambio(l); }
@@ -14897,6 +14949,7 @@ addEventListener('growpanel-listo', enviarResumen);
   ['#logo-splash','#logo-cab'].forEach(s => { const el = $(s); el.setAttribute('viewBox','-100 -100 200 200'); el.innerHTML = interior; });
   $('#favicon').href = 'data:image/svg+xml,' + encodeURIComponent(logoSVG().replace(/ class="[^"]*"| style="[^"]*"/g, ''));
   ponerVersiones();
+  if(migrarPrioBaja(D)) guardar();   // 11.15: sin prioridad → baja; limpia colores viejos (verde «sin prioridad»)
   // Al abrir, siempre arriba del todo (el navegador recordaba la posición y el aviso de arriba quedaba oculto)
   try{ if('scrollRestoration' in history) history.scrollRestoration = 'manual'; }catch(e){}
   window.scrollTo(0, 0); addEventListener('load', () => window.scrollTo(0, 0));
