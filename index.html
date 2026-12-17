@@ -3061,9 +3061,11 @@ input.blk-barra::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:
 .luna-cielo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0;align-items:start}
 .luna-tarjeta{padding:12px 13px;border-radius:16px;background:var(--tarjeta);border:1px solid var(--linea)}
 .luna-tarjeta h3{margin:0 0 8px;font-size:15px;font-weight:800}
-.luna-dato{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:3px 0;font-size:13.5px}
+.luna-dato{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:3px 0;font-size:13.5px}
 .luna-dato span{color:var(--suave)}
 .luna-dato b{font-variant-numeric:tabular-nums;font-weight:800}
+.luna-dir{display:block;font-size:10.5px;font-weight:700;line-height:1.15;margin-top:2px}
+.luna-nota-luna{font-size:11.5px!important;line-height:1.25!important;margin:6px 0 0!important}
 .luna-fase{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 .luna-emoji{font-size:34px;line-height:1;flex:none}
 .luna-fase b{display:block;font-size:15px}
@@ -3368,7 +3370,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v11.00';
+const VERSION = 'v11.01';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -13508,7 +13510,14 @@ function solHoras(lat, lon, fecha){
     const T = H + RA - 0.06571 * t - 6.622; let UT = (T - lngH) % 24; if(UT < 0) UT += 24;
     return new Date(Date.UTC(y, mes, d) + UT * 3600e3);
   };
-  return { alba: calc(true, 96), sale: calc(true, 90.833), pone: calc(false, 90.833) };
+  const az = (sube, zenit) => {
+    const t = n + ((sube ? 6 : 18) - lngH) / 24, M = 0.9856 * t - 3.289;
+    let L = M + 1.916 * Math.sin(M * rad) + 0.020 * Math.sin(2 * M * rad) + 282.634; L = (L % 360 + 360) % 360;
+    const sinD = 0.39782 * Math.sin(L * rad), h = (90 - zenit) * rad;
+    let c = (sinD - Math.sin(lat * rad) * Math.sin(h)) / (Math.cos(lat * rad) * Math.cos(h)); c = Math.max(-1, Math.min(1, c));
+    const a = Math.acos(c) * deg; return sube ? a : 360 - a;
+  };
+  return { alba: calc(true, 96), sale: calc(true, 90.833), pone: calc(false, 90.833), saleAz: az(true, 90.833), poneAz: az(false, 90.833) };
 }
 /* Posición de la Luna (Schlyter, baja precisión; con las perturbaciones principales) y fase */
 function lunaPos(lat, lon, fecha){
@@ -13543,11 +13552,13 @@ function lunaPos(lat, lon, fecha){
   const gmst = lunaNorm360(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T - T * T * T / 38710000);
   const H = lunaNorm180(gmst + lon - RA);
   const alt = Math.asin(Math.sin(lat * rad) * Math.sin(Dec * rad) + Math.cos(lat * rad) * Math.cos(Dec * rad) * Math.cos(H * rad)) * deg;
+  const yA = -Math.sin(H * rad) * Math.cos(Dec * rad);
+  const xA = Math.cos(lat * rad) * Math.sin(Dec * rad) - Math.sin(lat * rad) * Math.cos(Dec * rad) * Math.cos(H * rad);
+  const az = lunaNorm360(Math.atan2(yA, xA) * deg);
   const elong = lunaNorm360(lonM - lonS);
-  return { alt, RA, Dec, elong, illum: (1 - Math.cos(elong * rad)) / 2 * 100, age: elong / 360 * 29.530588853 };
+  return { alt, az, RA, Dec, elong, illum: (1 - Math.cos(elong * rad)) / 2 * 100, age: elong / 360 * 29.530588853 };
 }
-function lunaFase(lat, lon, fecha){
-  const p = lunaPos(lat, lon, fecha), e = p.elong, il = p.illum;
+function lunaFaseNombre(e, il){
   let nombre = 'Luna nueva', emoji = '🌑';
   if(il < 1.5){ nombre = 'Luna nueva'; emoji = '🌑'; }
   else if(il >= 98.5){ nombre = 'Luna llena'; emoji = '🌕'; }
@@ -13560,7 +13571,11 @@ function lunaFase(lat, lon, fecha){
     else if(e > 270){ nombre = 'Luna menguante'; emoji = '🌘'; }
     else { nombre = 'Gibosa menguante'; emoji = '🌖'; }
   }
-  return { nombre, emoji, illum: Math.round(il), edad: p.age };
+  return { nombre, emoji };
+}
+function lunaFase(lat, lon, fecha){
+  const p = lunaPos(lat, lon, fecha), f = lunaFaseNombre(p.elong, p.illum);
+  return Object.assign(f, { illum: Math.round(p.illum), edad: p.age });
 }
 /* Salida y puesta de la luna (muestreo cada 5 min; umbral geocéntrico del borde superior) */
 function lunaHoras(lat, lon, fecha){
@@ -13579,13 +13594,14 @@ function lunaHoras(lat, lon, fecha){
 function lunaVisibilidad(lat, lon, ahora){
   const y = ahora.getFullYear(), m = ahora.getMonth(), d = ahora.getDate();
   const sh = solHoras(lat, lon, new Date(y, m, d)), shM = solHoras(lat, lon, new Date(y, m, d + 1));
-  const fase = lunaFase(lat, lon, ahora), altAhora = lunaPos(lat, lon, ahora).alt;
+  const fase = lunaFase(lat, lon, ahora), posAhora = lunaPos(lat, lon, ahora), altAhora = posAhora.alt;
   const esDia = !!(sh.sale && sh.pone && ahora >= sh.sale && ahora < sh.pone);
+  const dirAhora = lunaDirTxt(posAhora.az), dirTxt = dirAhora ? `, ${dirAhora.replace(/^Al /, 'al ')}` : '';
   let ahoraTxt;
   if(altAhora > 0.125){
-    if(fase.illum < 2) ahoraTxt = 'Ahora está sobre el horizonte, pero es luna nueva y no se ve.';
-    else if(esDia) ahoraTxt = 'Ahora está sobre el horizonte, pero con luz de día.';
-    else ahoraTxt = 'Ahora mismo se ve en el cielo.';
+    if(fase.illum < 2) ahoraTxt = `Ahora está sobre el horizonte${dirTxt}, pero es luna nueva y no se ve.`;
+    else if(esDia) ahoraTxt = `Ahora está sobre el horizonte${dirTxt}, pero con luz de día.`;
+    else ahoraTxt = `Ahora mismo se ve en el cielo${dirTxt}.`;
   } else ahoraTxt = 'Ahora mismo está bajo el horizonte.';
   const base = { ahoraTxt, alt: altAhora, esDia, fase };
   if(!sh.pone || !shM.sale) return Object.assign(base, { veredicto: 'no', si: false, detalle: 'En esta latitud no se puede calcular bien la noche de hoy.' });
@@ -13625,8 +13641,83 @@ function lunaPonLugar(lat, lon, nombre){
     localStorage.setItem('ronquino-sollug', JSON.stringify({ lat: la, lon: lo, nombre: String(nombre || '') }));
   }catch(e){}
 }
+/* Horas y rumbos oficiales (MET Norway) para la ciudad; si falla la conexión, se usan los cálculos locales de arriba */
+let lunaRemoto = { clave: '', cargando: false, datos: null };
+const LUNA_RUMBOS = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'];
+function lunaRumbo(az){ if(!isFinite(az)) return ''; return 'Al ' + LUNA_RUMBOS[Math.round((((az % 360) + 360) % 360) / 45) % 8]; }
+function lunaDirTxt(az){ const r = lunaRumbo(az); return r ? `${r} (${Math.round(((az % 360) + 360) % 360)}°)` : ''; }
+function lunaRemotoClave(L, ahora){ return `${L.lat},${L.lon},${claveDia(ahora)}`; }
+function lunaRemotoDatos(L, ahora){ const c = lunaRemotoClave(L, ahora); return lunaRemoto.clave === c && lunaRemoto.datos ? lunaRemoto.datos : null; }
+async function lunaCargarRemoto(L, ahora){
+  const clave = lunaRemotoClave(L, ahora);
+  if(lunaRemoto.clave === clave && (lunaRemoto.cargando || lunaRemoto.datos)) return;
+  lunaRemoto = { clave, cargando: true, datos: null };
+  const offMin = -ahora.getTimezoneOffset();
+  const off = (offMin >= 0 ? '+' : '-') + String(Math.floor(Math.abs(offMin) / 60)).padStart(2, '0') + ':' + String(Math.abs(offMin) % 60).padStart(2, '0');
+  const d0 = claveDia(ahora), d1 = sumarDias(d0, 1);
+  const pedir = (cuerpo, fecha) => fetch(`https://api.met.no/weatherapi/sunrise/3.0/${cuerpo}?lat=${L.lat}&lon=${L.lon}&date=${fecha}&offset=${encodeURIComponent(off)}`)
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  const [s0, s1, m0, m1] = await Promise.all([pedir('sun', d0), pedir('sun', d1), pedir('moon', d0), pedir('moon', d1)]);
+  if(lunaRemoto.clave !== clave) return;
+  const ok = s0 && s0.properties && m0 && m0.properties;
+  lunaRemoto = { clave, cargando: false, datos: ok ? { sun0: s0.properties, sun1: s1 && s1.properties, moon0: m0.properties, moon1: m1 && m1.properties } : null };
+  if(ok && $('#hoja')) lunaPinta();
+}
+function lunaEventosRemotos(rem){
+  const out = [];
+  const add = p => { if(!p) return; if(p.moonrise && p.moonrise.time) out.push({ tipo: 'sube', t: new Date(p.moonrise.time), az: p.moonrise.azimuth }); if(p.moonset && p.moonset.time) out.push({ tipo: 'pone', t: new Date(p.moonset.time), az: p.moonset.azimuth }); };
+  if(rem){ add(rem.moon0); add(rem.moon1); }
+  return out.filter((e, i, a) => a.findIndex(x => x.tipo === e.tipo && Math.abs(x.t - e.t) < 60000) === i).sort((a, b) => a.t - b.t);
+}
+function lunaEventosLocales(L, ahora){
+  const out = [], y = ahora.getFullYear(), m = ahora.getMonth(), d = ahora.getDate();
+  for(let n = 0; n < 2; n++){
+    const h = lunaHoras(L.lat, L.lon, new Date(y, m, d + n));
+    h.sube.forEach(t => out.push({ tipo: 'sube', t, az: lunaPos(L.lat, L.lon, t).az }));
+    h.pone.forEach(t => out.push({ tipo: 'pone', t, az: lunaPos(L.lat, L.lon, t).az }));
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+function lunaCieloDatos(L, ahora){
+  const rem = lunaRemotoDatos(L, ahora);
+  let sol = solHoras(L.lat, L.lon, ahora), fase = lunaFase(L.lat, L.lon, ahora), vis = lunaVisibilidad(L.lat, L.lon, ahora);
+  let eventos = [];
+  if(rem){
+    const s = rem.sun0;
+    if(s){
+      if(s.sunrise && s.sunrise.time) sol.sale = new Date(s.sunrise.time);
+      if(s.sunset && s.sunset.time) sol.pone = new Date(s.sunset.time);
+      if(s.sunrise && isFinite(s.sunrise.azimuth)) sol.saleAz = s.sunrise.azimuth;
+      if(s.sunset && isFinite(s.sunset.azimuth)) sol.poneAz = s.sunset.azimuth;
+    }
+    if(rem.moon0 && isFinite(rem.moon0.moonphase)){
+      const e = lunaNorm360(rem.moon0.moonphase), il = (1 - Math.cos(e * LUNA_RAD)) / 2 * 100;
+      fase = Object.assign(lunaFaseNombre(e, il), { illum: Math.round(il) });
+    }
+    eventos = lunaEventosRemotos(rem);
+    if(vis.si && eventos.length){
+      const shM = solHoras(L.lat, L.lon, new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1));
+      const sunriseT = rem.sun1 && rem.sun1.sunrise && rem.sun1.sunrise.time ? new Date(rem.sun1.sunrise.time) : shM.sale;
+      const sunsetT = sol.pone;
+      if(sunsetT && sunriseT){
+        const riseN = eventos.find(e => e.tipo === 'sube' && e.t >= sunsetT && e.t <= sunriseT);
+        const setN = eventos.find(e => e.tipo === 'pone' && e.t >= sunsetT && e.t <= sunriseT);
+        let ini = vis.ini, fin = vis.fin;
+        if(riseN && vis.ini && vis.ini - sunsetT > 12 * 60000) ini = riseN.t;
+        if(setN) fin = setN.t;
+        const desde = Math.abs(ini - sunsetT) < 12 * 60000 ? 'desde el atardecer' : `a partir de las ${lunaHoraTxt(ini)}`;
+        const hasta = Math.abs(fin - sunriseT) < 12 * 60000 ? 'hasta el amanecer' : `hasta las ${lunaHoraTxt(fin)}`;
+        vis = Object.assign({}, vis, { ini, fin, detalle: `Se verá esta noche ${desde} ${hasta}.` });
+      }
+    }
+  }
+  if(!eventos.length) eventos = lunaEventosLocales(L, ahora);
+  const proxSube = eventos.find(e => e.tipo === 'sube' && e.t > ahora) || null;
+  const proxPone = eventos.find(e => e.tipo === 'pone' && e.t > ahora) || null;
+  return { sol, fase, vis, proxSube, proxPone };
+}
 let lunaEstado = { editar: false, q: '', res: [], buscando: false, error: '', geo: false };
-function lunaPinta(forzar){ if(!forzar && !$('#hoja')) return; mostrarHoja(lunaHTML(), '#7c3aed'); }
+function lunaPinta(forzar){ if(!forzar && !$('#hoja')) return; mostrarHoja(lunaHTML(), '#7c3aed'); const L = lunaLugar(); if(L) lunaCargarRemoto(L, new Date()); }
 function abrirLuna(){ lunaEstado = { editar: false, q: '', res: [], buscando: false, error: '', geo: false }; lunaPinta(true); }
 function lunaTema(t){ ponerTema(t); lunaEstado.error = ''; lunaPinta(true); }
 function lunaEditar(){ lunaEstado.editar = true; lunaEstado.error = ''; lunaEstado.res = []; lunaPinta(true); }
@@ -13681,12 +13772,16 @@ function lunaHTML(){
     h += `<section class="luna-bloque"><h3>Tu ubicación</h3><div class="luna-lugar"><b>📍 ${esc(L.nombre || `${L.lat.toFixed(2)}°, ${L.lon.toFixed(2)}°`)}</b><button type="button" class="btn sec" onclick="lunaEditar()">Cambiar</button></div><p class="luna-nota">La misma ubicación que en Amable Sleep. Latitud ${L.lat.toFixed(2)}°.</p></section>`;
   }
   if(L){
-    const sol = solHoras(L.lat, L.lon, ahora), fase = lunaFase(L.lat, L.lon, ahora), vis = lunaVisibilidad(L.lat, L.lon, ahora);
+    const { sol, fase, vis, proxSube, proxPone } = lunaCieloDatos(L, ahora);
     const luzMin = sol.sale && sol.pone ? Math.max(0, Math.round((sol.pone - sol.sale) / 60000)) : null;
     const luzTxt = luzMin != null ? `${Math.floor(luzMin / 60)} h ${String(luzMin % 60).padStart(2, '0')} min` : '—';
+    const verHTML = vis.si ? `<div class="luna-ver si">${esc(vis.detalle)}</div>` : `<div class="luna-ver no">No se verá esta noche</div><p class="luna-detalle">${esc(vis.detalle)}</p>`;
+    const filaDato = (rot, hora, dir, cond) => `<div class="luna-dato"><span>${rot}${dir && cond ? `<small class="luna-dir">${esc(dir)}</small>` : ''}</span><b>${hora}</b></div>`;
+    const saleDir = sol.sale ? lunaDirTxt(sol.saleAz) : '', poneDir = sol.pone ? lunaDirTxt(sol.poneAz) : '';
+    const subeDir = proxSube ? lunaDirTxt(proxSube.az) : '', poneLunaDir = proxPone ? lunaDirTxt(proxPone.az) : '';
     h += `<div class="luna-cielo">
-      <section class="luna-tarjeta"><h3>El sol</h3><div class="luna-dato"><span>Alba</span><b>${sol.alba ? lunaHoraTxt(sol.alba) : '—'}</b></div><div class="luna-dato"><span>Sale el sol</span><b>${sol.sale ? lunaHoraTxt(sol.sale) : 'No sale'}</b></div><div class="luna-dato"><span>Se pone el sol</span><b>${sol.pone ? lunaHoraTxt(sol.pone) : 'No se pone'}</b></div><div class="luna-dato"><span>Luz de hoy</span><b>${luzTxt}</b></div></section>
-      <section class="luna-tarjeta"><h3>La luna</h3><div class="luna-fase"><span class="luna-emoji">${fase.emoji}</span><div><b>${fase.nombre}</b><small>${fase.illum}% iluminada</small></div></div><div class="luna-ver ${vis.si ? 'si' : 'no'}">${vis.si ? 'Sí, se verá esta noche' : 'No se verá esta noche'}</div><p class="luna-detalle">${esc(vis.detalle)}</p><p class="luna-ahora">${esc(vis.ahoraTxt)}</p></section>
+      <section class="luna-tarjeta"><h3>El sol</h3>${filaDato('Alba', sol.alba ? lunaHoraTxt(sol.alba) : '—', 'Al este', !!sol.alba)}${filaDato('Sale el sol', sol.sale ? lunaHoraTxt(sol.sale) : 'No sale', saleDir, !!sol.sale)}${filaDato('Se pone el sol', sol.pone ? lunaHoraTxt(sol.pone) : 'No se pone', poneDir, !!sol.pone)}<div class="luna-dato"><span>Luz de hoy</span><b>${luzTxt}</b></div></section>
+      <section class="luna-tarjeta"><h3>La luna</h3><div class="luna-fase"><span class="luna-emoji">${fase.emoji}</span><div><b>${fase.nombre}</b><small>${fase.illum}% iluminada</small></div></div>${verHTML}<p class="luna-ahora">${esc(vis.ahoraTxt)}</p>${proxSube || proxPone ? `${filaDato('Próxima salida', proxSube ? lunaHoraTxt(proxSube.t) : '—', subeDir, !!proxSube)}${filaDato('Próxima puesta', proxPone ? lunaHoraTxt(proxPone.t) : '—', poneLunaDir, !!proxPone)}` : ''}<p class="luna-nota-luna">La luna sale por el este y se pone por el oeste; el punto exacto cambia cada día.</p></section>
     </div>`;
   } else {
     h += `<section class="luna-bloque luna-sin"><p>Escribe tu ciudad y te digo a qué hora sale y se pone el sol, en qué fase está la luna y si se verá en el cielo.</p></section>`;
