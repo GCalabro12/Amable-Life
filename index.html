@@ -3536,7 +3536,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v11.43';
+const VERSION = 'v11.44';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -8540,10 +8540,10 @@ function flexHoy(){
   const L = [];
   // 9.89: las «Próximas acciones» del calendario son las de la lista GTD del mismo nombre.
   const lp = proximasLista();
-  if(lp) (lp.items || []).forEach(it => L.push({lt: lp, it, hecha: !!it.ok}));
-  // y siguen saliendo las tareas sin hora del calendario (de hoy y vencidas).
+  if(lp) (lp.items || []).forEach(it => { if(!it.ok) L.push({lt: lp, it, hecha: false}); });
+  // 11.44: esta lista flotante muestra solo lo pendiente; las tachadas quedan en la lista GTD.
   const hoy = hoyK();
-  eventosDe(hoy).filter(esFlexible).forEach(e => L.push({e, k: hoy, hecha: hechoEv(e, hoy)}));
+  eventosDe(hoy).filter(e => esFlexible(e) && !hechoEv(e, hoy)).forEach(e => L.push({e, k: hoy, hecha: false}));
   for(let n = 1; n <= 90; n++){ const k = sumarDias(hoy, -n);
     eventosDe(k).filter(e => esFlexible(e) && !repite(e) && !hechoEv(e, k)).forEach(e => L.push({e, k, hecha: false, atras: n})); }
   return L.sort((a, b) => (a.hecha - b.hecha) || ((b.e ? (b.e.prio || 0) : 0) - (a.e ? (a.e.prio || 0) : 0)));
@@ -12919,7 +12919,7 @@ async function traerNube(){
     const antes = JSON.stringify(D);
     D = fusionar(D, r);
     migrarTextoDefectoGtd(D);
-    migrarFlexAGtd(D);
+    limpiarMigracionFlex();
     aplicarHorarioFoco(); aplicarUltraSesion();
     const ahora = JSON.stringify(D);
     try{ localStorage.setItem(CLAVE, ahora); }catch(e){}
@@ -12970,7 +12970,7 @@ function escucharNube(){
     const antes = JSON.stringify(D);
     D = fusionar(D, r);
     migrarTextoDefectoGtd(D);
-    migrarFlexAGtd(D);
+    limpiarMigracionFlex();
     aplicarHorarioFoco(); aplicarUltraSesion();
     if(JSON.stringify(D) === antes) return;
     try{ localStorage.setItem(CLAVE, JSON.stringify(D)); }catch(e){}
@@ -13989,6 +13989,26 @@ function migrarFlexAGtd(obj){
   }
   if(cambios && obj.bloques) obj.bloques.mod = ahoraISO();
   return cambios;
+}
+/* 11.44: la migración 11.41 se pasó de lista: además de AITPRINT pasó al calendario otras próximas flexibles
+   (tachadas y alguna pendiente). Se devuelven al calendario las creadas en ese mismo instante que AITPRINT,
+   y AITPRINT se queda en la lista. Solo actúa si encuentra a AITPRINT y compañeras de ese mismo grupo. */
+function limpiarMigracionFlex(){
+  const lp = listasDe().find(l => l.gtd === 'acciones'); if(!lp || !Array.isArray(lp.items)) return false;
+  const arr = lp.items;
+  const tsId = id => { const s = String(id || ''); if(!/^[0-9a-z]{11,14}$/i.test(s)) return NaN; const n = parseInt(s.slice(0, -4), 36); return Number.isFinite(n) ? n : NaN; };
+  const anchor = arr.find(it => /^AITPRINT/i.test(String(it.t || ''))); if(!anchor) return false;
+  const ta = tsId(anchor.id); if(!Number.isFinite(ta)) return false;
+  const grupo = arr.filter(it => it !== anchor && Math.abs(tsId(it.id) - ta) <= 5000);
+  if(!grupo.length) return false;
+  const ids = new Set(grupo.map(it => it.id));
+  lp.items = arr.filter(it => !ids.has(it.id));
+  const hoy = hoyK();
+  grupo.forEach(it => {
+    AG_().eventos.push({ id: uid(), creada: ahoraISO(), t: it.t, tipo: 'tarea', dia: hoy, dias: [], todo: true, ini: null, fin: null, rep: 'no', prio: it.prio || 1, avisos: [], horasAviso: [], areas: it.area ? [it.area] : [], area: it.area || null, icono: null, saltar: [], hechos: it.ok ? [hoy] : [], desc: it.desc || '', descH: it.descH || '', color: it.color || null, proy: proyArr(it.proy), proyLbl: proyLbls(it.proyLbl), sinGtd: true, mod: ahoraISO() });
+  });
+  lp.mod = ahoraISO();
+  return true;
 }
 function listaMover(id, iid, destId, pos){
   const src = listaDe(id), dst = listaDe(destId); if(!src || !dst || src === dst) return null;
@@ -15398,7 +15418,7 @@ addEventListener('growpanel-listo', enviarResumen);
   if(migrarPrioBaja(D)) guardar();   // 11.15: sin prioridad → baja; limpia colores viejos (verde «sin prioridad»)
   listaGTDEnsure();
   if(migrarTextoDefectoGtd(D)) guardar();   // 11.39: tareas y próximas acciones que ya existían reciben el texto por defecto de su lista
-  if(migrarFlexAGtd(D)) guardar();   // 11.41: las próximas acciones flexibles antiguas pasan a la lista Próximas acciones
+  if(limpiarMigracionFlex()) guardar();   // 11.44: devuelve al calendario las próximas flexibles que se pasaron de más; AITPRINT se queda en la lista
   // Al abrir, siempre arriba del todo (el navegador recordaba la posición y el aviso de arriba quedaba oculto)
   try{ if('scrollRestoration' in history) history.scrollRestoration = 'manual'; }catch(e){}
   window.scrollTo(0, 0); addEventListener('load', () => window.scrollTo(0, 0));
