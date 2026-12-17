@@ -319,6 +319,9 @@ html.en-app .ag-gaia{bottom:152px}
 #toast.ver{opacity:1;transform:translate(-50%,0)}
 #toast.con-boton{display:flex;align-items:center;gap:14px;white-space:nowrap;padding:8px 8px 8px 16px}
 #toast.ver.con-boton{pointer-events:auto}
+#toast.con-boton.toast-lista{white-space:normal;text-align:left;max-width:min(640px,calc(100% - 32px));padding-left:16px}
+#toast.toast-lista span{min-width:0;overflow-wrap:anywhere;line-height:1.25}
+#toast.con-boton.toast-lista button{flex:none}
 #toast button{border:0;border-radius:9px;padding:8px 12px;background:#6d28d9;color:#fff;font-weight:800;font-size:15px}
 
 /* v1.06 · Sin bordes (Gustavo): secciones e imágenes a todo lo ancho, como tarjetas sin marco */
@@ -3312,7 +3315,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v10.04';
+const VERSION = 'v10.05';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -13223,10 +13226,10 @@ function listaQuitar(id, iid){
   const it = items[idx];
   l.items = items.filter(x => x.id !== iid);
   listaCambio(l);
-  avisoDeshacer('Asunto eliminado', () => {
+  avisoDeshacer(`Tarea: ${it.t || 'Sin título'}`, () => {
     const l2 = listaDe(id); if(!l2 || (l2.items || []).some(x => x.id === iid)) return;
     l2.items = l2.items || []; l2.items.splice(Math.min(idx, l2.items.length), 0, it); listaCambio(l2);
-  }, 10000);
+  }, 10000, 'Deshacer borrado', 'toast-lista');
 }
 function listaACalendario(id, iid){
   const l = listaDe(id); if(!l) return;
@@ -13888,10 +13891,10 @@ function avisoAccion(t, etiqueta, fn, ms = 10000){
 }
 /* Aviso de 4 segundos con «Deshacer», por si se ha tocado sin querer */
 let accionDeshacer = null;
-function avisoDeshacer(t, fn, ms = 4000){
+function avisoDeshacer(t, fn, ms = 4000, etiqueta = 'Deshacer', clase = ''){
   const el = $('#toast'); accionDeshacer = fn;
-  el.innerHTML = `<span>${esc(t)}</span><button type="button" onclick="deshacer()">Deshacer</button><button type="button" class="toast-x" aria-label="Cerrar" onclick="cerrarToast()">${ICO_CRUZ}</button>`;
-  el.classList.add('ver', 'con-boton'); clearTimeout(tToast);
+  el.innerHTML = `<span>${esc(t)}</span><button type="button" onclick="deshacer()">${esc(etiqueta)}</button><button type="button" class="toast-x" aria-label="Cerrar" onclick="cerrarToast()">${ICO_CRUZ}</button>`;
+  el.classList.add('ver', 'con-boton'); if(clase) el.classList.add(clase); else el.classList.remove('toast-lista'); clearTimeout(tToast);
   tToast = setTimeout(() => { accionDeshacer = null; el.classList.remove('ver'); }, ms);
 }
 function cerrarToast(){ accionDeshacer = null; clearTimeout(tToast); $('#toast').classList.remove('ver'); }
