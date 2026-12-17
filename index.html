@@ -699,8 +699,12 @@ html:not(.claro) .tz-link{color:#60a5fa}
 .nueva-flex-flecha{font-style:normal;font-size:11px;line-height:1}
 html:not(.claro) .nueva-flex-link{color:#c4b5fd}
 .nueva-flex-pop{position:fixed;z-index:61;background:var(--tarjeta);color:var(--tinta);border-radius:18px;box-shadow:0 16px 44px rgba(0,0,0,.28);padding:12px 12px 10px;max-height:min(78vh,600px);overflow:auto}
-.nueva-flex-item{width:100%;border:0;border-left:3px solid var(--c);font:inherit;color:var(--tinta);text-align:left;cursor:pointer}
+.nueva-flex-item{align-items:flex-start;gap:6px;padding:7px 7px 7px 9px;cursor:pointer;font:inherit;color:var(--tinta)}
 .nueva-flex-item:hover{filter:brightness(1.03)}
+.nueva-flex-pick{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+.nueva-flex-pencil{flex:none;width:30px;height:30px;border:0;border-radius:9px;background:rgba(var(--bl),.07);color:var(--suave);display:grid;place-items:center;cursor:pointer;padding:0;margin-top:1px}
+.nueva-flex-pencil:hover{background:rgba(var(--bl),.14);color:var(--tinta)}
+.nueva-flex-pencil svg{width:18px;height:18px;display:block}
 .ed-tabs{display:flex;gap:8px;margin:4px 0 2px}
 .ed-tabs button{padding:7px 14px;border:0;border-radius:10px;background:rgba(var(--bl),.06);color:var(--suave);font:inherit;font-weight:800;cursor:pointer}
 .ed-tabs button.sel{background:#ead9b9;color:var(--tinta)}
@@ -3456,7 +3460,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v11.13';
+const VERSION = 'v11.14';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -6337,7 +6341,7 @@ function anadirDesdeHoja(id){
   nuevaAccion(id, t); guardar(); sonarHecho(); aviso('Tarea añadida 🌱');
   render();
 }
-let areaNueva = null, prioNueva = 0, durNueva = 0, nuevaAlBloque = false, origenFlex = null, nuevaFlexItems = [];
+let areaNueva = null, prioNueva = 0, durNueva = 0, nuevaAlBloque = false, origenFlex = null, nuevaFlexItems = [], nuevaFlexPencilT = null;
 function flexPendientes(){ return flexHoy().filter(x => !x.hecha); }
 function nuevaDespCerrar(){ document.querySelectorAll('.nueva-desp-panel').forEach(x => x.hidden = true); document.querySelectorAll('.nueva-desp-btn').forEach(x => { x.classList.remove('abierto'); x.setAttribute('aria-expanded', 'false'); }); }
 function nuevaDesp(id){
@@ -6358,6 +6362,7 @@ function nuevaPonArea(id){
   nuevaDespCerrar();
 }
 function nuevaFlexCerrar(){
+  clearTimeout(nuevaFlexPencilT); nuevaFlexPencilT = null;
   const p = $('#nueva-flex-pop'); if(p) p.remove();
   const b = $('#nueva-flex-btn'); if(b) b.setAttribute('aria-expanded', 'false');
 }
@@ -6380,7 +6385,7 @@ function nuevaFlexHTML(){
   const filas = nuevaFlexItems.length ? nuevaFlexItems.map((x, i) => {
     const esEv = !!x.e, tit = esEv ? nombreEv(x.e) : esc(x.it.t);
     const atr = esEv && x.atras ? `<small class="fx-atr">${x.atras === 1 ? 'De ayer' : `De hace ${x.atras} días`}</small>` : '';
-    return `<button type="button" class="fx-f nueva-flex-item" style="--c:${esEv ? colorEv(x.e) : '#8b5cf6'}" onclick="nuevaElegirFlex(${i})"><span class="fx-cas" aria-hidden="true"></span><span class="fx-t"><b>${tit}</b>${atr}</span></button>`;
+    return `<div class="fx-f nueva-flex-item" style="--c:${esEv ? colorEv(x.e) : '#8b5cf6'}" onclick="nuevaElegirFlex(${i})"><button type="button" class="nueva-flex-pick"><span class="fx-cas" aria-hidden="true"></span><span class="fx-t"><b>${tit}</b>${atr}</span></button><button type="button" class="nueva-flex-pencil" title="Abrir tarea" aria-label="Abrir tarea" onclick="nuevaFlexPencilClic(event, ${i})" ondblclick="nuevaFlexPencilDoble(event, ${i})">${ICO_EP_LAPIZ}</button></div>`;
   }).join('') : '<p class="fx-vacio">No tienes próximas tareas pendientes.</p>';
   return `<div class="fx-cab"><div class="fx-cab-t"><b>${esc(titulo)}</b><button type="button" class="fx-ir-gtd" onclick="nuevaFlexIrGTD()">ir a tu lista GTD</button></div><button type="button" class="ep-ico" aria-label="Cerrar" onclick="nuevaFlexCerrar()">${ICO_CRUZ}</button></div><div class="fx-lista">${filas}</div><input class="li-add fx-add" id="nueva-flex-add" placeholder="+ Añadir próxima acción" aria-label="Añadir próxima acción" onkeydown="if(event.key === 'Enter'){ event.preventDefault(); nuevaFlexAnadir(this.value); }">`;
 }
@@ -6403,6 +6408,36 @@ function nuevaFlexAnadir(v){
   (l.items = l.items || []).push({ id: uid(), t, ok: false }); l.mod = ahoraISO(); guardar();
   nuevaFlexItems = flexPendientes(); nuevaFlexPinta();
   const inp = $('#nueva-flex-add'); if(inp) inp.focus();
+}
+/* Lápiz de cada próxima tarea: un clic abre la ventana pequeña; doble clic, la ventana grande */
+function nuevaFlexPencilClic(ev, i){
+  ev.stopPropagation(); ev.preventDefault();
+  const el = ev.currentTarget, x = ev.clientX || 0, y = ev.clientY || 0;
+  clearTimeout(nuevaFlexPencilT);
+  nuevaFlexPencilT = setTimeout(() => { nuevaFlexPencilT = null; nuevaFlexPencilVer(i, el, x, y); }, 300);
+}
+function nuevaFlexPencilDoble(ev, i){
+  ev.stopPropagation(); ev.preventDefault();
+  clearTimeout(nuevaFlexPencilT); nuevaFlexPencilT = null;
+  nuevaFlexPencilEditar(i);
+}
+function nuevaFlexPencilVer(i, el, x, y){
+  const xItem = nuevaFlexItems[i]; if(!xItem || !$('#nueva-flex-pop')) return;
+  if(xItem.e){
+    const e = xItem.e;
+    verEvento(e.id, xItem.k || hoyK(), el, false);
+    nuevaFlexCerrar();
+  } else {
+    const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    nuevaFlexCerrar();
+    verProxima(xItem.lt.id, xItem.it.id, r ? r.left : x, r ? r.top : y);
+  }
+}
+function nuevaFlexPencilEditar(i){
+  const xItem = nuevaFlexItems[i]; if(!xItem) return;
+  nuevaFlexCerrar();
+  if(xItem.e) editarEvento(xItem.e.id, xItem.k || hoyK());
+  else editarProxima(xItem.lt.id, xItem.it.id);
 }
 function nuevaElegirFlex(i){
   const x = nuevaFlexItems[i]; if(!x) return;
