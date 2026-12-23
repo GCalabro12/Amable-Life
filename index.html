@@ -3609,7 +3609,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v11.62';
+const VERSION = 'v11.63';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -13178,6 +13178,12 @@ function fusionar(local, remoto){
   const sesL = local.ultraSesion, sesR = remoto.ultraSesion;
   if(sesL || sesR) r.ultraSesion = (sesR && (sesR.mod || '') > (sesL && sesL.mod || '')) ? sesR : sesL;
   else r.ultraSesion = null;
+  // 11.63: la ciudad de «Luna y cielo» va con los datos; gana la última que se eligió en cualquier aparato
+  const uloc = local.ubicacion, urLoc = remoto.ubicacion;
+  if(lunaLugarValido(uloc) || lunaLugarValido(urLoc)){
+    const ug = (lunaLugarValido(urLoc) && (!lunaLugarValido(uloc) || (urLoc.mod || '') >= (uloc.mod || ''))) ? urLoc : uloc;
+    r.ubicacion = { lat: +ug.lat, lon: +ug.lon, nombre: String(ug.nombre || ''), pais: String(ug.pais || ''), cc: String(ug.cc || '').toUpperCase(), mod: String(ug.mod || '') };
+  }
   migrarPrioBaja(r);   // 11.15: al fusionar, ninguna tarea se queda sin prioridad ni con color viejo
   return r;
 }
@@ -13199,6 +13205,7 @@ async function traerNube(){
     limpiarMigracionFlex();
     migrarProyDesc();
     aplicarHorarioFoco(); aplicarUltraSesion();
+    lunaMigrarLugarLocal();   // 11.63: si la ciudad estaba solo en este aparato, se pasa a la nube para el otro
     const ahora = JSON.stringify(D);
     try{ localStorage.setItem(CLAVE, ahora); }catch(e){}
     nube.leido = Date.now(); nube.ok = Date.now();
@@ -13252,9 +13259,11 @@ function escucharNube(){
     limpiarMigracionFlex();
     migrarProyDesc();
     aplicarHorarioFoco(); aplicarUltraSesion();
-    if(JSON.stringify(D) === antes) return;
+    const migroLugar = lunaMigrarLugarLocal();
+    if(JSON.stringify(D) === antes && !migroLugar) return;
     try{ localStorage.setItem(CLAVE, JSON.stringify(D)); }catch(e){}
     nube.ok = Date.now(); nube.leido = Date.now();
+    if(migroLugar){ try{ guardar(); }catch(e){} }
     pintarDesdeNube();
   }, e => {   // la escucha se corta (red, permisos…): se vuelve a enganchar a los 10 s
     console.warn('nube en tiempo real', e);
@@ -13267,6 +13276,10 @@ function pintarDesdeNube(){
   rerenderDia();
   try{ enviarRecordatorios(); }catch(e){}   // 11.59: si el otro aparato quitó un recordatorio, se quita la alarma nativa ya
   setTimeout(() => { try{ activarRecordatoriosAuto(); }catch(e){} }, 250);
+  if(D && lunaLugarValido(D.ubicacion)){
+    const cambio = lunaCacheLugar(D.ubicacion);
+    if(cambio && $('#hoja') && document.querySelector('#hoja .luna-modos') && !lunaEstado.buscando && !lunaEstado.editar) setTimeout(() => { try{ if($('#hoja') && document.querySelector('#hoja .luna-modos') && !lunaEstado.buscando && !lunaEstado.editar) lunaPinta(true); }catch(e){} }, 100);
+  }
 }
 let tSubida;
 function programarSubida(){ if(!nube.ref) return; clearTimeout(tSubida); tSubida = setTimeout(subirNube, 700); }
@@ -14869,8 +14882,10 @@ function lunaVisibilidad(lat, lon, ahora){
   const iniD = new Date(t[0]), finD = new Date(t[1]);
   return Object.assign(base, { veredicto: 'si', si: true, detalle: lunaDetalleVisible(iniD, finD, sh.pone, shM.sale), ini: iniD, fin: finD });
 }
-/* La ubicación (y su país) se guarda en las mismas claves de Amable Sleep (mismo dominio: gcalabro12.github.io) */
-function lunaLugar(){
+/* La ubicación (y su país) viaja con los datos de la cuenta (D.ubicacion) para tenerse igual en el móvil y en el
+   ordenador; además se guarda en las mismas claves de Amable Sleep (mismo dominio: gcalabro12.github.io) para que
+   las dos apps compartan la ciudad en este aparato. */
+function lunaLugarLocal(){
   let pos = null, g = null;
   try{ pos = JSON.parse(localStorage.getItem('ronquino-solpos') || 'null'); g = JSON.parse(localStorage.getItem('ronquino-sollug') || 'null'); }catch(e){}
   if(pos && isFinite(pos.lat) && isFinite(pos.lon)){
@@ -14880,12 +14895,34 @@ function lunaLugar(){
   if(g && isFinite(g.lat) && isFinite(g.lon)) return { lat: +g.lat, lon: +g.lon, nombre: g.nombre || '', pais: g.pais || '', cc: String(g.cc || '').toUpperCase() };
   return null;
 }
-function lunaPonLugar(lat, lon, nombre, pais, cc){
-  const la = Math.round(lat * 100) / 100, lo = Math.round(lon * 100) / 100;
+const lunaLugarValido = u => !!(u && isFinite(u.lat) && isFinite(u.lon));
+function lunaLugar(){
+  const u = (typeof D !== 'undefined' && D && lunaLugarValido(D.ubicacion)) ? D.ubicacion : null;
+  if(u) return { lat: +u.lat, lon: +u.lon, nombre: u.nombre || '', pais: u.pais || '', cc: String(u.cc || '').toUpperCase() };
+  return lunaLugarLocal();
+}
+function lunaCacheLugar(L){
+  if(!lunaLugarValido(L)) return false;
+  const antes = lunaLugarLocal();
+  const la = Math.round(+L.lat * 100) / 100, lo = Math.round(+L.lon * 100) / 100, nombre = String(L.nombre || ''), pais = String(L.pais || ''), cc = String(L.cc || '').toUpperCase();
   try{
     localStorage.setItem('ronquino-solpos', JSON.stringify({ lat: la, lon: lo }));
-    localStorage.setItem('ronquino-sollug', JSON.stringify({ lat: la, lon: lo, nombre: String(nombre || ''), pais: String(pais || ''), cc: String(cc || '').toUpperCase() }));
+    localStorage.setItem('ronquino-sollug', JSON.stringify({ lat: la, lon: lo, nombre, pais, cc }));
   }catch(e){}
+  return !antes || Math.abs(+antes.lat - la) > 0.0001 || Math.abs(+antes.lon - lo) > 0.0001 || (antes.nombre || '') !== nombre || (antes.cc || '') !== cc;
+}
+function lunaPonLugar(lat, lon, nombre, pais, cc){
+  const la = Math.round(lat * 100) / 100, lo = Math.round(lon * 100) / 100;
+  const L = { lat: la, lon: lo, nombre: String(nombre || ''), pais: String(pais || ''), cc: String(cc || '').toUpperCase() };
+  lunaCacheLugar(L);
+  try{ if(typeof D !== 'undefined' && D){ D.ubicacion = Object.assign({}, L, {mod: ahoraISO()}); guardar(); } }catch(e){}
+}
+/* Si la ciudad estaba solo en este aparato (de antes de 11.63), se pasa a la nube al leer los datos. */
+function lunaMigrarLugarLocal(){
+  if(typeof D === 'undefined' || !D || lunaLugarValido(D.ubicacion)) return false;
+  const L = lunaLugarLocal(); if(!lunaLugarValido(L)) return false;
+  D.ubicacion = { lat: Math.round(+L.lat * 100) / 100, lon: Math.round(+L.lon * 100) / 100, nombre: L.nombre || '', pais: L.pais || '', cc: String(L.cc || '').toUpperCase(), mod: ahoraISO() };
+  return true;
 }
 /* Si la ubicación viene de una versión antigua de Amable Sleep y no trae país, se averigua una vez */
 const lunaPaisIntentado = {};
@@ -15888,6 +15925,7 @@ addEventListener('growpanel-listo', enviarResumen);
   iniciarNube();
   iniciarSalud();
   pintarNavIdioma();
+  try{ if(D && lunaLugarValido(D.ubicacion)) lunaCacheLugar(D.ubicacion); }catch(e){}
   setInterval(ultTick, 500);
   setTimeout(() => { ultDatos(); ultProgramarFin(); }, 1200);
   document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') ultTick(); });
