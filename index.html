@@ -38,6 +38,11 @@ header.cab{position:sticky;top:0;z-index:5;background:rgba(20,15,38,.82);backdro
 .cab-in .marca svg{width:30px;height:30px;overflow:visible}
 .cab-in .ver{font-size:11px;font-weight:700;color:var(--suave);border:1px solid var(--linea);border-radius:999px;padding:1px 7px}
 .cab-in .der{margin-left:auto;display:flex;align-items:center;gap:8px}
+/* 11.61: en el móvil, lupa y luna en el hueco entre «Amable Life» y la vista (Agenda/Semana/…), como en el calendario del ordenador */
+.cab-extra{display:none;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--tinta);place-items:center;padding:0;flex:none;cursor:pointer}
+.cab-extra:hover{background:rgba(var(--bl),.1)}
+.cab-extra svg{width:22px;height:22px}
+@media (max-width:899px){ body.ancho .cab-extra{display:grid} }
 #grow-panel-boton .gp-boton{border-color:var(--linea)}
 
 /* Tarjetas y botones */
@@ -2168,13 +2173,17 @@ body.h12 .rj-h span{font-size:9.5px;width:40px;left:-46px}
    así que se cortaban la derecha y la barra de abajo. Ahora la cabecera encoge (letra y huecos) y nada puede ensanchar la página. */
 html, body{overflow-x:clip}
 @media (max-width:420px){
-  .cab-in{padding-left:10px;padding-right:8px;gap:6px}
+  .cab-in{padding-left:10px;padding-right:6px;gap:4px}
   .cab-in > *{min-width:0}
   .cab-in .marca{flex:0 1 auto;gap:6px;font-size:clamp(15px,4.8vw,19px)}
   .cab-in .marca svg{width:26px;height:26px}
-  .cab-in .der{gap:4px}
+  .cab-in .der{gap:3px}
+  .cab-extra{width:30px;height:30px}
+  .cab-extra svg{width:20px;height:20px}
+  .cab-voz{width:38px;height:38px}
   .cab-vbtn{padding:0 4px 0 10px;font-size:clamp(12px,3.6vw,14px)}
 }
+@media (max-width:340px){ body.ancho .cab-voz{display:none} }
 .cab-pop{position:absolute;top:calc(100% + 8px);right:0;z-index:30;min-width:190px;background:var(--tarjeta);border:1px solid var(--linea);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.45);padding:6px 0}
 .cab-pop[hidden]{display:none}
 .cab-pop button{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;color:var(--tinta);padding:11px 18px;font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
@@ -3569,7 +3578,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
     <div class="marca"><svg id="logo-cab"></svg>Amable Life</div>
     <span class="ver" id="ver"></span>
     <span id="cab-secc"></span>
-    <div class="der"><span id="cab-vista"></span><span id="grow-panel-boton"></span><button type="button" class="cab-voz" aria-label="Gaia, tu asistente: pregúntale qué tienes hoy" title="Gaia, tu asistente: «¿Qué tengo hoy?»" onclick="abrirVoz()"></button><button type="button" class="cab-menu" aria-label="Menú: tu cuenta y las vistas" onclick="abrirMenu()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+    <div class="der"><button type="button" class="cab-extra cab-extra-lupa" id="cab-lupa" aria-label="Buscar" title="Buscar" onclick="gcBuscar()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button type="button" class="cab-extra cab-extra-luna" id="cab-luna" aria-label="Luna, modo y tu ciudad" title="Luna, modo y tu ciudad" onclick="abrirLuna()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><span id="cab-vista"></span><span id="grow-panel-boton"></span><button type="button" class="cab-voz" aria-label="Gaia, tu asistente: pregúntale qué tienes hoy" title="Gaia, tu asistente: «¿Qué tengo hoy?»" onclick="abrirVoz()"></button><button type="button" class="cab-menu" aria-label="Menú: tu cuenta y las vistas" onclick="abrirMenu()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
   </div>
 </header>
 
@@ -3592,7 +3601,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 
 <script>
 'use strict';
-const VERSION = 'v11.60';
+const VERSION = 'v11.61';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3630,6 +3639,9 @@ function pintarNavIdioma(){
     let n = b.lastChild; while(n && !(n.nodeType === 3 && n.nodeValue.trim())) n = n.previousSibling;
     if(n) n.nodeValue = T(k[0], k[1]);
   });
+  const bl = document.querySelector('.cab-extra-lupa'), bm = document.querySelector('.cab-extra-luna');
+  if(bl){ const x = T('Buscar', 'Search'); bl.setAttribute('aria-label', x); bl.title = x; }
+  if(bm){ const x = T('Luna, modo y tu ciudad', 'Moon, mode and your city'); bm.setAttribute('aria-label', x); bm.title = x; }
 }
 document.addEventListener('click', e => {
   const s = e.target.closest && e.target.closest('.idiomaSel');
