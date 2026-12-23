@@ -3612,7 +3612,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 <script src="i18n-en.js"></script>
 <script>
 'use strict';
-const VERSION = 'v11.66';
+const VERSION = 'v11.67';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -4805,7 +4805,7 @@ function seccionAhora(pip){
     ${pip ? '' : `<div class="ah-cab"><b class="ah-tit">FOCUS</b><span class="ah-sub">Bloque de atención y energía</span></div>`}
     ${pip && uPip.fase === 'listo' ? pipListoHTML() : pip && uPip.fase !== 'listo' ? pipUltHTML(uPip) : `<div class="cuenta-fila"><canvas class="reloj-arena" data-ini="${b.ini}" data-fin="${b.fin}" width="66" height="104" aria-label="Reloj de arena del bloque"></canvas>
       <div class="cuenta-col">${pip ? '<b class="ah-tit pip-focus">FOCUS</b>' : ''}<span class="cuenta-atras" data-fin="${b.fin}">${fmtCuenta(b.fin)}</span><span class="cuenta-txt">${pip ? 'min fin bloque' : 'min para acabar el bloque'}</span>
-        <button class="tic-btn ${ticOn ? 'on' : ''}" id="btn-tic" onclick="alternarTic()" aria-pressed="${ticOn}">${ticOn ? '🔊' : '🔇'} Tic-tac</button></div>
+        <button class="tic-btn ${ticOn ? 'on' : ''}" id="btn-tic" onclick="alternarTic()" aria-pressed="${ticOn}">${ticOn ? '🔊' : '🔇'} ${T('Tic-tac', 'Tick-tock')}</button></div>
       <div class="aro-col"><span class="disco aro grande" style="--p:${p}" data-ini="${b.ini}" data-fin="${b.fin}" aria-hidden="true">${FLECHA_ARO}</span>
         <span class="aro-blk">bloque <i>${hm(b.ini)} – ${hm(b.fin)}</i></span></div></div>`}
     ${pip ? tareaPip : `${pend.length ? '<h2 class="foco-tit">Estoy focus con</h2>' : ''}
@@ -4845,8 +4845,12 @@ let ult = null, ultPararEn = 0, ultTimerFin = null, ultZonaDicha = '', ultDiaCam
 let ultDescansoPref = 10; try{ const d = Number(localStorage.getItem('equilibra.ultraDescanso')); ultDescansoPref = [5, 10, 20].includes(d) ? d : 10; }catch(e){}
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const ultZona = (u, hecho) => { const t = u.dur * 60000; return hecho < t / 6 ? 'calentando' : hecho < t * 5 / 6 ? 'profundo' : 'cierre'; };
-const ultFaseNombre = z => z === 'calentando' ? 'Ahora estás en la fase de entrada' : z === 'profundo' ? 'Ahora estás en la fase de túnel' : 'Ahora estás en la fase de fatiga';
-const ultMensaje = z => z === 'calentando' ? 'Al principio hay fricción y cuesta arrancar.<br>Si tu mente se escapa, vuelve al foco sin forzar.' : z === 'profundo' ? 'Una sola tarea, lo demás espera.<br>No pases a otra hasta terminar la primera.' : 'Es normal que llegue el cansancio.<br>Baja el ritmo y ve cerrando, que pronto llega el descanso.';
+const ultFaseNombre = z => IDIOMA === 'en'
+  ? (z === 'calentando' ? 'You are now in the entry phase' : z === 'profundo' ? 'You are now in the tunnel phase' : 'You are now in the fatigue phase')
+  : (z === 'calentando' ? 'Ahora estás en la fase de entrada' : z === 'profundo' ? 'Ahora estás en la fase de túnel' : 'Ahora estás en la fase de fatiga');
+const ultMensaje = z => IDIOMA === 'en'
+  ? (z === 'calentando' ? "At first there's friction and it's hard to get going.<br>If your mind wanders, return to your focus without forcing it." : z === 'profundo' ? "One task only; everything else can wait.<br>Don't switch to another one until you finish the first." : "It's normal for tiredness to kick in.<br>Slow down and start wrapping up; the break is coming soon.")
+  : (z === 'calentando' ? 'Al principio hay fricción y cuesta arrancar.<br>Si tu mente se escapa, vuelve al foco sin forzar.' : z === 'profundo' ? 'Una sola tarea, lo demás espera.<br>No pases a otra hasta terminar la primera.' : 'Es normal que llegue el cansancio.<br>Baja el ritmo y ve cerrando, que pronto llega el descanso.');
 const ultTiempo = (z, ms, pausa) => mmss(ms);
 function ultLeer(){
   let x = null; try{ x = JSON.parse(localStorage.getItem(CLAVE_ULTRA) || 'null'); }catch(e){}
@@ -4912,7 +4916,9 @@ function ultGuardar(sync){
   D.ultraSesion = Object.assign({}, ult, {mod: ult.mod});
   guardar();
 }
-const ultFaseCorta = z => z === 'calentando' ? 'fricción de entrada' : z === 'profundo' ? 'túnel' : 'fatiga';
+const ultFaseCorta = z => IDIOMA === 'en'
+  ? (z === 'calentando' ? 'entry' : z === 'profundo' ? 'tunnel' : 'fatigue')
+  : (z === 'calentando' ? 'fricción de entrada' : z === 'profundo' ? 'túnel' : 'fatiga');
 function tareaFocoObj(){
   const c = bloqueAhora(); if(c < 0) return null;
   const a = actsDe(hoyK(), c).find(x => !hechaAct(x));
@@ -4931,20 +4937,23 @@ function ultAvisarFase(u){
   if(z === ultZonaDicha) return;
   ultZonaDicha = z;
   const tarea = (fasesSonido && B_().remindOn) ? tareaFocoActual() : '';
-  const intro = tarea ? `Estás en la fase de ${ultFaseCorta(z)}, con ${tarea}.` : `Ahora entras en la fase de ${ultFaseCorta(z)}.`;
+  const intro = IDIOMA === 'en'
+    ? (tarea ? `You are in the ${ultFaseCorta(z)} phase, with ${tarea}.` : `You are now entering the ${ultFaseCorta(z)} phase.`)
+    : (tarea ? `Estás en la fase de ${ultFaseCorta(z)}, con ${tarea}.` : `Ahora entras en la fase de ${ultFaseCorta(z)}.`);
   const rima = ultMensaje(z).replace(/<br\s*\/?>/gi, ' ');
-  hablar(intro + ' ' + rima, 'tareas');
+  hablar(intro + ' ' + rima, 'tareas', IDIOMA === 'en' ? 'en-US' : 'es-ES');
   if(!pausa.tareas) sonarFase(z);
 }
 function ultEstadoTexto(u){  if(u.fase === 'trabajo'){
     const total = u.dur * 60000, rest = u.pausa ? u.restante : Math.max(0, u.fin - Date.now()), z = ultZona(u, total - rest);
-    return (u.pausa ? 'En pausa · ' : ultFaseNombre(z) + ' · ') + mmss(rest);
+    return (u.pausa ? (IDIOMA === 'en' ? 'Paused · ' : 'En pausa · ') : ultFaseNombre(z) + ' · ') + mmss(rest);
   }
   if(u.fase === 'descanso'){
+    if(IDIOMA === 'en') return u.descansoElegido ? 'Neural recharge · ' + mmss(u.pausa ? u.restante : Math.max(0, u.fin - Date.now())) : 'Neural recharge · choose 5, 10 or 20 min';
     if(!u.descansoElegido) return 'Recarga Neural · elige 5, 10 o 20 min';
     return 'Recarga Neural · ' + mmss(u.pausa ? u.restante : Math.max(0, u.fin - Date.now()));
   }
-  return 'Empezar un bloque de ' + u.dur + ' minutos';
+  return IDIOMA === 'en' ? 'Start a ' + u.dur + '-minute block' : 'Empezar un bloque de ' + u.dur + ' minutos';
 }
 const bloquesHoyTxt = u => `<button type="button" class="ult-hist-frase" onclick="abrirHistoricoFoco()">Llevas ${u.hechos || 0} ${(u.hechos || 0) === 1 ? 'bloque' : 'bloques'} hoy. Se recomienda no hacer más de 3 al día. <b>Histórico</b></button>`;
 const etiquetaNota = (n, dur) => n >= 5 ? `Concentrado los ${dur || 90} min` : n === 4 ? 'Algo de distracción' : n === 3 ? 'Regular' : n === 2 ? 'Poco concentrado' : 'Muy mal, me descentré';
@@ -4978,7 +4987,7 @@ function cerrarEvalYDescanso(nota, aprendido = ''){
   u.ini = Date.now(); u.fin = u.ini + rest * 60000;
   ultGuardar(); sonidoDescanso(); ultProgramarFin();
   if(vista === 'inicio'){ const y = window.scrollY; render(); window.scrollTo(0, y); } if(pipWin) pintarFlotante(); ultPintar();
-  abrirUltra(); hablar('Ahora es tiempo de cuidarte y descansar. Así podrás rendir más.', 'tareas');
+  abrirUltra(); hablar(IDIOMA === 'en' ? "Now it's time to take care of yourself and rest. That way you'll be able to perform better." : 'Ahora es tiempo de cuidarte y descansar. Así podrás rendir más.', 'tareas', IDIOMA === 'en' ? 'en-US' : 'es-ES');
 }
 function abrirHistoricoFoco(){
   const L = (D.focoHistorial || []).slice().sort((a, b) => b.ini - a.ini);
@@ -5083,17 +5092,21 @@ function leerCentraBloque(btn){
   cbIconoAudio(btn);
   const decir = (texto, fin) => {
     if(!cbLeyendo || cbPausado) return;
-    const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-ES'; u.rate = .72;
+    const L = IDIOMA === 'en' ? 'en-US' : 'es-ES';
+    const u = new SpeechSynthesisUtterance(texto); u.lang = L; u.rate = .72;
+    const voces = speechSynthesis.getVoices();
+    const v = voces.find(x => x.lang === L) || (IDIOMA === 'en' ? voces.find(x => /^en/i.test(x.lang)) : null); if(v) u.voice = v;
     u.onend = fin; u.onerror = fin; speechSynthesis.speak(u);
   };
   const marcarLeido = idx => { const c = document.getElementById('cb-chk-' + idx); if(c) c.checked = true; };
   const finTodo = () => { cbLeyendo = false; cbPausado = false; cbT = null; cbFn = null; cbIconoAudio(btn); cbPausaLabel(cbPausaSeg()); };
-  const final = () => { if(cbLeyendo){ cbPausaLabel(cbPausaSeg()); decir('Clica el botón de empezar.', finTodo); } };
+  const final = () => { if(cbLeyendo){ cbPausaLabel(cbPausaSeg()); decir(IDIOMA === 'en' ? 'Click the start button.' : 'Clica el botón de empezar.', finTodo); } };
   const decirPaso = () => {
     if(!cbLeyendo || cbPausado) return;
     const idx = i;
     cbPausaLabel(cbPausaSeg());
-    decir(pasos[idx], () => { if(!cbLeyendo) return; marcarLeido(idx); i = idx + 1; siguiente(); });
+    const q = IDIOMA === 'en' ? (traducirTexto(pasos[idx]) || pasos[idx]) : pasos[idx];
+    decir(q, () => { if(!cbLeyendo) return; marcarLeido(idx); i = idx + 1; siguiente(); });
   };
   const siguiente = () => {
     if(!cbLeyendo || cbPausado) return;
@@ -5212,12 +5225,12 @@ function ultTick(){
     u.tarea = u.tarea || tareaFocoActual(); u.tareaId = u.tareaId || '';
     syncUltraDia(u.hechos); ultGuardar(); campanaUltra();
     if(vista === 'inicio'){ const y = window.scrollY; render(); window.scrollTo(0, y); } if(pipWin) pintarFlotante(); ultPintar();
-    hablar('Fin del bloque de atención. Felicidades por mantenerte concentrado durante este tiempo.', 'tareas'); evaluarFoco(); return;
+    hablar(IDIOMA === 'en' ? 'End of the focus block. Congratulations on staying focused during this time.' : 'Fin del bloque de atención. Felicidades por mantenerte concentrado durante este tiempo.', 'tareas', IDIOMA === 'en' ? 'en-US' : 'es-ES'); evaluarFoco(); return;
   }
   if(u.fase === 'descanso' && u.descansoElegido && !u.pausa && u.fin && Date.now() >= u.fin){
     u.fase = 'listo'; u.fin = null; u.ini = null; ultGuardar(); campanaUltra();
     ultNotif('Recarga Neural terminada', 'Cuando quieras, empieza otro bloque.', 'ultra-descanso');
-    clearTimeout(ultTimerFin); if(u.hechos >= 3) sonarFinal(); if(vista === 'inicio'){ const y = window.scrollY; render(); window.scrollTo(0, y); } if(pipWin) pintarFlotante(); ultPintar(); hablar('Descanso terminado.', 'tareas'); return;
+    clearTimeout(ultTimerFin); if(u.hechos >= 3) sonarFinal(); if(vista === 'inicio'){ const y = window.scrollY; render(); window.scrollTo(0, y); } if(pipWin) pintarFlotante(); ultPintar(); hablar(IDIOMA === 'en' ? 'The break is over.' : 'Descanso terminado.', 'tareas', IDIOMA === 'en' ? 'en-US' : 'es-ES'); return;
   }
   ultPintar();
 }
@@ -5368,7 +5381,7 @@ function ultraCuerpoHTML(u, circulos = ''){
           <p class="ult-fase" id="ult-fase" aria-live="polite">${ultFaseNombre(z)}</p>
           <p class="ult-rima" id="ult-rima">${ultMensaje(z)}</p>
         </div>
-        <div class="ult-fila-tiempo"><p class="ult-tiempo" id="ult-cuenta" onclick="editarCuentaBloque()" title="Poner el tiempo restante de la cuenta atrás">${ultTiempo(z, rest, u.pausa)}</p><button class="tic-btn ${ticOn ? 'on' : ''}" id="btn-tic" onclick="alternarTic()" aria-pressed="${ticOn}">${ticOn ? '🔊' : '🔇'} Tic-tac</button></div>
+        <div class="ult-fila-tiempo"><p class="ult-tiempo" id="ult-cuenta" onclick="editarCuentaBloque()" title="Poner el tiempo restante de la cuenta atrás">${ultTiempo(z, rest, u.pausa)}</p><button class="tic-btn ${ticOn ? 'on' : ''}" id="btn-tic" onclick="alternarTic()" aria-pressed="${ticOn}">${ticOn ? '🔊' : '🔇'} ${T('Tic-tac', 'Tick-tock')}</button></div>
       </div>
       <div class="aro-col"><span class="disco aro grande ${u.pausa ? 'pausado' : ''}" id="ult-aro" style="--p:${pct.toFixed(1)}" aria-hidden="true">${FLECHA_ARO}</span></div>
     </div>
@@ -5462,8 +5475,9 @@ function ultLeerFase(){
   const hablando = ultLeeTxt === txt && (speechSynthesis.speaking || speechSynthesis.pending);
   try{ speechSynthesis.cancel(); }catch(e){}
   if(hablando){ ultLeeTxt = ''; return; }
-  const ut = new SpeechSynthesisUtterance(vozSinEmojis(txt)); ut.lang = 'es-ES';
-  const v = speechSynthesis.getVoices().find(x => x.lang === 'es-ES'); if(v) ut.voice = v;
+  const ut = new SpeechSynthesisUtterance(vozSinEmojis(txt)); ut.lang = IDIOMA === 'en' ? 'en-US' : 'es-ES';
+  const voces = speechSynthesis.getVoices();
+  const v = voces.find(x => x.lang === ut.lang) || (IDIOMA === 'en' ? voces.find(x => /^en/i.test(x.lang)) : null); if(v) ut.voice = v;
   ut.onend = ut.onerror = () => { if(ultLeeTxt === txt) ultLeeTxt = ''; };
   ultLeeTxt = txt; speechSynthesis.speak(ut);
 }
@@ -6132,7 +6146,7 @@ function alternarTic(){
   ticOn = !ticOn; try{ localStorage.setItem('equilibra.tictac', ticOn ? '1' : '0'); }catch(e){}
   if(ticOn) ticPreparar();
   document.querySelectorAll('[data-tic]').forEach(i => i.checked = ticOn);
-  const bt = $('#btn-tic'); if(bt){ bt.classList.toggle('on', ticOn); bt.setAttribute('aria-pressed', ticOn); bt.textContent = (ticOn ? '🔊' : '🔇') + ' Tic-tac'; }
+  const bt = $('#btn-tic'); if(bt){ bt.classList.toggle('on', ticOn); bt.setAttribute('aria-pressed', ticOn); bt.textContent = (ticOn ? '🔊' : '🔇') + ' ' + T('Tic-tac', 'Tick-tock'); }
 }
 function ticAviso(inp){ if(!!inp.checked !== ticOn) alternarTic(); }
 function sonarTic(){
@@ -8313,7 +8327,9 @@ const hslHex = (h, s, l) => { s /= 100; l /= 100; const k = n => (n + h / 30) % 
   return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
 const PALETA = [36, 47, 58, 70, 82].map(l => [95, 55, 40, 25, 5, 345, 315, 280, 255, 225, 200, 172].map(h => hslHex(h, 72, l))).flat();
 const paletaHTML = (sel, fn) => `<div class="pal">${PALETA.map(c => `<button type="button" class="pal-c${c === sel ? ' sel' : ''}" style="background:${c}" aria-label="Color ${c}" onclick="${fn}('${c}')"></button>`).join('')}</div>`;
-const COLOR_MODOS = {prio: 'Según la prioridad', area: 'Según el área', fijo: 'Un color para todas'};
+const COLOR_MODOS = IDIOMA === 'en'
+  ? {prio: 'By priority', area: 'By area', fijo: 'One color for all'}
+  : {prio: 'Según la prioridad', area: 'Según el área', fijo: 'Un color para todas'};
 function prefsPon(o){ D.prefs = Object.assign({}, D.prefs || {}, o, {mod: ahoraISO()}); guardar(); }
 const evColorValor = () => evEd && evEd.color ? `<i class="col-pt" style="background:${evEd.color}"></i>Propio` : 'Automático';
 const evColorListaHTML = () => `<button type="button" class="desp-op ${!evEd.color ? 'sel' : ''}" onclick="evColorElegir(null)"><span>Automático <small>(${COLOR_MODOS[colorModo()].toLowerCase()})</small></span><i>${!evEd.color ? '✓' : ''}</i></button>${paletaHTML(evEd.color, 'evColorElegir')}`;
@@ -9172,7 +9188,7 @@ function guardarEventoGtd(auto){
   if((listaDe(evEd.gtdLista) || {}).gtd === 'proyectos') it.proyDesc = true;
   l.mod = ahoraISO(); guardar(); render(); flexPinta();
   if(!auto){ evEd = null; cerrarHoja(); aviso('Tarea guardada'); }
-  else evGuardarDetener('Guardada');
+  else evGuardarDetener(IDIOMA === 'en' ? 'Save' : 'Guardada');
   return true;
 }
 document.addEventListener('mousedown', e => {
@@ -11610,12 +11626,12 @@ function evGuardarDetener(txt){
 function evGuardarAnimando(){
   const b = $('#ev-guardar'); if(!b) return;
   if(evGuarAnimT){ clearTimeout(evGuarAnimT); evGuarAnimT = null; }
-  const w = 'Guardada'; let n = 0;
-  b.textContent = ''; b.setAttribute('aria-label', 'Guardando cambios');
+  const w = IDIOMA === 'en' ? 'Save' : 'Guardada'; let n = 0;
+  b.textContent = ''; b.setAttribute('aria-label', IDIOMA === 'en' ? 'Saving changes' : 'Guardando cambios');
   const paso = () => {
     n++; b.textContent = w.slice(0, n);
     if(n < w.length){ evGuarAnimT = setTimeout(paso, 70); }
-    else { evGuarAnimT = null; b.setAttribute('aria-label', 'Cambios guardados'); }
+    else { evGuarAnimT = null; b.setAttribute('aria-label', IDIOMA === 'en' ? 'Changes saved' : 'Cambios guardados'); }
   };
   evGuarAnimT = setTimeout(paso, 70);
 }
@@ -12732,8 +12748,13 @@ function bloquesTick(){
     if(sig){
       const zh = uFoco.fase === 'trabajo' ? ultZona(uFoco, uFoco.dur * 60000 - (uFoco.pausa ? uFoco.restante : Math.max(0, uFoco.fin - Date.now()))) : '';
       const junto = zh && fasesSonido && B.remindOn;
-      hablar(junto ? `Estás en la fase de ${ultFaseCorta(zh)}, con ${sig.t}.` : `Ahora estás focalizado en ${sig.t}.`, 'tareas');
-      if(!pausa.tareas) aviso(junto ? `Fase de ${ultFaseCorta(zh)} · ${sig.t}` : `Recuerda: ahora estás con ${sig.t}`, 6000);
+      if(IDIOMA === 'en'){
+        hablar(junto ? `You are in the ${ultFaseCorta(zh)} phase, with ${sig.t}.` : `You are now focused on ${sig.t}.`, 'tareas', 'en-US');
+        if(!pausa.tareas) aviso(junto ? `${ultFaseCorta(zh)} phase · ${sig.t}` : `Remember: you're now with ${sig.t}`, 6000);
+      } else {
+        hablar(junto ? `Estás en la fase de ${ultFaseCorta(zh)}, con ${sig.t}.` : `Ahora estás focalizado en ${sig.t}.`, 'tareas');
+        if(!pausa.tareas) aviso(junto ? `Fase de ${ultFaseCorta(zh)} · ${sig.t}` : `Recuerda: ahora estás con ${sig.t}`, 6000);
+      }
     }
   }
   // a la hora de dormir (22:00 si no se cambia)
@@ -12939,14 +12960,16 @@ function alternarPausa(tipo){
   }
   const y = window.scrollY; render(); window.scrollTo(0, y);
 }
-function hablar(texto, tipo){
+function hablar(texto, tipo, idioma){
   if(pausa[tipo]) return;   // la voz de los avisos depende solo de los avisos
   texto = vozSinEmojis(texto).replace(/\s+([.,;:!?])/g, '$1');   // 6.58 (Gustavo: «me dice ahora estás con estrella blanca mediana»): la voz no lee los emojis de las tareas
   if(!texto) return;
   if(esApp){ try{ AndroidEquilibra.speak(texto); }catch(e){} return; }
   if(!('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-ES';
-  const v = speechSynthesis.getVoices().find(x => x.lang === 'es-ES'); if(v) u.voice = v;
+  const L = idioma || 'es-ES';
+  const u = new SpeechSynthesisUtterance(texto); u.lang = L;
+  const voces = speechSynthesis.getVoices();
+  const v = voces.find(x => x.lang === L) || (L === 'en-US' ? voces.find(x => /^en/i.test(x.lang)) : null); if(v) u.voice = v;
   speechSynthesis.speak(u);
 }
 /* Iconos dibujados de Cuerpo (los mismos de la tira de Focus) */
