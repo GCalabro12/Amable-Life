@@ -3,6 +3,8 @@ package club.practicaintegral.equilibra;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 
 /** 2.64: botones de los widgets: cambiar de día, pausar/seguir Focus, marcar hecha, abrir la app y el reloj de fases. */
 public class WidgetsReceiver extends BroadcastReceiver {
@@ -19,13 +21,21 @@ public class WidgetsReceiver extends BroadcastReceiver {
         if (accion == null) return;
         try {
             switch (accion) {
+                case "dia_ant":
+                    WidgetStore.offset(context, WidgetStore.offset(context) - 1);
+                    refrescarDia(context);
+                    break;
+                case "dia_sig":
+                    WidgetStore.offset(context, WidgetStore.offset(context) + 1);
+                    refrescarDia(context);
+                    break;
                 case "dia":
                     WidgetStore.offset(context, WidgetStore.offset(context) + intent.getIntExtra(Widgets.E_DELTA, 0));
-                    Widgets.actualizarTodo(context);
+                    refrescarDia(context);
                     break;
                 case "hoy":
                     WidgetStore.offset(context, 0);
-                    Widgets.actualizarTodo(context);
+                    refrescarDia(context);
                     break;
                 case "abrir": {
                     Intent m = new Intent(context, MainActivity.class);
@@ -51,5 +61,16 @@ public class WidgetsReceiver extends BroadcastReceiver {
                     break;
             }
         } catch (RuntimeException ignored) {}
+    }
+
+    /** 2.67: manda la cabecera nueva y, por si el launcher tarda en aplicarla, la reenvía un instante después. */
+    private static void refrescarDia(Context context) {
+        Widgets.actualizarTodo(context);
+        final Context app = context.getApplicationContext();
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                Widgets.actualizarTodo(app);
+            } catch (RuntimeException ignored) {}
+        }, 500L);
     }
 }

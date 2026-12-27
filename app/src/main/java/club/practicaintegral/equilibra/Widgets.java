@@ -16,6 +16,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -81,28 +82,22 @@ final class Widgets {
     }
 
     private static String claveDia(int offset) {
-        Calendar cal = Calendar.getInstance();
-        // 2.64: al pasar de día con la flecha se conserva la hora del día, así que se lleva a mediodía
-        // para que los cambios de horario de verano no salten un día.
-        cal.set(Calendar.HOUR_OF_DAY, 12);
-        cal.add(Calendar.DAY_OF_YEAR, offset);
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.getTime());
+        // 2.67: fecha local real con java.time (sin Calendar ni SimpleDateFormat); sumar días es exacto.
+        return LocalDate.now().plusDays(offset).toString();
     }
 
     private static String tituloDia(String clave, String idioma, boolean esHoy) {
         try {
-            SimpleDateFormat in = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-            Date d = in.parse(clave);
-            if (d == null) return clave;
-            Locale loc = "en".equals(idioma) ? Locale.US : new Locale("es", "ES");
-            boolean mismoAnio = new SimpleDateFormat("yyyy", Locale.US).format(d)
-                    .equals(new SimpleDateFormat("yyyy", Locale.US).format(new Date()));
-            String fmt;
-            if ("en".equals(idioma)) fmt = mismoAnio ? "EEEE, MMMM d" : "EEEE, MMMM d, yyyy";
-            else fmt = mismoAnio ? "EEEE d 'de' MMMM" : "EEEE d 'de' MMMM 'de' yyyy";
-            String s = new SimpleDateFormat(fmt, loc).format(d);
-            if (!s.isEmpty()) s = Character.toUpperCase(s.charAt(0)) + s.substring(1);
-            return esHoy ? t(idioma, "Hoy · ", "Today · ") + s : s;
+            // 2.67 (Gustavo): fecha corta con el mes en tres letras: «lun 28 dic» / «Mon 28 Dec».
+            LocalDate d = LocalDate.parse(clave);
+            boolean en = "en".equals(idioma);
+            String[] dias = en
+                    ? new String[]{"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}
+                    : new String[]{"dom", "lun", "mar", "mié", "jue", "vie", "sáb"};
+            String[] meses = en
+                    ? new String[]{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+                    : new String[]{"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"};
+            return dias[d.getDayOfWeek().getValue() % 7] + " " + d.getDayOfMonth() + " " + meses[d.getMonthValue() - 1];
         } catch (Exception e) {
             return clave;
         }
@@ -192,10 +187,8 @@ final class Widgets {
         rv.setTextViewText(R.id.hoy_fecha, tituloDia(k, idioma, esHoy));
         rv.setTextViewText(R.id.hoy_hoy, t(idioma, "Hoy", "Today"));
         rv.setViewVisibility(R.id.hoy_hoy, esHoy ? View.GONE : View.VISIBLE);
-        rv.setOnClickPendingIntent(R.id.hoy_ant, pi(c, R_DIA_ANT,
-                new Intent().putExtra(E_ACCION, "dia").putExtra(E_DELTA, -1)));
-        rv.setOnClickPendingIntent(R.id.hoy_sig, pi(c, R_DIA_SIG,
-                new Intent().putExtra(E_ACCION, "dia").putExtra(E_DELTA, 1)));
+        rv.setOnClickPendingIntent(R.id.hoy_ant, pi(c, R_DIA_ANT, new Intent().putExtra(E_ACCION, "dia_ant")));
+        rv.setOnClickPendingIntent(R.id.hoy_sig, pi(c, R_DIA_SIG, new Intent().putExtra(E_ACCION, "dia_sig")));
         rv.setOnClickPendingIntent(R.id.hoy_hoy, pi(c, R_HOY, new Intent().putExtra(E_ACCION, "hoy")));
 
         String sub = "";

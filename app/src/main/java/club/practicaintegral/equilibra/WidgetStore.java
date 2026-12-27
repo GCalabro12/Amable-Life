@@ -12,6 +12,7 @@ final class WidgetStore {
     private static final String K_SNAPSHOT = "snapshot";
     private static final String K_PENDIENTES = "pendientes";
     private static final String K_OFFSET = "dia_offset";
+    private static final String K_HOY = "snapshot_hoy";
 
     private WidgetStore() {}
 
@@ -33,7 +34,19 @@ final class WidgetStore {
     }
 
     static void guardarSnapshot(Context c, String json) {
-        prefs(c).edit().putString(K_SNAPSHOT, json).apply();
+        // 2.67: si cambia el día de la foto (o es la primera de esta versión), volver a «Hoy».
+        // Así no queda un desfase viejo de días arrastrado de antes.
+        String hoy = "";
+        try {
+            hoy = new JSONObject(json).optString("hoy", "");
+        } catch (Exception ignored) {}
+        String antes = prefs(c).getString(K_HOY, "");
+        SharedPreferences.Editor ed = prefs(c).edit().putString(K_SNAPSHOT, json);
+        if (!hoy.isEmpty() && !hoy.equals(antes)) {
+            ed.putInt(K_OFFSET, 0);
+            ed.putString(K_HOY, hoy);
+        }
+        ed.apply();
     }
 
     static int offset(Context c) {

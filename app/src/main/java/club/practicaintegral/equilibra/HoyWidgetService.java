@@ -41,10 +41,7 @@ public class HoyWidgetService extends RemoteViewsService {
         }
 
         private static String claveDia(int offset) {
-            java.util.Calendar cal = java.util.Calendar.getInstance();
-            cal.set(java.util.Calendar.HOUR_OF_DAY, 12);
-            cal.add(java.util.Calendar.DAY_OF_YEAR, offset);
-            return new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(cal.getTime());
+            return java.time.LocalDate.now().plusDays(offset).toString();
         }
 
         @Override public void onCreate() {}

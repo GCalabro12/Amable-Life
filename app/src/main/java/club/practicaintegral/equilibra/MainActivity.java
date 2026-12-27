@@ -680,7 +680,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void widgets(final String json) {
             if (json == null || json.length() < 2) return;
             runOnUiThread(() -> {
-                if (json.equals(WidgetStore.snapshot(MainActivity.this))) return;
+                // 2.67: guardar siempre (aunque sea la misma foto) para que el cambio de día reinicie el desfase;
+                // después actualizar los widgets con la cabecera y la lista al momento.
                 WidgetStore.guardarSnapshot(MainActivity.this, json);
                 Widgets.actualizarTodo(MainActivity.this);
             });
