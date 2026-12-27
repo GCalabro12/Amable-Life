@@ -3,7 +3,7 @@
     android:id="@+id/lista_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_fondo"
+    android:background="@drawable/widget_lista_bg"
     android:orientation="vertical"
     android:padding="12dp">
 
@@ -20,15 +20,28 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/lista_marca"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.08"
+                android:maxLines="1"
+                android:text="AMABLE LIFE"
+                android:textColor="#D8C4FF"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+
+            <TextView
                 android:id="@+id/lista_titulo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="Próximas acciones"
-                android:textColor="#2B2530"
-                android:textSize="16sp"
+                android:textColor="#FFFFFF"
+                android:textSize="17sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -38,8 +51,8 @@
                 android:layout_marginTop="2dp"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:textColor="#8C8094"
-                android:textSize="10.5sp" />
+                android:textColor="#E3D7FF"
+                android:textSize="11sp" />
         </LinearLayout>
 
         <TextView
@@ -49,7 +62,7 @@
             android:background="@drawable/widget_btn_suave"
             android:gravity="center"
             android:text="＋"
-            android:textColor="#4A3E35"
+            android:textColor="#FFFFFF"
             android:textSize="20sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -75,7 +88,19 @@
         android:gravity="center"
         android:padding="8dp"
         android:text="No tienes próximas acciones pendientes"
-        android:textColor="#8C8094"
+        android:textColor="#E3D7FF"
         android:textSize="13sp"
         android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/lista_pie"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:paddingTop="1dp"
+        android:paddingBottom="1dp"
+        android:text="↕ Desliza para ver más"
+        android:textColor="#D8CCF5"
+        android:textSize="9.5sp" />
 </LinearLayout>

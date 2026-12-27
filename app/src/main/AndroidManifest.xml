@@ -117,6 +117,18 @@
         </receiver>
 
         <receiver
+            android:name=".ListaMiniWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_lista_mini_nombre">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_lista_mini_info" />
+        </receiver>
+
+        <receiver
             android:name=".WidgetsReceiver"
             android:exported="false" />
 

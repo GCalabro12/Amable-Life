@@ -53,10 +53,10 @@ final class Widgets {
     private static final int R_MAS = 7106;
 
     private static final String[] CLAVES_FASE = {"calentando", "profundo", "cierre"};
-    private static final int[] COLORES_FASE = {0xFFE85D4A, 0xFF2E9E6B, 0xFF5B6BD6};
+    private static final int[] COLORES_FASE = {0xFFFFD166, 0xFF7BE0B8, 0xFFC9B8FF};
     private static final int TINTA = 0xFF2B2530;
     private static final int SUAVE = 0xFF8C8094;
-    private static final int APAGADO = 0xFFA69CAB;
+    private static final int APAGADO = 0x99FFFFFF;
 
     private Widgets() {}
 
@@ -135,7 +135,13 @@ final class Widgets {
             ComponentName lista = new ComponentName(c, ListaWidgetProvider.class);
             int[] ids2 = m.getAppWidgetIds(lista);
             if (ids2 != null && ids2.length > 0) {
-                actualizarLista(c, m, ids2);
+                actualizarLista(c, m, ids2, false);
+                hay = true;
+            }
+            ComponentName listaMini = new ComponentName(c, ListaMiniWidgetProvider.class);
+            int[] ids3 = m.getAppWidgetIds(listaMini);
+            if (ids3 != null && ids3.length > 0) {
+                actualizarLista(c, m, ids3, true);
                 hay = true;
             }
             if (hay) programarAlarma(c);
@@ -155,8 +161,8 @@ final class Widgets {
         }
     }
 
-    private static void actualizarLista(Context c, AppWidgetManager m, int[] ids) {
-        m.updateAppWidget(ids, construirLista(c, WidgetStore.snapshotJson(c)));
+    private static void actualizarLista(Context c, AppWidgetManager m, int[] ids, boolean mini) {
+        m.updateAppWidget(ids, construirLista(c, WidgetStore.snapshotJson(c), mini));
         try {
             m.notifyAppWidgetViewDataChanged(ids, R.id.lista_lista);
         } catch (RuntimeException ignored) {}
@@ -218,6 +224,7 @@ final class Widgets {
             rv.setPendingIntentTemplate(R.id.hoy_lista, piPlantilla(c, R_TEMPLATE_HOY));
         }
         rv.setTextViewText(R.id.hoy_sub, sub);
+        rv.setTextViewText(R.id.hoy_pie, t(idioma, "↕ Desliza para ver más", "↕ Swipe up for more"));
         return rv;
     }
 
@@ -319,11 +326,15 @@ final class Widgets {
 
     /* ------------------------------------------------------------------ widget «Próximas acciones» */
 
-    private static RemoteViews construirLista(Context c, JSONObject snap) {
-        RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_lista);
+    private static RemoteViews construirLista(Context c, JSONObject snap, boolean mini) {
+        RemoteViews rv = new RemoteViews(c.getPackageName(), mini ? R.layout.widget_lista_mini : R.layout.widget_lista);
         String idioma = snap != null ? snap.optString("idioma", "es") : "es";
         String nombre = snap != null ? snap.optString("listaNombre", "") : "";
         if (nombre == null || nombre.isEmpty()) nombre = t(idioma, "Próximas acciones", "Next actions");
+        if (!mini) {
+            rv.setTextViewText(R.id.lista_marca, "AMABLE LIFE");
+            rv.setTextViewText(R.id.lista_pie, t(idioma, "↕ Desliza para ver más", "↕ Swipe up for more"));
+        }
         rv.setTextViewText(R.id.lista_titulo, nombre);
         JSONArray arr = snap != null ? snap.optJSONArray("proximas") : null;
         int n = arr != null ? arr.length() : 0;
@@ -337,7 +348,9 @@ final class Widgets {
             rv.setViewVisibility(R.id.lista_lista, View.GONE);
             rv.setViewVisibility(R.id.lista_vacio, View.VISIBLE);
         } else {
-            rv.setTextViewText(R.id.lista_vacio, t(idioma, "No tienes próximas acciones pendientes", "No pending next actions"));
+            rv.setTextViewText(R.id.lista_vacio, mini
+                    ? t(idioma, "No hay próximas acciones", "No next actions")
+                    : t(idioma, "No tienes próximas acciones pendientes", "No pending next actions"));
             rv.setViewVisibility(R.id.lista_lista, View.VISIBLE);
             rv.setEmptyView(R.id.lista_lista, R.id.lista_vacio);
             rv.setRemoteAdapter(R.id.lista_lista, new Intent(c, ListaWidgetService.class));

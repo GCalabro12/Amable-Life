@@ -3,7 +3,7 @@
     android:id="@+id/foco_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_fondo_focus"
+    android:background="@drawable/widget_focus_bg"
     android:orientation="vertical"
     android:padding="12dp">
 
@@ -19,7 +19,7 @@
             android:includeFontPadding="false"
             android:letterSpacing="0.08"
             android:text="⏳ FOCUS"
-            android:textColor="#C7352E"
+            android:textColor="#FFE0A6"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -33,7 +33,7 @@
             android:gravity="end"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textColor="#9A5B50"
+            android:textColor="#FFE1C6"
             android:textSize="10.5sp" />
     </LinearLayout>
 
@@ -45,7 +45,7 @@
         android:ellipsize="end"
         android:includeFontPadding="false"
         android:maxLines="1"
-        android:textColor="#2B2530"
+        android:textColor="#FFFFFF"
         android:textSize="17sp"
         android:textStyle="bold" />
 
@@ -55,7 +55,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="1dp"
         android:includeFontPadding="false"
-        android:textColor="#2B2530"
+        android:textColor="#FFFFFF"
         android:textSize="36sp"
         android:textStyle="bold" />
 
@@ -65,7 +65,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="1dp"
         android:includeFontPadding="false"
-        android:textColor="#2B2530"
+        android:textColor="#FFFFFF"
         android:textSize="36sp"
         android:textStyle="bold"
         android:visibility="gone" />
@@ -80,19 +80,19 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="#E85D4A" />
+            android:background="#FFD166" />
 
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="4"
-            android:background="#2E9E6B" />
+            android:background="#7BE0B8" />
 
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:background="#5B6BD6" />
+            android:background="#C9B8FF" />
     </LinearLayout>
 
     <LinearLayout
@@ -110,7 +110,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="Entrada"
-            android:textColor="#A69CAB"
+            android:textColor="#99FFFFFF"
             android:textSize="10sp" />
 
         <TextView
@@ -122,7 +122,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="Túnel"
-            android:textColor="#A69CAB"
+            android:textColor="#99FFFFFF"
             android:textSize="10sp" />
 
         <TextView
@@ -134,7 +134,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="Fatiga"
-            android:textColor="#A69CAB"
+            android:textColor="#99FFFFFF"
             android:textSize="10sp" />
     </LinearLayout>
 
@@ -146,7 +146,7 @@
         android:ellipsize="end"
         android:lineSpacingExtra="1dp"
         android:maxLines="3"
-        android:textColor="#5C4D43"
+        android:textColor="#FFEAD9"
         android:textSize="12sp" />
 
     <LinearLayout
@@ -164,7 +164,7 @@
             android:background="@drawable/widget_btn_suave"
             android:gravity="center"
             android:text="Pausa"
-            android:textColor="#4A3E35"
+            android:textColor="#FFFFFF"
             android:textSize="12sp"
             android:textStyle="bold" />
 
@@ -176,7 +176,7 @@
             android:background="@drawable/widget_btn_prim"
             android:gravity="center"
             android:text="✓ Hecha"
-            android:textColor="#FFFFFF"
+            android:textColor="#3A2210"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>

@@ -70,8 +70,8 @@ public class HoyWidgetService extends RemoteViewsService {
             String hora = it.optString("hora", "");
             rv.setTextViewText(R.id.hoy_titulo, titulo);
             rv.setTextViewText(R.id.hoy_check, ok ? "✓" : "○");
-            rv.setTextColor(R.id.hoy_check, ok ? 0xFF2E9E6B : 0xFF7D7285);
-            rv.setTextColor(R.id.hoy_titulo, ok ? 0xFFA69CAB : 0xFF2B2530);
+            rv.setTextColor(R.id.hoy_check, ok ? 0xFFF6C667 : 0xFFFFFFFF);
+            rv.setTextColor(R.id.hoy_titulo, ok ? 0xFFB9D4C9 : 0xFFFFFFFF);
             try {
                 rv.setInt(R.id.hoy_titulo, "setPaintFlags",
                         Paint.ANTI_ALIAS_FLAG | (ok ? Paint.STRIKE_THRU_TEXT_FLAG : 0));
