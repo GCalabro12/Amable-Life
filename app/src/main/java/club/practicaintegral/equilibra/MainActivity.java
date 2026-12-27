@@ -103,7 +103,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         Recordatorios.appVisible = true;
-        if (web != null) web.evaluateJavascript("window.aplicarAlarmas && aplicarAlarmas(); window.revisarPermisos && setTimeout(() => revisarPermisos(), 600)", null);
+        if (web != null) web.evaluateJavascript("window.aplicarAlarmas && aplicarAlarmas(); window.revisarPermisos && setTimeout(() => revisarPermisos(), 600); window.aplicarPendientesWidgets && aplicarPendientesWidgets(); window.enviarWidgets && enviarWidgets(true)", null);
         if (quiereFlotante && FlotanteService.puede(this)) {
             quiereFlotante = false;
             FlotanteService.abrir(this);
@@ -184,6 +184,8 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 cargada = true;
                 cargando.setVisibility(View.GONE);
+                // 2.64: si se abrió la app desde un widget, aplicar lo que se pulsó allí y mandar la foto a los widgets
+                view.evaluateJavascript("window.aplicarPendientesWidgets && aplicarPendientesWidgets(); window.enviarWidgets && enviarWidgets(true)", null);
             }
 
             @Override
@@ -673,6 +675,21 @@ public class MainActivity extends Activity {
 
         /** Lo que enseña la ventana flotante: {tit, fin, tareas:[{t, i, ok}]} */
         @JavascriptInterface public void flotante(String json) { FlotanteService.nuevoEstado(json); }
+
+        /** 2.64: foto de datos para los widgets de pantalla de inicio (la manda la web cuando cambia algo). */
+        @JavascriptInterface public void widgets(final String json) {
+            if (json == null || json.length() < 2) return;
+            runOnUiThread(() -> {
+                if (json.equals(WidgetStore.snapshot(MainActivity.this))) return;
+                WidgetStore.guardarSnapshot(MainActivity.this, json);
+                Widgets.actualizarTodo(MainActivity.this);
+            });
+        }
+
+        /** 2.64: acciones pulsadas en los widgets; la web las aplica y las guarda en la nube. */
+        @JavascriptInterface public String tomarPendientesWidgets() {
+            return WidgetStore.tomarPendientes(MainActivity.this);
+        }
 
         /** Recordatorios del calendario con la app cerrada (APK 2.38): [{id, at, tit, txt}] de los próximos días. */
         @JavascriptInterface public void programarRecordatorios(String json) {

@@ -14,5 +14,8 @@ public class BootReceiver extends BroadcastReceiver {
         try {
             Recordatorios.reprogramar(context);   // los recordatorios del calendario se pierden al apagar el teléfono
         } catch (RuntimeException ignored) {}
+        try {
+            Widgets.actualizarTodo(context);      // 2.64: los widgets vuelven a su reloj de fases / día
+        } catch (RuntimeException ignored) {}
     }
 }
