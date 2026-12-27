@@ -125,13 +125,21 @@ final class Widgets {
         if (c == null) return;
         try {
             AppWidgetManager m = AppWidgetManager.getInstance(c);
+            boolean hay = false;
             ComponentName hoy = new ComponentName(c, HoyWidgetProvider.class);
             int[] ids = m.getAppWidgetIds(hoy);
-            if (ids != null && ids.length > 0) actualizarHoy(c, m, ids);
+            if (ids != null && ids.length > 0) {
+                actualizarHoy(c, m, ids);
+                hay = true;
+            }
             ComponentName lista = new ComponentName(c, ListaWidgetProvider.class);
             int[] ids2 = m.getAppWidgetIds(lista);
-            if (ids2 != null && ids2.length > 0) actualizarLista(c, m, ids2);
-            programarAlarma(c);
+            if (ids2 != null && ids2.length > 0) {
+                actualizarLista(c, m, ids2);
+                hay = true;
+            }
+            if (hay) programarAlarma(c);
+            else cancelarAlarma(c);
         } catch (RuntimeException ignored) {}
     }
 
@@ -512,6 +520,19 @@ final class Widgets {
             } catch (RuntimeException e) {
                 am.set(AlarmManager.RTC_WAKEUP, trigger, p);
             }
+        } catch (RuntimeException ignored) {}
+    }
+
+    private static void cancelarAlarma(Context c) {
+        try {
+            AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+            Intent i = new Intent(c, WidgetsReceiver.class);
+            i.setAction(TIC);
+            PendingIntent p = PendingIntent.getBroadcast(c, R_ALARMA, i,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            am.cancel(p);
+            p.cancel();
         } catch (RuntimeException ignored) {}
     }
 }
