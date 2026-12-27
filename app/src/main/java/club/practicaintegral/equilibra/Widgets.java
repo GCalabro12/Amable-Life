@@ -171,7 +171,11 @@ final class Widgets {
     /* ------------------------------------------------------------------ widget «Hoy» */
 
     private static RemoteViews construirHoy(Context c, JSONObject snap) {
-        RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.widget_hoy);
+        // 2.66: el fondo de «Hoy» cambia con el momento del día: mañana (6–11), día (12–19) y noche (20–5).
+        int hora = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        int layout = hora >= 6 && hora < 12 ? R.layout.widget_hoy_manana
+                : (hora >= 12 && hora < 20 ? R.layout.widget_hoy : R.layout.widget_hoy_noche);
+        RemoteViews rv = new RemoteViews(c.getPackageName(), layout);
         String idioma = snap != null ? snap.optString("idioma", "es") : "es";
         int off = WidgetStore.offset(c);
         boolean esHoy = off == 0;
@@ -501,6 +505,16 @@ final class Widgets {
             med.set(Calendar.MILLISECOND, 0);
             med.add(Calendar.DAY_OF_YEAR, 1);
             long trigger = med.getTimeInMillis();
+            // 2.66: también se actualiza al cambiar de fondo (06:00, 12:00 y 20:00).
+            for (int h : new int[]{6, 12, 20}) {
+                Calendar cm = Calendar.getInstance();
+                cm.set(Calendar.HOUR_OF_DAY, h);
+                cm.set(Calendar.MINUTE, 0);
+                cm.set(Calendar.SECOND, 5);
+                cm.set(Calendar.MILLISECOND, 0);
+                if (cm.getTimeInMillis() <= ahora + 1000L) cm.add(Calendar.DAY_OF_YEAR, 1);
+                if (cm.getTimeInMillis() < trigger) trigger = cm.getTimeInMillis();
+            }
             JSONObject snap = WidgetStore.snapshotJson(c);
             if (esFocus(snap)) {
                 JSONObject f = snap.optJSONObject("focus");
