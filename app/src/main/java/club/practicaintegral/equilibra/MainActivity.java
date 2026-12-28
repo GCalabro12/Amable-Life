@@ -88,6 +88,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private TextView cargando;
     private boolean cargada;
+    /** 2.71: lista y tarea que hay que abrir cuando se entra desde el widget morado. */
+    private String widgetLista = "", widgetItem = "";
     /** La app abierta, para que la ventana flotante pueda marcar tareas en la web. */
     private static java.lang.ref.WeakReference<MainActivity> actual = new java.lang.ref.WeakReference<>(null);
     /** Se pidió la ventana flotante pero faltaba el permiso: al volver de Ajustes se abre sola. */
@@ -99,11 +101,44 @@ public class MainActivity extends Activity {
         if (a != null && a.web != null) a.runOnUiThread(() -> a.web.evaluateJavascript(codigo, null));
     }
 
+    private void capturarWidget(Intent i) {
+        if (i == null) return;
+        try {
+            String l = i.getStringExtra(Widgets.E_LISTA);
+            if (l != null && !l.isEmpty()) {
+                widgetLista = l;
+                String it = i.getStringExtra(Widgets.E_ITEM);
+                widgetItem = it == null ? "" : it;
+                i.removeExtra(Widgets.E_LISTA);
+                i.removeExtra(Widgets.E_ITEM);
+            }
+        } catch (RuntimeException ignored) {}
+    }
+
+    private void abrirListaWidgetSiToca() {
+        if (widgetLista == null || widgetLista.isEmpty() || web == null || !cargada) return;
+        String l = widgetLista, it = widgetItem == null ? "" : widgetItem;
+        widgetLista = ""; widgetItem = "";
+        try {
+            web.evaluateJavascript("window.abrirListaWidget && abrirListaWidget("
+                    + JSONObject.quote(l) + "," + JSONObject.quote(it) + ")", null);
+        } catch (RuntimeException ignored) {}
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        capturarWidget(intent);
+        abrirListaWidgetSiToca();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         Recordatorios.appVisible = true;
         if (web != null) web.evaluateJavascript("window.aplicarAlarmas && aplicarAlarmas(); window.revisarPermisos && setTimeout(() => revisarPermisos(), 600); window.aplicarPendientesWidgets && aplicarPendientesWidgets(); window.enviarWidgets && enviarWidgets(true)", null);
+        abrirListaWidgetSiToca();
         if (quiereFlotante && FlotanteService.puede(this)) {
             quiereFlotante = false;
             FlotanteService.abrir(this);
@@ -125,6 +160,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        capturarWidget(getIntent());
         actual = new java.lang.ref.WeakReference<>(this);
         // Android 13+: con la API 36 el botón «atrás» llega por OnBackInvokedCallback (onBackPressed ya no se llama) (2.46)
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
@@ -186,6 +222,7 @@ public class MainActivity extends Activity {
                 cargando.setVisibility(View.GONE);
                 // 2.64: si se abrió la app desde un widget, aplicar lo que se pulsó allí y mandar la foto a los widgets
                 view.evaluateJavascript("window.aplicarPendientesWidgets && aplicarPendientesWidgets(); window.enviarWidgets && enviarWidgets(true)", null);
+                abrirListaWidgetSiToca();   // 2.71: entrar desde el widget morado abre su lista concreta
             }
 
             @Override

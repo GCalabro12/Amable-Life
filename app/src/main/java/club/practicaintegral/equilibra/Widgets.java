@@ -42,6 +42,7 @@ final class Widgets {
     static final String E_HECHO = "w_hecho";
     static final String E_DELTA = "w_delta";
     static final String E_ITEM = "w_item";
+    static final String E_LISTA = "w_lista";
 
     private static final int R_TEMPLATE_HOY = 7001;
     private static final int R_TEMPLATE_LISTA = 7002;
@@ -390,11 +391,18 @@ final class Widgets {
         }
         rv.setTextViewText(R.id.lista_titulo, nombre);
         JSONArray arr = snap != null ? snap.optJSONArray("proximas") : null;
-        int n = arr != null ? arr.length() : 0;
+        int n = 0, total = arr != null ? arr.length() : 0;
+        if (arr != null) {
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject it = arr.optJSONObject(i);
+                if (it != null && !it.optBoolean("ok")) n++;
+            }
+        }
         rv.setTextViewText(R.id.lista_cuenta, snap == null
                 ? t(idioma, "Abre Amable Life para cargar la lista", "Open Amable Life to load the list")
-                : (n == 1 ? t(idioma, "1 acción pendiente", "1 pending action")
-                          : t(idioma, n + " acciones pendientes", n + " pending actions")));
+                : (total > 0 && n == 0 ? t(idioma, "✓ Todo hecho", "✓ All done")
+                    : (n == 1 ? t(idioma, "1 acción pendiente", "1 pending action")
+                              : t(idioma, n + " acciones pendientes", n + " pending actions"))));
         rv.setOnClickPendingIntent(R.id.lista_mas, pi(c, R_MAS, new Intent().putExtra(E_ACCION, "abrir")));
         if (snap == null) {
             rv.setTextViewText(R.id.lista_vacio, t(idioma, "Abre Amable Life para cargar la lista.", "Open Amable Life to load the list."));
@@ -518,7 +526,7 @@ final class Widgets {
         } catch (Exception ignored) {}
     }
 
-    static void hechoListaDesdeWidget(Context c, String itemId) {
+    static void hechoListaDesdeWidget(Context c, String itemId, boolean hecho) {
         if (itemId == null || itemId.isEmpty()) return;
         try {
             JSONObject s = WidgetStore.snapshotJson(c);
@@ -534,10 +542,11 @@ final class Widgets {
                 }
             }
             if (pos < 0) return;
-            arr.remove(pos);
+            // 2.71 (Gustavo): la tarea sigue en la lista, con su tilde si está hecha; otro toque la desmarca.
+            arr.getJSONObject(pos).put("ok", hecho);
             WidgetStore.guardarSnapshot(c, s.toString());
             String listaId = s.optString("listaId", "");
-            WidgetStore.agregarPendiente(c, pendiente("hechoLista").put("itemId", itemId).put("listaId", listaId));
+            WidgetStore.agregarPendiente(c, pendiente("hechoLista").put("itemId", itemId).put("listaId", listaId).put("hecho", hecho));
             actualizarTodo(c);
         } catch (Exception ignored) {}
     }

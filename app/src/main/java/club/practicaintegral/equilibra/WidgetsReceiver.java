@@ -40,6 +40,10 @@ public class WidgetsReceiver extends BroadcastReceiver {
                 case "abrir": {
                     Intent m = new Intent(context, MainActivity.class);
                     m.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    String lid = intent.getStringExtra(Widgets.E_LISTA);
+                    String iid = intent.getStringExtra(Widgets.E_ITEM);
+                    if (lid != null) m.putExtra(Widgets.E_LISTA, lid);
+                    if (iid != null) m.putExtra(Widgets.E_ITEM, iid);
                     context.startActivity(m);
                     break;
                 }
@@ -57,7 +61,8 @@ public class WidgetsReceiver extends BroadcastReceiver {
                             intent.getStringExtra(Widgets.E_K), intent.getBooleanExtra(Widgets.E_HECHO, true));
                     break;
                 case "hechoLista":
-                    Widgets.hechoListaDesdeWidget(context, intent.getStringExtra(Widgets.E_ITEM));
+                    Widgets.hechoListaDesdeWidget(context, intent.getStringExtra(Widgets.E_ITEM),
+                            intent.getBooleanExtra(Widgets.E_HECHO, true));
                     break;
             }
         } catch (RuntimeException ignored) {}
