@@ -153,6 +153,11 @@ final class Widgets {
             try {
                 m.notifyAppWidgetViewDataChanged(ids, R.id.hoy_lista);
             } catch (RuntimeException ignored) {}
+            // 2.70: además, actualización parcial solo de la cabecera (sin tocar la lista).
+            try {
+                RemoteViews cab = cabeceraParcial(c, snap);
+                if (cab != null) m.partiallyUpdateAppWidget(ids, cab);
+            } catch (RuntimeException ignored) {}
         }
     }
 
@@ -168,7 +173,15 @@ final class Widgets {
             int[] ids = m.getAppWidgetIds(new ComponentName(c, HoyWidgetProvider.class));
             if (ids == null || ids.length == 0) return;
             JSONObject snap = WidgetStore.snapshotJson(c);
-            m.updateAppWidget(ids, esFocus(snap) ? construirFocus(c, snap) : construirHoy(c, snap));
+            if (esFocus(snap)) {
+                m.updateAppWidget(ids, construirFocus(c, snap));
+            } else {
+                m.updateAppWidget(ids, construirHoy(c, snap));
+                try {
+                    RemoteViews cab = cabeceraParcial(c, snap);
+                    if (cab != null) m.partiallyUpdateAppWidget(ids, cab);
+                } catch (RuntimeException ignored) {}
+            }
         } catch (RuntimeException ignored) {}
     }
 
@@ -183,13 +196,7 @@ final class Widgets {
 
     private static RemoteViews construirHoy(Context c, JSONObject snap) {
         // 2.66: el fondo de «Hoy» cambia con el momento del día: mañana (6–11), día (12–19) y noche (20–5).
-        int hora = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        boolean flip = WidgetStore.flip(c);
-        int layout;
-        if (hora >= 6 && hora < 12) layout = flip ? R.layout.widget_hoy_manana_alt : R.layout.widget_hoy_manana;
-        else if (hora >= 12 && hora < 20) layout = flip ? R.layout.widget_hoy_alt : R.layout.widget_hoy;
-        else layout = flip ? R.layout.widget_hoy_noche_alt : R.layout.widget_hoy_noche;
-        RemoteViews rv = new RemoteViews(c.getPackageName(), layout);
+        RemoteViews rv = new RemoteViews(c.getPackageName(), layoutHoy(c));
         String idioma = snap != null ? snap.optString("idioma", "es") : "es";
         int off = WidgetStore.offset(c);
         boolean esHoy = off == 0;
@@ -205,7 +212,7 @@ final class Widgets {
         }
         rv.setTextViewText(R.id.hoy_fecha, tituloDia(k, idioma, esHoy));
         rv.setTextViewText(R.id.hoy_hoy, t(idioma, "Hoy", "Today"));
-        rv.setViewVisibility(R.id.hoy_hoy, esHoy ? View.GONE : View.VISIBLE);
+        rv.setViewVisibility(R.id.hoy_hoy, View.VISIBLE);
         rv.setOnClickPendingIntent(R.id.hoy_ant, pi(c, R_DIA_ANT, new Intent().putExtra(E_ACCION, "dia_ant")));
         rv.setOnClickPendingIntent(R.id.hoy_sig, pi(c, R_DIA_SIG, new Intent().putExtra(E_ACCION, "dia_sig")));
         rv.setOnClickPendingIntent(R.id.hoy_hoy, pi(c, R_HOY, new Intent().putExtra(E_ACCION, "hoy")));
@@ -219,17 +226,7 @@ final class Widgets {
             rv.setViewVisibility(R.id.hoy_lista, View.GONE);
             rv.setViewVisibility(R.id.hoy_vacio, View.VISIBLE);
         } else {
-            int nTareas = 0, nPracticas = 0;
-            if (items != null) {
-                for (int i = 0; i < items.length(); i++) {
-                    JSONObject it = items.optJSONObject(i);
-                    if (it == null || it.optBoolean("ok")) continue;
-                    if ("habito".equals(it.optString("tipo"))) nPracticas++; else nTareas++;
-                }
-            }
-            String a = plural(idioma, nTareas, "tarea", "tareas", "task", "tasks");
-            String b = plural(idioma, nPracticas, "práctica", "prácticas", "practice", "practices");
-            sub = nTareas + nPracticas > 0 ? a + " · " + b : t(idioma, "Sin pendientes", "Nothing pending");
+            sub = subtituloHoy(idioma, items);
             rv.setTextViewText(R.id.hoy_vacio, !tieneDia
                     ? t(idioma, "No hay datos de este día. Abre Amable Life para actualizarlos.",
                         "No data for this day. Open Amable Life to refresh it.")
@@ -240,6 +237,46 @@ final class Widgets {
             rv.setPendingIntentTemplate(R.id.hoy_lista, piPlantilla(c, R_TEMPLATE_HOY));
         }
         rv.setTextViewText(R.id.hoy_sub, sub);
+        rv.setTextViewText(R.id.hoy_pie, t(idioma, "↕ Desliza para ver más", "↕ Swipe up for more"));
+        return rv;
+    }
+
+    /** 2.70: mismo layout que toca por hora y flip, para que la actualización parcial coincida. */
+    private static int layoutHoy(Context c) {
+        int hora = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        boolean flip = WidgetStore.flip(c);
+        if (hora >= 6 && hora < 12) return flip ? R.layout.widget_hoy_manana_alt : R.layout.widget_hoy_manana;
+        if (hora >= 12 && hora < 20) return flip ? R.layout.widget_hoy_alt : R.layout.widget_hoy;
+        return flip ? R.layout.widget_hoy_noche_alt : R.layout.widget_hoy_noche;
+    }
+
+    private static String subtituloHoy(String idioma, JSONArray items) {
+        int nTareas = 0, nPracticas = 0;
+        if (items != null) {
+            for (int i = 0; i < items.length(); i++) {
+                JSONObject it = items.optJSONObject(i);
+                if (it == null || it.optBoolean("ok")) continue;
+                if ("habito".equals(it.optString("tipo"))) nPracticas++; else nTareas++;
+            }
+        }
+        if (nTareas + nPracticas == 0) return t(idioma, "Sin pendientes", "Nothing pending");
+        return plural(idioma, nTareas, "tarea", "tareas", "task", "tasks") + " · "
+                + plural(idioma, nPracticas, "práctica", "prácticas", "practice", "practices");
+    }
+
+    /** 2.70: RemoteViews mínimo con fecha, contador y botón Hoy; se aplica con partiallyUpdateAppWidget. */
+    private static RemoteViews cabeceraParcial(Context c, JSONObject snap) {
+        if (snap == null || esFocus(snap)) return null;
+        RemoteViews rv = new RemoteViews(c.getPackageName(), layoutHoy(c));
+        String idioma = snap.optString("idioma", "es");
+        int off = WidgetStore.offset(c);
+        String k = claveDia(off);
+        JSONObject dias = snap.optJSONObject("dias");
+        JSONArray items = dias != null ? dias.optJSONArray(k) : null;
+        rv.setTextViewText(R.id.hoy_fecha, tituloDia(k, idioma, off == 0));
+        rv.setTextViewText(R.id.hoy_sub, subtituloHoy(idioma, items));
+        rv.setTextViewText(R.id.hoy_hoy, t(idioma, "Hoy", "Today"));
+        rv.setViewVisibility(R.id.hoy_hoy, View.VISIBLE);
         rv.setTextViewText(R.id.hoy_pie, t(idioma, "↕ Desliza para ver más", "↕ Swipe up for more"));
         return rv;
     }
