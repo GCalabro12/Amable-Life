@@ -3616,7 +3616,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 <script src="i18n-en.js"></script>
 <script>
 'use strict';
-const VERSION = 'v11.75';
+const VERSION = 'v11.76';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -4354,7 +4354,7 @@ function snapshotWidgets(){
   try{
     const l = listasDe().find(x => x.gtd === 'acciones');
     if(l){ listaId = l.id; listaNombre = IDIOMA === 'en' ? 'Next actions' : (l.t || listaNombre);
-      proximas = (l.items || []).filter(x => !x.ok).map(x => ({ id: x.id, t: String(sinMarca(x.t) || '').trim(), color: colorIt(x) })); }
+      proximas = (l.items || []).map(x => ({ id: x.id, t: String(sinMarca(x.t) || '').trim(), color: colorIt(x), ok: !!x.ok })); }
   }catch(e){}
   let focus = null;
   try{
@@ -4399,7 +4399,8 @@ function aplicarPendientesWidgets(){
         if(actual !== des){ alternarEv(e.id, k); hechos++; }
       } else if(p.tipo === 'hechoLista'){
         const l = listaDe(p.listaId), it = l && (l.items || []).find(x => x.id === p.itemId); if(!it) continue;
-        if(!it.ok){ listaChk(p.listaId, p.itemId); hechos++; }
+        const des = p.hecho !== false;
+        if(!!it.ok !== des){ listaChk(p.listaId, p.itemId); hechos++; }
       } else if(p.tipo === 'hecha'){
         const c = bloqueAhora(); if(c < 0) continue;
         const acts = actsDe(hoyK(), c); let idx = -1;
@@ -12868,7 +12869,7 @@ const MOV_TIPS = ['Levántate y estira los brazos hacia el techo.', 'Da una vuel
 // En el navegador, el APK se baja de esta misma web (desde GitHub, la pestaña de descarga se quedaba trabada al 100 %).
 // Dentro de la app, el enlace de GitHub se abre en el navegador del móvil. Subir Amable-Life.apk a la web con cada APK nueva.
 const APK = esApp ? 'https://raw.githubusercontent.com/GCalabro12/Amable-Life/main/Amable-Life.apk' : 'Amable-Life.apk';   // 4.17: el repositorio se llama Amable-Life
-const APK_ULTIMA = '2.70';   // última app Android publicada
+const APK_ULTIMA = '2.71';   // última app Android publicada
 const versionApp = () => { try{ return esApp ? String(AndroidEquilibra.version()) : ''; }catch(e){ return ''; } };
 const vMenor = (a, b) => { const x = String(a || '0').split('.').map(Number), y = String(b || '0').split('.').map(Number);
   return (x[0]||0) < (y[0]||0) || ((x[0]||0) === (y[0]||0) && (x[1]||0) < (y[1]||0)); };
@@ -14947,6 +14948,27 @@ function listaTit(id, t){ const l = listaDe(id); if(!l) return; t = String(t || 
 function listaAdd(id, t){ const l = listaDe(id); t = String(t || '').trim().slice(0, 200); if(!l || !t) return; const it = {id: uid(), t, ok: false, prio: 1}; ponerTextoDefectoGtd(it, l, null); if(l.gtd === 'proyectos') proyAsegurarDesc(it, l); (l.items = l.items || []).push(it);
   const enP = document.activeElement && document.activeElement.closest && document.activeElement.closest('.posit'); listaCambio(l, enP ? `.posit[data-id="${id}"] .li-add` : '.li-add'); }
 function listaChk(id, iid){ const l = listaDe(id), it = l && (l.items || []).find(x => x.id === iid); if(!it) return; it.ok = !it.ok; listaCambio(l); }
+/* 11.76: abrir desde el widget la lista concreta y resaltar la tarea pulsada. */
+window.abrirListaWidget = function(id, itemId){
+  try{
+    if(id){
+      const ui = listaUI(); if(!ui.gtd){ ui.gtd = true; listaUIPon(ui); }
+      const col = listasColDe(); if(col[id]){ delete col[id]; try{ localStorage.setItem('equilibra.listasCol', JSON.stringify(col)); }catch(e){} }
+    }
+    ir('listas');
+    setTimeout(() => {
+      try{
+        const card = id ? [...document.querySelectorAll('.li-c')].find(x => x.dataset.id === id) : null;
+        const row = card && itemId ? [...card.querySelectorAll('li[data-iid]')].find(x => x.dataset.iid === itemId) : null;
+        const el = row || card || document.querySelector('.li-grupo[data-grupo="gtd"]');
+        if(!el) return;
+        el.scrollIntoView({block: 'center'});
+        el.style.outline = '3px solid #f6c667'; el.style.outlineOffset = '2px'; el.style.borderRadius = '14px';
+        setTimeout(() => { el.style.outline = ''; el.style.outlineOffset = ''; el.style.borderRadius = ''; }, 3200);
+      }catch(e){}
+    }, 180);
+  }catch(e){ try{ ir('listas'); }catch(x){} }
+};
 function listaItemT(id, iid, t){ const l = listaDe(id), it = l && (l.items || []).find(x => x.id === iid); if(!it) return; t = String(t || '').trim(); if(!t){ listaQuitar(id, iid); return; } if(t === it.t) return; it.t = t.slice(0, 200); listaCambio(l); }
 function listaQuitar(id, iid){
   const l = listaDe(id); if(!l) return;
