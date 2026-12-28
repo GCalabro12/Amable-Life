@@ -63,14 +63,22 @@ public class WidgetsReceiver extends BroadcastReceiver {
         } catch (RuntimeException ignored) {}
     }
 
-    /** 2.67: manda la cabecera nueva y, por si el launcher tarda en aplicarla, la reenvía un instante después. */
+    /** 2.69: actualiza lista y cabecera; después reenvía solo la cabecera, sin notify, para que quede la fecha nueva. */
     private static void refrescarDia(Context context) {
+        // 2.69: alterna entre dos layouts idénticos para forzar al launcher a repintar la cabecera.
+        WidgetStore.flip(context, !WidgetStore.flip(context));
         Widgets.actualizarTodo(context);
         final Context app = context.getApplicationContext();
-        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+        Handler h = new Handler(Looper.getMainLooper());
+        h.postDelayed(() -> {
             try {
-                Widgets.actualizarTodo(app);
+                Widgets.actualizarCabecera(app);
             } catch (RuntimeException ignored) {}
-        }, 500L);
+        }, 250L);
+        h.postDelayed(() -> {
+            try {
+                Widgets.actualizarCabecera(app);
+            } catch (RuntimeException ignored) {}
+        }, 900L);
     }
 }

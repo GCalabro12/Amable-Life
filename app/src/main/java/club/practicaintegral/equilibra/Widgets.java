@@ -156,6 +156,22 @@ final class Widgets {
         }
     }
 
+    /**
+     * 2.69: reenvía SOLO la cabecera (sin notify de la lista). En algunos launchers el notify
+     * posterior a updateAppWidget deja la cabecera con la fecha vieja; este último update, ya sin
+     * notify, fija la fecha y el contador del día que toca.
+     */
+    static void actualizarCabecera(Context c) {
+        if (c == null) return;
+        try {
+            AppWidgetManager m = AppWidgetManager.getInstance(c);
+            int[] ids = m.getAppWidgetIds(new ComponentName(c, HoyWidgetProvider.class));
+            if (ids == null || ids.length == 0) return;
+            JSONObject snap = WidgetStore.snapshotJson(c);
+            m.updateAppWidget(ids, esFocus(snap) ? construirFocus(c, snap) : construirHoy(c, snap));
+        } catch (RuntimeException ignored) {}
+    }
+
     private static void actualizarLista(Context c, AppWidgetManager m, int[] ids, boolean mini) {
         m.updateAppWidget(ids, construirLista(c, WidgetStore.snapshotJson(c), mini));
         try {
@@ -168,8 +184,11 @@ final class Widgets {
     private static RemoteViews construirHoy(Context c, JSONObject snap) {
         // 2.66: el fondo de «Hoy» cambia con el momento del día: mañana (6–11), día (12–19) y noche (20–5).
         int hora = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        int layout = hora >= 6 && hora < 12 ? R.layout.widget_hoy_manana
-                : (hora >= 12 && hora < 20 ? R.layout.widget_hoy : R.layout.widget_hoy_noche);
+        boolean flip = WidgetStore.flip(c);
+        int layout;
+        if (hora >= 6 && hora < 12) layout = flip ? R.layout.widget_hoy_manana_alt : R.layout.widget_hoy_manana;
+        else if (hora >= 12 && hora < 20) layout = flip ? R.layout.widget_hoy_alt : R.layout.widget_hoy;
+        else layout = flip ? R.layout.widget_hoy_noche_alt : R.layout.widget_hoy_noche;
         RemoteViews rv = new RemoteViews(c.getPackageName(), layout);
         String idioma = snap != null ? snap.optString("idioma", "es") : "es";
         int off = WidgetStore.offset(c);

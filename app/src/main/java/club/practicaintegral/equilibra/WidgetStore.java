@@ -13,6 +13,7 @@ final class WidgetStore {
     private static final String K_PENDIENTES = "pendientes";
     private static final String K_OFFSET = "dia_offset";
     private static final String K_HOY = "snapshot_hoy";
+    private static final String K_FLIP = "layout_flip";
 
     private WidgetStore() {}
 
@@ -55,6 +56,14 @@ final class WidgetStore {
 
     static void offset(Context c, int value) {
         prefs(c).edit().putInt(K_OFFSET, value).apply();
+    }
+
+    static boolean flip(Context c) {
+        return prefs(c).getBoolean(K_FLIP, false);
+    }
+
+    static void flip(Context c, boolean value) {
+        prefs(c).edit().putBoolean(K_FLIP, value).apply();
     }
 
     static synchronized JSONArray pendientes(Context c) {
