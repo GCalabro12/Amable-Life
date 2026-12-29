@@ -3,6 +3,13 @@ name: Compilar APK
 on:
   push:
     branches: [main]
+    paths:
+      - 'app/**'
+      - 'build.gradle'
+      - 'gradle.properties'
+      - 'settings.gradle'
+      - 'VERSION'
+      - '.github/workflows/compilar.yml'
   workflow_dispatch:
 
 permissions:
