@@ -38,7 +38,7 @@ jobs:
 
       - name: Preparar APK y paquete de Google Play
         run: |
-          cp app/build/outputs/apk/web/release/app-web-release.apk Equilibra.apk
+          cp app/build/outputs/apk/web/release/app-web-release.apk Amable-Life.apk
           cp app/build/outputs/bundle/playRelease/app-play-release.aab AmableLife.aab
 
       - name: Publicar descarga
@@ -47,10 +47,10 @@ jobs:
           tag_name: app-${{ github.run_number }}
           name: Amable Life v${{ env.VERSION_NAME }}
           body: |
-            Descarga **Equilibra.apk** en el móvil y ábrelo para instalar o actualizar.
+            Descarga **Amable-Life.apk** en el móvil y ábrelo para instalar o actualizar.
             AmableLife.aab es el paquete para subir a Google Play (sin la descarga de la APK).
-            Enlace fijo a la última versión: https://github.com/${{ github.repository }}/releases/latest/download/Equilibra.apk
+            Enlace fijo a la última versión: https://github.com/${{ github.repository }}/releases/latest/download/Amable-Life.apk
           files: |
-            Equilibra.apk
+            Amable-Life.apk
             AmableLife.aab
           make_latest: true

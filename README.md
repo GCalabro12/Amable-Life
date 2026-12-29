@@ -1,5 +1,5 @@
-# Equilibra · app Android
+# Amable Life · app Android
 
-App Android de [Equilibra](https://gcalabro12.github.io/Equilibra/) (by Práctica Integral): muestra la web dentro de la app y deja que la música de inicio suene sola al abrir.
+App Android de [Amable Life](https://gcalabro12.github.io/Amable-Life/) (by Práctica Integral): muestra la web dentro de la app, cuenta pasos y hace sonar las alarmas.
 
-Descarga la última versión: https://github.com/GCalabro12/Equilibra-Android/releases/latest/download/Equilibra.apk
+Descarga la última versión: https://github.com/GCalabro12/Amable-Life-Android/releases/latest/download/Amable-Life.apk
