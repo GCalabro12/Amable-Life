@@ -3629,7 +3629,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 <script src="i18n-en.js"></script>
 <script>
 'use strict';
-const VERSION = 'v11.79';
+const VERSION = 'v11.80';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -10103,7 +10103,7 @@ async function adjPoner(id, blob){ const db = await adjAbrirDB(); return new Pro
 async function adjLeerLocal(id){ try{ const db = await adjAbrirDB(); return await new Promise(ok => { const r = db.transaction('img').objectStore('img').get(id); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); }catch(e){ return null; } }
 /* 6.75 (Gustavo: «que las imágenes se vean también en el móvil»): cada imagen también se sube a tu cuenta (usuarios/{uid}/imagenes/{id}, un documento por
    imagen, de menos de 700 KB; así no pesa en tus datos) y los demás aparatos la bajan al verla. Si no hay red, se sube cuando vuelva. */
-const adjNubeRef = id => { const u = nube.usuario; if(!u || !nube.listo || !window.firebase) return null; return firebase.firestore().collection('usuarios').doc(u.uid).collection('imagenes').doc(id); };
+const adjNubeRef = id => { const u = nube.usuario; if(!u || !nube.listo || !window.firebase) return null; return firebase.app(FB_APP_LIFE).firestore().collection('usuarios').doc(u.uid).collection('imagenes').doc(id); };
 const blobADataURL = b => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = mal; r.readAsDataURL(b); });
 function adjPend(id, si){ try{ let l = JSON.parse(localStorage.getItem('equilibra.adjPend') || '[]'); l = l.filter(x => x !== id); if(si) l.push(id); localStorage.setItem('equilibra.adjPend', JSON.stringify(l)); }catch(e){} }
 async function adjSubir(id){
@@ -13457,7 +13457,7 @@ async function iniciarNube(){
       nube.usuario = u;
       // Cada persona tiene su propio documento: usuarios/{uid}/equilibra/datos (las reglas solo dejan entrar a su dueño)
       if(nube.escucha){ nube.escucha(); nube.escucha = null; }
-      nube.ref = u ? firebase.firestore().collection('usuarios').doc(u.uid).collection('equilibra').doc('datos') : null;
+      nube.ref = u ? firebase.app(FB_APP_LIFE).firestore().collection('usuarios').doc(u.uid).collection('equilibra').doc('datos') : null;
       if(u){
         // 6.23: si se entra ahora (no una sesión que ya estaba) y en este aparato había datos que no eran de esta cuenta, se pregunta
         let uidAntes = ''; try{ uidAntes = localStorage.getItem('equilibra.nubeUid') || ''; }catch(e){}
@@ -13655,7 +13655,7 @@ async function copiaDelDia(){
     if(!nube.usuario || !nube.leidaDe || !hayDatosLocales()) return;
     const k = hoyK();
     if(localStorage.getItem('equilibra.copiaDia') === k) return;
-    const base = firebase.firestore().collection('usuarios').doc(nube.usuario.uid);
+    const base = firebase.app(FB_APP_LIFE).firestore().collection('usuarios').doc(nube.usuario.uid);
     const ya = await base.collection('copias').doc(k).get();
     if(ya.exists){ localStorage.setItem('equilibra.copiaDia', k); return; }   // ya la hizo otro aparato hoy
     const ev = (D.agenda.eventos || []).length, acc = D.acciones.length;
@@ -13672,7 +13672,7 @@ let copTareas = null;
 async function cargarCopias(){
   const box = $('#copias-auto'); if(!box || !nube.usuario) return;
   try{
-    const col = firebase.firestore().collection('usuarios').doc(nube.usuario.uid).collection('copias');
+    const col = firebase.app(FB_APP_LIFE).firestore().collection('usuarios').doc(nube.usuario.uid).collection('copias');
     let docs = [];
     try{ const s = await col.orderBy(firebase.firestore.FieldPath.documentId(), 'desc').limit(10).get(); docs = s.docs; }
     catch(e){ const s = await col.limit(20).get(); docs = s.docs.sort((a, b) => b.id.localeCompare(a.id)).slice(0, 10); }
@@ -13689,7 +13689,7 @@ async function verTareasCopia(k){
   if(!k){ aviso('Elige una fecha'); return; }
   mostrarHoja(`<div class="hoja-cab"><div><h2>Calendario de la copia del ${esc(k)}</h2></div></div><p class="peq suave">Cargando…</p>`, '#8b5cf6');
   try{
-    const s = await firebase.firestore().collection('usuarios').doc(nube.usuario.uid).collection('copiasDatos').doc(k).get();
+    const s = await firebase.app(FB_APP_LIFE).firestore().collection('usuarios').doc(nube.usuario.uid).collection('copiasDatos').doc(k).get();
     if(!s.exists){ aviso('No se encuentra esa copia'); return; }
     const nd = normalizar(s.data().datos);
     const evs = (nd.agenda.eventos || []);
@@ -13732,7 +13732,7 @@ function recuperarTareasCopia(){
 /* Recupera una copia juntándola con lo de ahora: no se borra nada */
 async function recuperarCopia(k){
   try{
-    const s = await firebase.firestore().collection('usuarios').doc(nube.usuario.uid).collection('copiasDatos').doc(k).get();
+    const s = await firebase.app(FB_APP_LIFE).firestore().collection('usuarios').doc(nube.usuario.uid).collection('copiasDatos').doc(k).get();
     if(!s.exists){ aviso('No se encuentra esa copia'); return; }
     const nd = normalizar(s.data().datos);
     if(!confirm(`¿Juntar la copia del ${k} (en el calendario: ${cuentaCal(nd.agenda.eventos) || 'nada'}; en Áreas: ${nd.acciones.length} tareas) con lo que tienes ahora? No se borra nada; si en esa copia había tareas que borraste después, vuelven.`)) return;
@@ -13823,7 +13823,7 @@ async function registrarUso(u){
   const hoy = hoyK(), marca = u.uid + '|' + hoy + '|' + (esApp ? 'app' : 'web');
   try{ if(localStorage.getItem('equilibra.uso') === marca) return; }catch(e){}
   try{
-    const ref = firebase.firestore().collection('usuarios').doc(u.uid).collection('uso').doc('resumen');
+    const ref = firebase.app(FB_APP_LIFE).firestore().collection('usuarios').doc(u.uid).collection('uso').doc('resumen');
     const s = await ref.get(), v = s.exists ? s.data() : {};
     const dias = (v.dias || []).filter(d => d >= sumarDias(hoy, -120));
     const nuevo = !dias.includes(hoy);
@@ -13845,7 +13845,7 @@ async function abrirUsuarios(nueva){
   mostrarHoja(usuariosHTML(), '#8b5cf6');
   if(usoLista === null){
     try{
-      const q = await firebase.firestore().collectionGroup('uso').get();
+      const q = await firebase.app(FB_APP_LIFE).firestore().collectionGroup('uso').get();
       usoLista = q.docs.map(d => d.data()).filter(x => x && x.ultimo).sort((a, b) => (b.ultimo || '').localeCompare(a.ultimo || ''));
       usoError = '';
     }catch(e){ usoLista = null; usoError = e && e.code === 'permission-denied' ? 'Falta poner la regla de Firestore que te deja ver esta lista.' : 'No se ha podido cargar la lista. Prueba otra vez.'; }
@@ -13976,7 +13976,7 @@ async function eliminarCuenta(){
   nube.leidaDe = null;   // mientras se borra, no se sube nada
   const reponerCopias = async () => { nube.leidaDe = leida; for(const c of copias){ try{ await c.ref.set(c.datos); }catch(x){} } };
   try{
-    const base = firebase.firestore().collection('usuarios').doc(u.uid);
+    const base = firebase.app(FB_APP_LIFE).firestore().collection('usuarios').doc(u.uid);
     for(const col of ['copiasDatos', 'copias', 'uso', 'imagenes']) (await base.collection(col).get()).docs.forEach(d => copias.push({ref: d.ref, datos: d.data()}));
     for(const c of copias) await c.ref.delete();
     if(nube.ref) await nube.ref.delete();
