@@ -729,6 +729,24 @@ public class MainActivity extends Activity {
             return WidgetStore.tomarPendientes(MainActivity.this);
         }
 
+        /** 2.72: pide al launcher colocar un widget en la pantalla de inicio. cual: hoy, lista o mini. */
+        @JavascriptInterface public boolean agregarWidget(final String cual) {
+            try {
+                final android.appwidget.AppWidgetManager mgr = android.appwidget.AppWidgetManager.getInstance(MainActivity.this);
+                if (!mgr.isRequestPinAppWidgetSupported()) return false;
+                final android.content.ComponentName comp;
+                if ("lista".equals(cual)) comp = new android.content.ComponentName(MainActivity.this, ListaWidgetProvider.class);
+                else if ("mini".equals(cual)) comp = new android.content.ComponentName(MainActivity.this, ListaMiniWidgetProvider.class);
+                else comp = new android.content.ComponentName(MainActivity.this, HoyWidgetProvider.class);
+                runOnUiThread(() -> {
+                    try { mgr.requestPinAppWidget(comp, null, null); } catch (RuntimeException ignored) {}
+                });
+                return true;
+            } catch (RuntimeException e) {
+                return false;
+            }
+        }
+
         /** Recordatorios del calendario con la app cerrada (APK 2.38): [{id, at, tit, txt}] de los próximos días. */
         @JavascriptInterface public void programarRecordatorios(String json) {
             Recordatorios.programar(MainActivity.this, json);

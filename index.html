@@ -991,6 +991,19 @@ body:not(.pip) .ahora-blk .prox.con-lapiz{padding-right:86px}
 .idiomaSel .idLista[hidden]{display:none}
 .idiomaSel .idLista button{background:var(--tarjeta);border-color:var(--oro);box-shadow:0 8px 22px rgba(0,0,0,.28)}
 .aj-lista{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}
+.widget-aj{margin:12px 0 4px;padding:15px 15px 14px;border:1.5px solid rgba(139,92,246,.35);border-radius:20px;background:color-mix(in srgb,var(--tarjeta) 86%,transparent)}
+.widget-aj-cab{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.widget-aj-ico{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(139,92,246,.14);color:var(--tinta)}
+.widget-aj-cab h3{font-size:17px;margin:0 0 2px;line-height:1.2}
+.widget-aj-cab .peq{margin:0;font-size:12px}
+.widget-aj-gal{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;align-items:end;margin:8px 0 12px}
+.widget-aj-op{display:flex;flex-direction:column;gap:5px;align-items:stretch;border:0;background:none;padding:0;color:var(--tinta);cursor:pointer;font:inherit;text-align:left;min-width:0}
+.widget-aj-op img{display:block;width:100%;height:auto;border-radius:13px;box-shadow:0 7px 16px rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.16);transition:transform .15s}
+.widget-aj-op:active img{transform:scale(.97)}
+.widget-aj-op span{font-size:11px;font-weight:800;color:var(--suave);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.widget-aj-bot{width:100%}
+.widget-aj-pasos{margin:8px 0 14px;padding-left:20px;line-height:1.5}
+.widget-aj-pasos li{margin:5px 0}
 .aj-fila{border:1.5px solid rgba(139,92,246,.35);border-radius:18px;padding:14px;background:none;color:var(--tinta);display:flex;align-items:center;gap:12px;text-align:left;width:100%;transition:background .2s}
 .aj-fila.sel{background:rgba(139,92,246,.1);border-color:rgba(139,92,246,.6)}
 .aj-fila:not(.pet-fila){border:3px solid #c48a55}   /* 6.98: marrón (más claro de noche, para que se vea) */
@@ -15558,6 +15571,38 @@ function temaHTML(){
     <button class="${temaClaro() ? 'sel' : ''}" onclick="ponerTema('claro')">${ICO_SOL} Día</button>
     <button class="${temaClaro() ? '' : 'sel'}" onclick="ponerTema('oscuro')">${ICO_LUNA} Noche</button></div></div>`;
 }
+/* 11.78: sección «Widget de inicio» dentro de Ajustes, con la imagen de los widgets y botón para añadirlos. */
+function widgetAjustesHTML(){
+  const ico = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>';
+  return `<section class="widget-aj" id="aj-widget">
+    <div class="widget-aj-cab"><span class="widget-aj-ico">${ico}</span><div><h3>${T('Widget de inicio', 'Home widget')}</h3><p class="peq suave">${T('Tus tareas, el Focus y Próximas acciones, en la pantalla de inicio.', 'Your tasks, Focus and Next actions, on your home screen.')}</p></div></div>
+    <div class="widget-aj-gal">
+      <button type="button" class="widget-aj-op" onclick="agregarWidget('hoy')"><img src="img/widget-hoy.png" alt="${esc(T('Widget Hoy', 'Today widget'))}" loading="lazy"><span>${T('Hoy', 'Today')} · 4×3</span></button>
+      <button type="button" class="widget-aj-op" onclick="agregarWidget('lista')"><img src="img/widget-proximas.png" alt="${esc(T('Widget Próximas acciones', 'Next actions widget'))}" loading="lazy"><span>${T('Próximas', 'Next')} · 3×3</span></button>
+      <button type="button" class="widget-aj-op" onclick="agregarWidget('mini')"><img src="img/widget-proximas-mini.png" alt="${esc(T('Widget mini', 'Mini widget'))}" loading="lazy"><span>${T('Mini', 'Mini')} · 3×2</span></button>
+    </div>
+    <button type="button" class="btn prim ancho widget-aj-bot" onclick="agregarWidget('hoy')">${T('Agregar a la pantalla de inicio', 'Add to home screen')}</button>
+  </section>`;
+}
+function agregarWidget(cual){
+  cual = cual || 'hoy';
+  try{
+    if(window.AndroidEquilibra && typeof window.AndroidEquilibra.agregarWidget === 'function'){
+      if(window.AndroidEquilibra.agregarWidget(cual)){
+        aviso(T('Elige dónde colocarlo en la pantalla de inicio', 'Choose where to place it on your home screen'));
+        return;
+      }
+    }
+  }catch(e){}
+  mostrarHoja(`<div class="hoja-cab"><h2>${T('Widget de inicio', 'Home widget')}</h2></div>
+    <p>${T('Para añadir el widget a tu pantalla de inicio:', 'To add the widget to your home screen:')}</p>
+    <ol class="widget-aj-pasos">
+      <li>${T('Mantén pulsado un hueco libre de la pantalla de inicio.', 'Touch and hold an empty spot on your home screen.')}</li>
+      <li>${T('Toca Widgets y busca Amable Life.', 'Tap Widgets and look for Amable Life.')}</li>
+      <li>${T('Elige Hoy, Próximas acciones o Mini y arrástralo.', 'Choose Today, Next actions or Mini and drag it in.')}</li>
+    </ol>
+    <div class="ed-bots"><button class="btn prim" onclick="cerrarHoja()">${T('Entendido', 'Got it')}</button></div>`, '#8b5cf6');
+}
 function vAjustes(){
   const n = D.acciones.filter(a => a.hecha).length, u = nube.usuario, np = papeleraLeer().length;
   const temasTodos = [
@@ -15623,6 +15668,7 @@ function vAjustes(){
   return `${botonMenuHTML('abrirMenu()')}
   <h2 class="aj-tit" style="margin-top:10px"><span class="aj-tit-ico">${ICO_RUEDA}</span>${T('Ajustes', 'Settings')}</h2>
   <div class="idiomaFila" data-no-i18n>${idiomaSelHTML()}</div>
+  ${widgetAjustesHTML()}
 
   <div class="aj-lista">${temas.map(T => `<button class="aj-fila ${ajAbierto === T.k ? 'sel' : ''}" onclick="abrirAj('${T.k}')" aria-expanded="${ajAbierto === T.k}">
       <span class="aj-ico">${T.ico}</span><span class="aj-t aj-t1"><b>${T.t}</b>${T.k === 'versiones' && (miAppVieja() || !miApp() && enAndroidWeb()) ? '<span class="aj-nueva">nueva</span>' : ''}</span>${flecha(ajAbierto === T.k)}</button>
