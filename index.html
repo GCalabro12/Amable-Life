@@ -3629,7 +3629,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 <script src="i18n-en.js"></script>
 <script>
 'use strict';
-const VERSION = 'v11.78';
+const VERSION = 'v11.79';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -5761,7 +5761,7 @@ function unirHTML(enAjustes){
 function unirAhoraNo(){ try{ localStorage.setItem(UNIR_NO, '1'); }catch(e){} render(); }
 let unirEnCurso = false;
 function unirGoogle(){
-  const u = nube.listo && firebase.auth().currentUser;
+  const u = nube.listo && authNube().currentUser;
   if(!u){ aviso('Conectando… prueba de nuevo en un momento'); return; }
   if(esApp){   // en la app Android, Google solo funciona con el inicio de sesión nativo: vuelve por nativeGoogle
     if(typeof AndroidEquilibra.googleLogin !== 'function'){ hojaActualizar(T('Para unir tu cuenta a Google necesitas la app nueva.', 'To link your Google account you need the new app.')); return; }
@@ -5773,9 +5773,9 @@ function unirGoogle(){
 }
 async function trasUnir(){
   unirEnCurso = false;
-  const u = firebase.auth().currentUser;
+  const u = authNube().currentUser;
   try{ await u.reload(); }catch(e){}
-  nube.usuario = firebase.auth().currentUser;
+  nube.usuario = authNube().currentUser;
   try{ await nube.usuario.getIdToken(true); }catch(e){}   // token nuevo, ya con la identidad de Google
   const g = googleDe(nube.usuario), gp = correoGP();
   if(g && gp && (g.email || '').toLowerCase() !== gp.toLowerCase())
@@ -5945,7 +5945,7 @@ async function fetchRegistro(ruta, opts){
   const ir = cred => fetch(REGISTRO_URL.replace(/\/+$/, '') + ruta, Object.assign({}, o, {headers: Object.assign({'Authorization': 'Bearer ' + cred}, o.headers || {})}));
   let r = null;
   // solo credenciales con formato válido: un token de Firebase (tres partes con puntos) o la clave de Grow Panel; si no, no se manda nada
-  if(cuentaGoogle()){ try{ const t = String(await firebase.auth().currentUser.getIdToken() || '').trim(); if(/^[\w-]+\.[\w-]+\.[\w-]+$/.test(t)) r = await ir(t); }catch(e){ r = null; } }
+  if(cuentaGoogle()){ try{ const t = String(await authNube().currentUser.getIdToken() || '').trim(); if(/^[\w-]+\.[\w-]+\.[\w-]+$/.test(t)) r = await ir(t); }catch(e){ r = null; } }
   if((!r || r.status === 401) && claveRegValida(clave)) r = await ir(clave);
   return r;
 }
@@ -12451,7 +12451,7 @@ function correosLista(){
 function enviarCorreosLuego(){ clearTimeout(correoT); correoT = setTimeout(enviarCorreos, 4000); }
 async function enviarCorreos(){
   if(!CORREO_URL || correoEnCurso || !D || !D.agenda) return;
-  const u = nube.listo && window.firebase && firebase.auth().currentUser; if(!u || !u.email) return;
+  const u = nube.listo && window.firebase && authNube().currentUser; if(!u || !u.email) return;
   const lista = correosLista(), firma = u.uid + JSON.stringify(lista.map(x => [x.id, x.at, x.tit, x.cuando, x.desc, x.prio, x.area, x.col]));
   let prev = null; try{ prev = JSON.parse(localStorage.getItem('equilibra.correoFirma') || 'null'); }catch(e){}
   if(!prev && !lista.length) return;   // nunca ha pedido correos: nada que mandar
@@ -12465,7 +12465,7 @@ async function enviarCorreos(){
 }
 async function correoBorrarServidor(){
   if(!CORREO_URL) return;
-  try{ const u = firebase.auth().currentUser; if(u) await fetch(CORREO_URL + '/programar', {method: 'DELETE', headers: {Authorization: 'Bearer ' + await u.getIdToken()}}); }catch(e){}
+  try{ const u = authNube().currentUser; if(u) await fetch(CORREO_URL + '/programar', {method: 'DELETE', headers: {Authorization: 'Bearer ' + await u.getIdToken()}}); }catch(e){}
 }
 /* El botón «Abrir en Amable Life» del correo lleva #ev=<id>&k=<día>: abre la tarjeta de esa tarea */
 function abrirDesdeCorreo(intento){
@@ -13366,13 +13366,58 @@ const FIREBASE = {
   appId: '1:682128349771:web:9e27263f55cab679ba8bce'
 };
 const nube = {listo:false, usuario:null, ref:null, sincronizando:false};
+const FB_APP_LIFE = 'amable-life';
+/* 29-12-2026: sesión propia de esta app. Las apps de Amable Life compartían la clave
+   «firebase:authUser:<apiKey>:[DEFAULT]» del mismo dominio y cerrar sesión en una cerraba todas.
+   En la primera carga se copia la sesión antigua a las tres claves propias y se retira la compartida;
+   así nadie pierde la sesión y a partir de ahí cada app cierra solo la suya.
+   Firebase 10 guarda la sesión en IndexedDB (firebaseLocalStorageDb); también se mira localStorage
+   por si la sesión venía de una versión anterior o de un navegador sin IndexedDB. */
+async function migrarSesionFirebase(apiKey){
+  const LS = window.localStorage, marca = 'fbSesionPropia.migrado';
+  try{
+    if(LS.getItem(marca)) return;
+    const apps = ['amable-life', 'amable-flow', 'grow-panel'];
+    const vieja = 'firebase:authUser:' + apiKey + ':[DEFAULT]';
+    // 1) IndexedDB (lo normal en Firebase 10)
+    try{
+      if(window.indexedDB){
+        const db = await new Promise((ok, ko) => {
+          const r = indexedDB.open('firebaseLocalStorageDb', 1);
+          r.onsuccess = () => ok(r.result);
+          r.onerror = () => ko(r.error);
+          r.onupgradeneeded = () => { try{ if(!r.result.objectStoreNames.contains('firebaseLocalStorage')) r.result.createObjectStore('firebaseLocalStorage', {keyPath: 'fbase_key'}); }catch(e){} };
+        });
+        const lee = k => new Promise((ok, ko) => { const r = db.transaction('firebaseLocalStorage', 'readonly').objectStore('firebaseLocalStorage').get(k); r.onsuccess = () => ok(r.result || null); r.onerror = () => ko(r.error); });
+        const pone = (k, v) => new Promise((ok, ko) => { const tx = db.transaction('firebaseLocalStorage', 'readwrite'); tx.objectStore('firebaseLocalStorage').put({fbase_key: k, value: v}); tx.oncomplete = () => ok(); tx.onerror = () => ko(tx.error); });
+        const borra = k => new Promise((ok, ko) => { const tx = db.transaction('firebaseLocalStorage', 'readwrite'); tx.objectStore('firebaseLocalStorage').delete(k); tx.oncomplete = () => ok(); tx.onerror = () => ko(tx.error); });
+        const old = await lee(vieja);
+        if(old && old.value){
+          for(const n of apps){ const k = 'firebase:authUser:' + apiKey + ':' + n; const cur = await lee(k); if(!cur || !cur.value) await pone(k, old.value); }
+          await borra(vieja);
+        }
+        try{ db.close(); }catch(e){}
+      }
+    }catch(e){}
+    // 2) localStorage (sesiones antiguas / navegadores sin IndexedDB)
+    try{
+      const dato = LS.getItem(vieja);
+      if(dato){
+        for(const n of apps){ const k = 'firebase:authUser:' + apiKey + ':' + n; if(!LS.getItem(k)) LS.setItem(k, dato); }
+        LS.removeItem(vieja);
+      }
+    }catch(e){}
+    try{ LS.setItem(marca, '1'); }catch(e){}
+  }catch(e){}
+}
+window.authNube = function(){ try{ return firebase.app(FB_APP_LIFE).auth(); }catch(e){ return null; } };
 function cargarScript(src){ return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
 /* 6.54 (Gustavo, por el chat de Grow Panel: «las otras apps tienen que unirse a Grow Panel de la misma forma que Amable PC y Amable Meta»):
    unión automática (contrato en «0 Grow Panel/BOTON.md»). Sin botón ni recuadro propio: grow-panel-boton.js pregunta «¿Unir Amable Life con
    Grow Panel?». Aquí solo se da la sesión (el token de Firebase si se entró con Google; si no, null) y se avisa de cuándo la hay. */
 window.growPanelSesion = async () => {
   try{
-    const u = window.firebase && firebase.auth && firebase.auth().currentUser;
+    const a = authNube(); const u = window.firebase && a && a.currentUser;
     if(!u || !cuentaGoogle()) return null;
     const t = await u.getIdToken();
     return /^[^.\s]+\.[^.\s]+\.[^.\s]+$/.test(t || '') ? t : null;
@@ -13397,13 +13442,15 @@ function datosFijosHTML(){
 }
 async function iniciarNube(){
   try{
+    await migrarSesionFirebase(FIREBASE.apiKey);
     const b = 'https://www.gstatic.com/firebasejs/10.12.2/';
     await cargarScript(b + 'firebase-app-compat.js');
     await Promise.all([cargarScript(b + 'firebase-auth-compat.js'), cargarScript(b + 'firebase-firestore-compat.js')]);
     firebase.initializeApp(FIREBASE);
+    try{ if(!firebase.apps.some(a => a.name === FB_APP_LIFE)) firebase.initializeApp(FIREBASE, FB_APP_LIFE); }catch(e){}
     nube.listo = true;
-    firebase.auth().getRedirectResult().catch(() => {});
-    firebase.auth().onAuthStateChanged(async u => {
+    authNube().getRedirectResult().catch(() => {});
+    authNube().onAuthStateChanged(async u => {
       const eraInicial = authInicial;
       nube.authOk = true;   // 6.23: ya se sabe si hay sesión (sin ella, la app pide entrar)
       if(u && datosFijos !== true) protegerDatos();   // 7.33: se vuelve a pedir al entrar en la cuenta
@@ -13718,18 +13765,18 @@ async function subirNube(){
 }
 /* En la app Android, Google no deja iniciar sesión dentro de la web: el teléfono la hace y devuelve un token */
 window.nativeGoogle = (token, error) => {
-  if(unirEnCurso && nube.listo && firebase.auth().currentUser){
+  if(unirEnCurso && nube.listo && authNube().currentUser){
     unirEnCurso = false;
     if(error !== null && error !== undefined){ if(error) aviso(error); return; }
     if(!token) return;
     unirEnCurso = true;
-    firebase.auth().currentUser.linkWithCredential(firebase.auth.GoogleAuthProvider.credential(token)).then(trasUnir).catch(errorUnir);
+    authNube().currentUser.linkWithCredential(firebase.auth.GoogleAuthProvider.credential(token)).then(trasUnir).catch(errorUnir);
     return;
   }
   unirEnCurso = false;
   if(error !== null && error !== undefined){ if(error) aviso(error); return; }
   if(!token || !nube.listo) return;
-  firebase.auth().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(token))
+  authNube().signInWithCredential(firebase.auth.GoogleAuthProvider.credential(token))
     .then(() => aviso('¡Listo! Tus acciones se guardan en la nube ☁️'))
     .catch(e => aviso('No se pudo entrar con Google (' + (e.code || 'error') + ')'));
 };
@@ -13743,7 +13790,7 @@ function entrar(){
   }
   // En el navegador, solo ventana de Google (la redirección falla en Chrome por la separación de almacenamiento)
   const prov = new firebase.auth.GoogleAuthProvider();
-  firebase.auth().signInWithPopup(prov).then(() => aviso('¡Listo! Tus acciones se guardan en la nube ☁️')).catch(e => {
+  authNube().signInWithPopup(prov).then(() => aviso('¡Listo! Tus acciones se guardan en la nube ☁️')).catch(e => {
     if(e.code === 'auth/popup-blocked') aviso('El navegador ha bloqueado la ventana de Google: permite las ventanas emergentes o entra con tu email y PIN');
     else if(!['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code)) aviso('No se pudo entrar (' + e.code + ')');
   });
@@ -13839,7 +13886,7 @@ function preguntarSalir(){
 }
 function salir(){
   if(!nube.listo) return;
-  firebase.auth().signOut().then(() => { aviso('Sesión cerrada. Tus datos siguen en este dispositivo.'); render(); });
+  authNube().signOut().then(() => { aviso('Sesión cerrada. Tus datos siguen en este dispositivo.'); render(); });
 }
 function cuentaHTML(){
   const u = nube.usuario;
@@ -13891,7 +13938,7 @@ async function cambiarPinCuenta(){
   const a = valor('pin-a'), n = valor('pin-n'), r = valor('pin-r'), msg = t => { const m = $('#pin-msg'); if(m) m.textContent = t; };
   if(!/^\d{4}$/.test(a) || !/^\d{4}$/.test(n)){ msg('Los PIN son 4 números'); return; }
   if(n !== r){ msg('Los dos PIN nuevos no coinciden'); return; }
-  const u = nube.listo && firebase.auth().currentUser; if(!u){ msg('Entra primero con tu cuenta'); return; }
+  const u = nube.listo && authNube().currentUser; if(!u){ msg('Entra primero con tu cuenta'); return; }
   msg('Cambiando…');
   try{ await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, SAL_PIN + a)); await u.updatePassword(SAL_PIN + n); cerrarHoja(); aviso('PIN cambiado'); }
   catch(e){ msg(errorCuenta(e)); }
@@ -13913,7 +13960,7 @@ function abrirEliminarCuenta(){
 async function eliminarCuenta(){
   const msg = t => { const m = $('#del-msg'); if(m) m.textContent = t; };
   if(!$('#del-ok') || !$('#del-ok').checked){ msg('Marca la casilla para confirmar'); return; }
-  const u = nube.listo && firebase.auth().currentUser; if(!u){ msg('Entra primero con tu cuenta'); return; }
+  const u = nube.listo && authNube().currentUser; if(!u){ msg('Entra primero con tu cuenta'); return; }
   // en la app con Google no se puede volver a entrar desde aquí: si hace rato que entraste, se avisa antes de tocar nada
   if(!esCuentaPin(u) && esApp && !(Date.now() - Date.parse(u.metadata && u.metadata.lastSignInTime) < 4 * 60000)){ msg('Por seguridad, cierra sesión, vuelve a entrar y repite «Eliminar cuenta». No se ha borrado nada.'); return; }
   msg('Comprobando que eres tú…');
@@ -14006,7 +14053,7 @@ function errorCuenta(e){
 }
 const valor = id => (($('#' + id) || {}).value || '').trim();
 function pinValido(pin){ if(!/^\d{4}$/.test(pin)){ aviso('El PIN son 4 números'); return false; } return true; }
-function listoNube(){ if(!nube.listo){ aviso('Conectando… prueba de nuevo en un momento'); return false; } firebase.auth().languageCode = 'es'; return true; }
+function listoNube(){ if(!nube.listo){ aviso('Conectando… prueba de nuevo en un momento'); return false; } authNube().languageCode = 'es'; return true; }
 function vCuenta(){
   if(nube.usuario) return `${volverCuenta()}<section class="tarjeta ajustes"><h3>Tu cuenta</h3>${cuentaHTML()}</section>`;
   const campoPin = (id, ph, auto) => `<input type="password" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${auto}" placeholder="${ph}" class="pin">`;
@@ -14052,9 +14099,9 @@ async function crearCuenta(){
   if(!nombre){ aviso('Escribe tu nombre'); return; }
   if(!pinValido(pin)) return;
   try{
-    const c = await firebase.auth().createUserWithEmailAndPassword(email, SAL_PIN + pin);
+    const c = await authNube().createUserWithEmailAndPassword(email, SAL_PIN + pin);
     await c.user.updateProfile({displayName: nombre});
-    nube.usuario = firebase.auth().currentUser;
+    nube.usuario = authNube().currentUser;
     guardarNombre(nombre);
     aviso(`¡Bienvenido, ${nombre}! Tu cuenta está lista ☁️`);
     ir(vistaInicial());
@@ -14065,7 +14112,7 @@ async function entrarEmail(){
   const email = valor('e-email'), pin = valor('e-pin');
   if(!pinValido(pin)) return;
   try{
-    const c = await firebase.auth().signInWithEmailAndPassword(email, SAL_PIN + pin);
+    const c = await authNube().signInWithEmailAndPassword(email, SAL_PIN + pin);
     aviso(`¡Hola${c.user.displayName ? ', ' + c.user.displayName : ''}! ☁️`);
     ir(vistaInicial());
   }catch(e){ aviso(errorCuenta(e)); }
@@ -14074,7 +14121,7 @@ async function enviarRecuperar(){
   if(!listoNube()) return;
   const email = valor('r-email');
   try{
-    await firebase.auth().sendPasswordResetEmail(email);
+    await authNube().sendPasswordResetEmail(email);
     aviso('Correo enviado. Revisa también la carpeta de spam');
     cuentaModo = 'nuevoPin'; render();
     const n = $('#n-email'); if(n) n.value = email;
@@ -14085,7 +14132,7 @@ async function cambiarPin(){
   const email = valor('n-email'), clave = $('#n-clave') ? $('#n-clave').value : '', pin = valor('n-pin');
   if(!pinValido(pin)) return;
   try{
-    const c = await firebase.auth().signInWithEmailAndPassword(email, clave);
+    const c = await authNube().signInWithEmailAndPassword(email, clave);
     await c.user.updatePassword(SAL_PIN + pin);
     aviso('PIN nuevo guardado ✓');
     cuentaModo = 'entrar'; ir(vistaInicial());
