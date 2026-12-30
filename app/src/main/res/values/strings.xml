@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_hoy_nombre">Hoy · Amable Life</string>
+    <string name="widget_hoy_nombre">Hoy · Amable Calendar</string>
     <string name="widget_hoy_desc">Tus tareas y prácticas del día. Cuando estás en Focus muestra la actividad, la cuenta atrás, la barra de fases y la frase.</string>
-    <string name="widget_lista_nombre">Próximas acciones · Amable Life</string>
+    <string name="widget_lista_nombre">Próximas acciones · Amable Calendar</string>
     <string name="widget_lista_desc">Tu lista de próximas acciones pendientes en tamaño 3×3, con casilla para marcarlas hechas.</string>
-    <string name="widget_lista_mini_nombre">Próximas acciones mini · Amable Life</string>
+    <string name="widget_lista_mini_nombre">Próximas acciones mini · Amable Calendar</string>
     <string name="widget_lista_mini_desc">Tu lista de próximas acciones en formato compacto de 3 de ancho × 2 de alto, con casilla para marcarlas hechas.</string>
 </resources>

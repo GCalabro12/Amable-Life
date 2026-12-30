@@ -23,7 +23,7 @@ import java.util.Locale;
 import java.util.TimeZone;
 
 /**
- * 2.64: widgets de pantalla de inicio de Amable Life.
+ * 2.64: widgets de pantalla de inicio de Amable Calendar.
  *
  * «Hoy»: tareas y prácticas del día (con flechas de día y lista deslizable). Mientras hay un bloque
  * de Focus activo, el mismo widget se transforma en Focus: actividad, cuenta atrás, barra de fases,
@@ -222,15 +222,15 @@ final class Widgets {
         if (snap == null) {
             sub = t(idioma, "Aún no hay datos de la app", "No app data yet");
             rv.setTextViewText(R.id.hoy_vacio, t(idioma,
-                    "Abre Amable Life para cargar tus tareas del día.",
-                    "Open Amable Life to load your tasks for the day."));
+                    "Abre Amable Calendar para cargar tus tareas del día.",
+                    "Open Amable Calendar to load your tasks for the day."));
             rv.setViewVisibility(R.id.hoy_lista, View.GONE);
             rv.setViewVisibility(R.id.hoy_vacio, View.VISIBLE);
         } else {
             sub = subtituloHoy(idioma, items);
             rv.setTextViewText(R.id.hoy_vacio, !tieneDia
-                    ? t(idioma, "No hay datos de este día. Abre Amable Life para actualizarlos.",
-                        "No data for this day. Open Amable Life to refresh it.")
+                    ? t(idioma, "No hay datos de este día. Abre Amable Calendar para actualizarlos.",
+                        "No data for this day. Open Amable Calendar to refresh it.")
                     : t(idioma, "No tienes nada para este día", "Nothing scheduled for this day"));
             rv.setViewVisibility(R.id.hoy_lista, View.VISIBLE);
             rv.setEmptyView(R.id.hoy_lista, R.id.hoy_vacio);
@@ -386,7 +386,7 @@ final class Widgets {
         String nombre = snap != null ? snap.optString("listaNombre", "") : "";
         if (nombre == null || nombre.isEmpty()) nombre = t(idioma, "Próximas acciones", "Next actions");
         if (!mini) {
-            rv.setTextViewText(R.id.lista_marca, "AMABLE LIFE");
+            rv.setTextViewText(R.id.lista_marca, "AMABLE CALENDAR");
             rv.setTextViewText(R.id.lista_pie, t(idioma, "↕ Desliza para ver más", "↕ Swipe up for more"));
         }
         rv.setTextViewText(R.id.lista_titulo, nombre);
@@ -399,13 +399,13 @@ final class Widgets {
             }
         }
         rv.setTextViewText(R.id.lista_cuenta, snap == null
-                ? t(idioma, "Abre Amable Life para cargar la lista", "Open Amable Life to load the list")
+                ? t(idioma, "Abre Amable Calendar para cargar la lista", "Open Amable Calendar to load the list")
                 : (total > 0 && n == 0 ? t(idioma, "✓ Todo hecho", "✓ All done")
                     : (n == 1 ? t(idioma, "1 acción pendiente", "1 pending action")
                               : t(idioma, n + " acciones pendientes", n + " pending actions"))));
         rv.setOnClickPendingIntent(R.id.lista_mas, pi(c, R_MAS, new Intent().putExtra(E_ACCION, "abrir")));
         if (snap == null) {
-            rv.setTextViewText(R.id.lista_vacio, t(idioma, "Abre Amable Life para cargar la lista.", "Open Amable Life to load the list."));
+            rv.setTextViewText(R.id.lista_vacio, t(idioma, "Abre Amable Calendar para cargar la lista.", "Open Amable Calendar to load the list."));
             rv.setViewVisibility(R.id.lista_lista, View.GONE);
             rv.setViewVisibility(R.id.lista_vacio, View.VISIBLE);
         } else {

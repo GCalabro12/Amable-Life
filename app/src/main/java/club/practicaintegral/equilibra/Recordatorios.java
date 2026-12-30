@@ -18,7 +18,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Recordatorios del calendario de Amable Life con la app CERRADA (APK 2.38).
+ * Recordatorios del calendario de Amable Calendar con la app CERRADA (APK 2.38).
  * La web manda la lista de los próximos días: [{id, at (milisegundos), tit, txt, ev, k, ul}], y aquí cada uno se deja programado
  * en el reloj de Android (AlarmManager). A su hora suena como una alarma (2.39) y sale la ventana a pantalla completa (2.41,
  * AlarmaActivity) con Enterado, Posponer y, en la última alarma de la tarea (ul), Completado.
@@ -67,7 +67,7 @@ public class Recordatorios extends BroadcastReceiver {
                 .put("cols", r.optJSONArray("cols") == null ? new JSONArray() : r.optJSONArray("cols"))
                 .put("sel", r.optJSONArray("sel") == null ? new JSONArray() : r.optJSONArray("sel"))
                 .put("t1", r.optString("t1", "")).put("t2", r.optString("t2", "")).toString(); } catch (Exception ignored) {}   // 2.60: img y okt; 2.61: la flor
-        PendingIntent pi = intento(c, r.optString("id"), r.optString("tit", "Amable Life"), r.optString("txt", ""),
+        PendingIntent pi = intento(c, r.optString("id"), r.optString("tit", "Amable Calendar"), r.optString("txt", ""),
                 r.optString("ev", ""), r.optString("k", ""), r.optBoolean("ul", true), r.optInt("dur", 60), r.optBoolean("gr", true), extra);
         long at = r.optLong("at", 0);
         boolean exacta = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();

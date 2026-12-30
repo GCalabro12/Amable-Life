@@ -46,18 +46,21 @@ jobs:
       - name: Preparar APK y paquete de Google Play
         run: |
           cp app/build/outputs/apk/web/release/app-web-release.apk Amable-Life.apk
-          cp app/build/outputs/bundle/playRelease/app-play-release.aab AmableLife.aab
+          cp app/build/outputs/apk/web/release/app-web-release.apk Amable-Calendar.apk
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab AmableCalendar.aab
 
       - name: Publicar descarga
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-${{ github.run_number }}
-          name: Amable Life v${{ env.VERSION_NAME }}
+          name: Amable Calendar v${{ env.VERSION_NAME }}
           body: |
-            Descarga **Amable-Life.apk** en el móvil y ábrelo para instalar o actualizar.
-            AmableLife.aab es el paquete para subir a Google Play (sin la descarga de la APK).
-            Enlace fijo a la última versión: https://github.com/${{ github.repository }}/releases/latest/download/Amable-Life.apk
+            Descarga **Amable-Calendar.apk** en el móvil y ábrelo para instalar o actualizar.
+            Amable-Life.apk es el mismo APK con el nombre anterior, para que las versiones ya instaladas puedan actualizarse.
+            AmableCalendar.aab es el paquete para subir a Google Play (sin la descarga de la APK).
+            Enlace fijo a la última versión: https://github.com/${{ github.repository }}/releases/latest/download/Amable-Calendar.apk
           files: |
+            Amable-Calendar.apk
             Amable-Life.apk
-            AmableLife.aab
+            AmableCalendar.aab
           make_latest: true

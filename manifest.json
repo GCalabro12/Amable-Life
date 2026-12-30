@@ -1,7 +1,7 @@
 {
-  "name": "Amable Life",
-  "short_name": "Amable Life",
-  "description": "Ten claras tus próximas acciones para vivir en equilibrio. La flor de 8 áreas te dice dónde poner energía.",
+  "name": "Amable Calendar",
+  "short_name": "Amable Calendar",
+  "description": "Tu calendario, tareas y hábitos para vivir en equilibrio. La flor de 8 áreas te dice dónde poner energía.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

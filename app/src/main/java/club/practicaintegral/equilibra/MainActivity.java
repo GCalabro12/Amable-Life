@@ -173,7 +173,7 @@ public class MainActivity extends Activity {
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
 
         cargando = new TextView(this);
-        cargando.setText("Amable Life");
+        cargando.setText("Amable Calendar");
         cargando.setTextColor(0xFFF4F0FB);
         cargando.setTextSize(30);
         cargando.setGravity(Gravity.CENTER);
@@ -248,15 +248,15 @@ public class MainActivity extends Activity {
     private void descargarApk(Uri u) {
         try {
             DownloadManager.Request r = new DownloadManager.Request(u);
-            r.setTitle("Amable Life");
-            r.setDescription("Nueva versión de Amable Life");
+            r.setTitle("Amable Calendar");
+            r.setDescription("Nueva versión de Amable Calendar");
             r.setMimeType("application/vnd.android.package-archive");
             r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Amable Life.apk");
+            r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Amable Calendar.apk");
             DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
             idDescarga = dm.enqueue(r);
             escucharDescarga(u);
-            Toast.makeText(this, "Descargando Amable Life… Al terminar se abrirá el instalador", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Descargando Amable Calendar… Al terminar se abrirá el instalador", Toast.LENGTH_LONG).show();
         } catch (RuntimeException e) {
             try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (RuntimeException ignored) {}
         }
@@ -285,7 +285,7 @@ public class MainActivity extends Activity {
                         inst.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
                         startActivity(inst);
                     } catch (RuntimeException e) {
-                        Toast.makeText(MainActivity.this, "Descargada en «Descargas»: abre «Amable Life.apk» para instalarla", Toast.LENGTH_LONG).show();
+                        Toast.makeText(MainActivity.this, "Descargada en «Descargas»: abre «Amable Calendar.apk» para instalarla", Toast.LENGTH_LONG).show();
                     }
                 } else {
                     Toast.makeText(MainActivity.this, "No se pudo descargar. Lo abro en el navegador", Toast.LENGTH_LONG).show();

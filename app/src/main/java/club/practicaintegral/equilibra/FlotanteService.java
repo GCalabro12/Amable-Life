@@ -79,7 +79,7 @@ public class FlotanteService extends Service {
         Notification n = new Notification.Builder(this, CANAL)
                 .setSmallIcon(R.drawable.ic_stat_pasos)
                 .setContentTitle("Focus en ventana flotante")
-                .setContentText("Toca para abrir Amable Life")
+                .setContentText("Toca para abrir Amable Calendar")
                 .setContentIntent(abrirApp)
                 .setOngoing(true)
                 .build();

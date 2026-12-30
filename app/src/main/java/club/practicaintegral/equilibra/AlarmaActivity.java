@@ -19,7 +19,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * Ventana de alarma a pantalla completa (APK 2.41, Gustavo): «Amable Life · Recordatorio», la tarea y cuándo es, y
+ * Ventana de alarma a pantalla completa (APK 2.41, Gustavo): «Amable Calendar · Recordatorio», la tarea y cuándo es, y
  * Enterado (para el sonido), Posponer (5, 15 o 30 min, 1, 2 o 3 h) y Completado, que solo sale en la última alarma de la tarea.
  * Sale encima de la pantalla de bloqueo. El sonido es el de la notificación (insistente) y se para con cualquier botón.
  */
@@ -109,7 +109,7 @@ public class AlarmaActivity extends Activity {
         col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_HORIZONTAL);
         col.setPadding(dp(24), dp(48), dp(24), dp(32));
 
-        // 2.49 (Gustavo): arriba el logotipo y «Amable Life», «RECORDATORIO», la campana sonando, en amarillo lo que falta,
+        // 2.49 (Gustavo): arriba el logotipo y «Amable Calendar», «RECORDATORIO», la campana sonando, en amarillo lo que falta,
         // la tarea y «Tarea para realizar a las 17:30»
         LinearLayout marca = new LinearLayout(this);
         marca.setOrientation(LinearLayout.HORIZONTAL); marca.setGravity(Gravity.CENTER);
@@ -118,7 +118,7 @@ public class AlarmaActivity extends Activity {
         logo.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER); logo.setScaleX(1.45f); logo.setScaleY(1.45f);   // el girasol ocupa el centro del icono adaptable
         LinearLayout.LayoutParams llogo = new LinearLayout.LayoutParams(dp(40), dp(40)); llogo.rightMargin = dp(8);
         marca.addView(logo, llogo);
-        marca.addView(texto("Amable Life", 22, Color.WHITE, true));
+        marca.addView(texto("Amable Calendar", 22, Color.WHITE, true));
         col.addView(marca);
         TextView rec = texto("RECORDATORIO", 15, Color.parseColor("#f7c35b"), true);
         rec.setLetterSpacing(0.15f); rec.setPadding(0, dp(4), 0, dp(20)); col.addView(rec);
@@ -224,7 +224,7 @@ public class AlarmaActivity extends Activity {
         setContentView(sv);
     }
 
-    /** 2.61: la flor de Amable Life (como el logotipo de la web): el pétalo del área de la práctica con su color y un reborde
+    /** 2.61: la flor de Amable Calendar (como el logotipo de la web): el pétalo del área de la práctica con su color y un reborde
      *  blanco punteado; los demás, apagados; en el centro dorado, 3 filas de 4 cuadraditos de calendario. */
     static class FlorView extends View {
         private final int[] cols; private final boolean[] sel;

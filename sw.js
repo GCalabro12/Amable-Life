@@ -1,5 +1,5 @@
-/* Amable Life (antes Equilibra): service worker. Subir CACHE con cada versión (igual que VERSION en index.html). */
-const CACHE = 'equilibra-v11.80';
+/* Amable Calendar (antes Equilibra): service worker. Subir CACHE con cada versión (igual que VERSION en index.html). */
+const CACHE = 'equilibra-v11.81';
 const BASE = ['./', 'index.html', 'i18n-en.js', 'manifest.json', 'img/icono-life-192.png', 'img/gaia-2.jpg',
   'img/salud.jpg', 'img/pareja.jpg', 'img/familia.jpg', 'img/trabajo.jpg',
   'img/crecimiento.jpg', 'img/ocio.jpg', 'img/proposito.jpg', 'img/hogar.jpg', 'sonido/inicio.mp3'];
@@ -12,7 +12,7 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  // solo lo de Amable Life: el botón de Grow Panel y las otras apps de gcalabro12.github.io van siempre a la red
+  // solo lo de Amable Calendar: el botón de Grow Panel y las otras apps de gcalabro12.github.io van siempre a la red
   if(!url.pathname.startsWith('/Amable-Life/')) return;   // 4.17: antes /Equilibra/
   if(e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('.apk') || url.pathname.endsWith('.mp4') || url.searchParams.has('v')) return;
   // 5.29 (receta de Amable Sleep): todo primero de la red, preguntando al servidor (GitHub Pages guarda 10 minutos); sin red, la copia guardada
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
     .then(r => { if(r.ok){ const c = r.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); } return r; })
     .catch(() => caches.open(CACHE).then(k => k.match(e.request, {ignoreSearch: true}).then(r => r || (nav ? k.match('index.html') : Response.error())))));
 });
-// al tocar un aviso de Amable Life: se abre (o se trae delante) la pestaña de la app
+// al tocar un aviso de Amable Calendar: se abre (o se trae delante) la pestaña de la app
 // 5.17: los botones de la alarma (Enterado, Posponer 5 min) se mandan a la app abierta sin traerla delante
 self.addEventListener('notificationclick', e => {
   e.notification.close();

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Amable Life</title>
-<meta name="description" content="Amable Life: ten claras tus próximas acciones para vivir en equilibrio. La flor de 8 áreas te dice dónde poner energía.">
+<title>Amable Calendar — calendario, tareas y hábitos</title>
+<meta name="description" content="Amable Calendar: tu calendario, tareas y hábitos para vivir en equilibrio. La flor de 8 áreas te dice dónde poner energía.">
 <meta name="theme-color" content="#140f26">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Amable Life">
+<meta name="apple-mobile-web-app-title" content="Amable Calendar">
 <link rel="icon" id="favicon">
 <link rel="apple-touch-icon" href="img/icono-life-192.png">
 <link rel="manifest" href="manifest.json">
@@ -38,7 +38,7 @@ header.cab{position:sticky;top:0;z-index:5;background:rgba(20,15,38,.82);backdro
 .cab-in .marca svg{width:30px;height:30px;overflow:visible}
 .cab-in .ver{font-size:11px;font-weight:700;color:var(--suave);border:1px solid var(--linea);border-radius:999px;padding:1px 7px}
 .cab-in .der{margin-left:auto;display:flex;align-items:center;gap:8px}
-/* 11.61: en el móvil, lupa y luna en el hueco entre «Amable Life» y la vista (Agenda/Semana/…), como en el calendario del ordenador */
+/* 11.61: en el móvil, lupa y luna en el hueco entre «Amable Calendar» y la vista (Agenda/Semana/…), como en el calendario del ordenador */
 .cab-extra{display:none;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--tinta);place-items:center;padding:0;flex:none;cursor:pointer}
 .cab-extra:hover{background:rgba(var(--bl),.1)}
 .cab-extra svg{width:22px;height:22px}
@@ -464,7 +464,7 @@ img,svg{-webkit-user-drag:none}
 @keyframes gaiaAuraB{0%,100%{box-shadow:0 6px 20px rgba(139,92,246,.35),0 0 0 0 rgba(236,72,153,0)}50%{box-shadow:0 8px 26px rgba(139,92,246,.5),0 0 0 6px rgba(236,72,153,.22)}}
 .voz-hoja .voz-cab{gap:8px}
 /* 5.98 (Gustavo): arriba una fila con el logo a la izquierda, «Gaia» en el centro y la cruz a la derecha (ya no tapa el vídeo);
-   la cabecera fija acaba justo debajo del vídeo y «Tu asistente de Amable Life» sube con el texto */
+   la cabecera fija acaba justo debajo del vídeo y «Tu asistente de Amable Calendar» sube con el texto */
 .voz-top{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;width:100%;max-width:520px;gap:6px}
 .voz-top h2{margin:0;font-size:24px;line-height:1.1}
 .voz-logo{display:grid;place-items:center;width:40px;height:40px}
@@ -778,7 +778,7 @@ input.pin::placeholder{letter-spacing:normal;font-size:15px}
 @keyframes desdeIzq{from{opacity:.3;transform:translateX(-40px)}}
 #app{touch-action:pan-y;overflow-x:clip}
 
-/* v2.00 · Amable Life = tus próximas acciones */
+/* v2.00 · Amable Calendar = tus próximas acciones */
 .hist-exp{margin:12px 0 10px;font-size:15px;line-height:1.4}
 .saludo{margin:18px 0 0;font-size:17px;font-weight:700;color:var(--oro)}
 .tit-acc{font-size:30px;font-weight:800;margin-top:22px;line-height:1.1}
@@ -2188,7 +2188,7 @@ body.h12 .rj-h span{font-size:9.5px;width:40px;left:-46px}
 #cab-vista{position:relative;display:flex}
 .cab-vbtn{display:flex;align-items:center;gap:4px;height:36px;padding:0 8px 0 14px;border-radius:99px;border:1px solid rgba(var(--bl),.3);background:none;color:var(--tinta);font:inherit;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
 /* 6.15 (Gustavo, captura con «2 semanas»: «no se alcanza a ver la barra de arriba entera ni los botones de abajo»): en los móviles
-   estrechos la cabecera (logo, «Amable Life», «2 semanas» y Gaia) medía más que la pantalla y el móvil ensanchaba toda la página,
+   estrechos la cabecera (logo, «Amable Calendar», «2 semanas» y Gaia) medía más que la pantalla y el móvil ensanchaba toda la página,
    así que se cortaban la derecha y la barra de abajo. Ahora la cabecera encoge (letra y huecos) y nada puede ensanchar la página. */
 html, body{overflow-x:clip}
 @media (max-width:420px){
@@ -3594,7 +3594,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
   <div class="halo"></div>
   <span class="tocar" id="tocar">🔊 Toca para entrar</span>
   <svg class="logo-s" id="logo-splash"></svg>
-  <h1>Amable Life</h1>
+  <h1>Amable Calendar</h1>
   <p>Tus próximas acciones, en equilibrio</p>
   <div class="sellos" id="sellos-splash"></div>
 </div>
@@ -3602,7 +3602,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 <header class="cab">
   <div class="cab-in">
     <button type="button" class="cab-volver" id="cab-volver" aria-label="Volver" title="Volver" onclick="volver()" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="marca"><svg id="logo-cab"></svg>Amable Life</div>
+    <div class="marca"><svg id="logo-cab"></svg>Amable Calendar</div>
     <span class="ver" id="ver"></span>
     <span id="cab-secc"></span>
     <div class="der"><button type="button" class="cab-extra cab-extra-lupa" id="cab-lupa" aria-label="Buscar" title="Buscar" onclick="gcBuscar()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button type="button" class="cab-extra cab-extra-luna" id="cab-luna" aria-label="Luna, modo y tu ciudad" title="Luna, modo y tu ciudad" onclick="abrirLuna()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button><span id="cab-vista"></span><span id="grow-panel-boton"></span><button type="button" class="cab-voz" aria-label="Gaia, tu asistente: pregúntale qué tienes hoy" title="Gaia, tu asistente: «¿Qué tengo hoy?»" onclick="abrirVoz()"></button><button type="button" class="cab-menu" aria-label="Menú: tu cuenta y las vistas" onclick="abrirMenu()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
@@ -3629,7 +3629,7 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
 <script src="i18n-en.js"></script>
 <script>
 'use strict';
-const VERSION = 'v11.80';
+const VERSION = 'v11.81';
 const CLAVE = 'equilibra.datos';
 /* 6.25 (Gustavo): la G de Google de colores a la izquierda de «Entrar con Google» y «Unir con Google» */
 const ICO_GOOGLE = '<svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -3961,7 +3961,7 @@ function cargar(){
     return d ? normalizar(d) : vacio();
   }
   catch(e){   // 7.34: si algo falla al leerlos, se guarda el original aparte y se usan tal cual: nunca se empieza de cero
-    console.error('Amable Life: fallo al cargar los datos', e);
+    console.error('Amable Calendar: fallo al cargar los datos', e);
     try{ localStorage.setItem('equilibra.copiaFallo', s); }catch(x){}
     try{ const d = JSON.parse(s); if(d && d.v === 2) return Object.assign(vacio(), d); }catch(x){}
     return vacio();
@@ -4307,7 +4307,7 @@ addEventListener('resize', () => ajustarFoco());
 /* ---------- Ventana flotante (navegador de PC): solo Focus, siempre delante de todo ---------- */
 let pipWin = null, pipToast = null, pipArea = 'trabajo';
 /* 6.44 (Gustavo, por el chat de Amable PC): en la ventana flotante, arriba a la derecha, un botón con el icono del navegador
-   (Brave, Edge o Chrome) que lleva a la ventana principal de Amable Life. Igual que Amable PC 2.89 */
+   (Brave, Edge o Chrome) que lleva a la ventana principal de Amable Calendar. Igual que Amable PC 2.89 */
 const PIP_PRINCIPAL = 'amable-life-main';
 try{ if(!window.AndroidEquilibra) window.name = PIP_PRINCIPAL; }catch(e){}
 // 6.45 (Gustavo, por el chat de Amable PC: «no se parece a Brave»): los iconos de verdad de los navegadores (PNG de 96 px de brave.exe, chrome.exe y msedge.exe)
@@ -4327,7 +4327,7 @@ function pipVolver(){
   if(m && m !== window){ let vacia = false; try{ vacia = m.location.href === 'about:blank'; }catch(e){} try{ vacia ? m.close() : m.focus(); }catch(e){} }
   // si el navegador no deja traer la pestaña delante, se avisa en la propia ventana flotante
   setTimeout(() => { if(document.visibilityState === 'visible' && document.hasFocus()) return;
-    aviso('Toca la pestaña de Amable Life en tu navegador para ir a la ventana principal', 6000); }, 700);
+    aviso('Toca la pestaña de Amable Calendar en tu navegador para ir a la ventana principal', 6000); }, 700);
 }
 const flotanteNativo = () => { try{ return esApp && typeof AndroidEquilibra.abrirFlotante === 'function'; }catch(e){ return false; } };
 const hayFlotante = () => ('documentPictureInPicture' in window && !esApp) || flotanteNativo();
@@ -4434,7 +4434,7 @@ window.aplicarPendientesWidgets = aplicarPendientesWidgets;
 async function abrirFlotante(){
   if(flotanteNativo()){
     enviarFlotante(true);
-    if(!AndroidEquilibra.abrirFlotante()) aviso('Activa «Mostrar sobre otras aplicaciones» para Amable Life y vuelve aquí', 6000);
+    if(!AndroidEquilibra.abrirFlotante()) aviso('Activa «Mostrar sobre otras aplicaciones» para Amable Calendar y vuelve aquí', 6000);
     return;
   }
   if(pipWin){ try{ pipWin.focus(); }catch(e){} return; }
@@ -4442,7 +4442,7 @@ async function abrirFlotante(){
   catch(e){ pipWin = null; aviso('No se pudo abrir la ventana flotante'); return; }
   const d = pipWin.document;
   document.querySelectorAll('style, link[rel="stylesheet"]').forEach(x => d.head.appendChild(x.cloneNode(true)));
-  d.title = 'Amable Life · Focus'; d.body.className = 'pip';
+  d.title = 'Amable Calendar · Focus'; d.body.className = 'pip';
   // los botones llaman a las funciones de la ventana principal
   d.addEventListener('click', e => { const el = e.target.closest('[data-onclick]'); if(el) Function('event', el.dataset.onclick).call(el, e); });
   d.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.id === 'pip-nueva') anadirDesdeFlotante(); });
@@ -4460,7 +4460,7 @@ async function abrirFlotante(){
 }
 // 7.29: al cerrar la ventana flotante, las listas dejan de estar pegadas (se puede volver a pegar desde su menú)
 let appCerrando = false;
-window.addEventListener('pagehide', () => { appCerrando = true; });   // al recargar o cerrar Amable Life, no se quita nada
+window.addEventListener('pagehide', () => { appCerrando = true; });   // al recargar o cerrar Amable Calendar, no se quita nada
 function quitarPosits(){
   const o = positsDe(); if(!Object.keys(o).length) return;
   positsPon({}); listaMenuAb = null; render(); pintarPosits();
@@ -4474,7 +4474,7 @@ function pintarFlotante(){
   // lo que estés escribiendo no se pierde al redibujar
   const viejo = d.getElementById('pip-nueva'), escrito = viejo ? viejo.value : '', conFoco = !!viejo && d.activeElement === viejo;
   const fila = d.querySelector('.pip-petalos'), desliz = fila ? fila.scrollLeft : 0;
-  d.body.innerHTML = (`<div class="pip-cab">${logoSVG()}<b>Amable Life</b>${pipDianaHTML()}<button type="button" class="pip-cerrar" title="Cerrar la ventana flotante" aria-label="Cerrar la ventana flotante" onclick="pipCerrar()">${ICO_CRUZ}</button><button type="button" class="pip-volver" title="Abrir la ventana principal de Amable Life" aria-label="Abrir la ventana principal de Amable Life" onclick="pipVolver()">${PIP_ICONOS[pipNav] || PIP_ICONOS.chrome}</button></div>` + pipCentraHTML() + seccionAhora(true)
+  d.body.innerHTML = (`<div class="pip-cab">${logoSVG()}<b>Amable Calendar</b>${pipDianaHTML()}<button type="button" class="pip-cerrar" title="Cerrar la ventana flotante" aria-label="Cerrar la ventana flotante" onclick="pipCerrar()">${ICO_CRUZ}</button><button type="button" class="pip-volver" title="Abrir la ventana principal de Amable Calendar" aria-label="Abrir la ventana principal de Amable Calendar" onclick="pipVolver()">${PIP_ICONOS[pipNav] || PIP_ICONOS.chrome}</button></div>` + pipCentraHTML() + seccionAhora(true)
     + pipRimaGrandeHTML() + botonAvisosHTML(true) + (pipAvisos ? `<div class="pip-avisos">${avisosFocusHTML()}</div>` : '')
     + (pipListasOn ? pipListasHTML() : `<button type="button" class="pip-listas-show" onclick="pipListasToggle()">Mostrar listas</button>`)
     + `<div class="pip-ver">web ${VERSION.replace(/^v/, '')}</div><div id="toast"></div>`).replace(/ onclick=/g, ' data-onclick=').replace(/ onchange=/g, ' data-onchange=')
@@ -4494,7 +4494,7 @@ function pipListasToggle(){ pipListasOn = !pipListasOn; try{ localStorage.setIte
 /* 7.07 (Gustavo): en el ordenador, la ventana flotante tiene Focus arriba y, debajo, separadas por una división, las listas pegadas
    como pósit, plegables (cada una con sus casillas y su «+ Añadir»). En el móvil no hay pósits. */
 let pipCerradas = new Set();
-/* 7.26 (Gustavo): el centramiento también en la ventana flotante: un icono entre «Amable Life» y el de Chrome, y se despliega debajo */
+/* 7.26 (Gustavo): el centramiento también en la ventana flotante: un icono entre «Amable Calendar» y el de Chrome, y se despliega debajo */
 let pipCentra = null;   // {id, k} del centramiento abierto en la ventana
 const tareaDificilHoy = () => {
   const k = hoyK();
@@ -4723,31 +4723,31 @@ function tarjetaAccion(x, i){
 }
 // En el navegador de un Android: ofrecer la app (suena al abrir, cuenta pasos y entra con Google)
 const enAndroidWeb = () => !esApp && /Android/i.test(navigator.userAgent);
-const pasosInstalar = `<ol class="peq suave" style="margin:6px 0 10px;padding-left:20px"><li>Toca el botón: se descarga <b>Amable Life.apk</b>.</li><li>Cuando termine, toca <b>«Abrir»</b> (o la notificación de descarga).</li><li>Toca <b>«Instalar»</b>. Si te pide permiso para instalar apps desde el navegador, actívalo y vuelve atrás.</li></ol>`;
+const pasosInstalar = `<ol class="peq suave" style="margin:6px 0 10px;padding-left:20px"><li>Toca el botón: se descarga <b>Amable Calendar.apk</b>.</li><li>Cuando termine, toca <b>«Abrir»</b> (o la notificación de descarga).</li><li>Toca <b>«Instalar»</b>. Si te pide permiso para instalar apps desde el navegador, actívalo y vuelve atrás.</li></ol>`;
 function bannerInstalar(){
   let oculto = false; try{ oculto = localStorage.getItem('equilibra.sinBannerApp') === APK_ULTIMA; }catch(e){}
   if(!enAndroidWeb() || oculto) return '';
   if(miApp() && !miAppVieja()) return '';
   if(miAppVieja()) return `<section class="tarjeta ajustes banner-app"><h3>⬇️ Hay una app nueva (${APK_ULTIMA})</h3>
   <p class="suave">En tu móvil tienes la ${esc(miApp())}.</p>${pasosInstalar}
-  <div class="bots"><a class="btn prim" href="${APK}" download="Amable Life.apk">Descargar Amable Life ${APK_ULTIMA}</a></div></section>`;
-  return `<section class="tarjeta ajustes banner-app"><h3>📲 Instala la app de Amable Life</h3>
+  <div class="bots"><a class="btn prim" href="${APK}" download="Amable Calendar.apk">Descargar Amable Calendar ${APK_ULTIMA}</a></div></section>`;
+  return `<section class="tarjeta ajustes banner-app"><h3>📲 Instala la app de Amable Calendar</h3>
   <p class="suave">Con la app de Android suena la música al abrir y cuenta tus pasos.</p>${pasosInstalar}
-  <div class="bots"><a class="btn prim" href="${APK}" download="Amable Life.apk">Descargar Amable Life ${APK_ULTIMA}</a>
+  <div class="bots"><a class="btn prim" href="${APK}" download="Amable Calendar.apk">Descargar Amable Calendar ${APK_ULTIMA}</a>
   <button class="link" onclick="try{localStorage.setItem('equilibra.sinBannerApp',APK_ULTIMA)}catch(e){};render()">Ahora no</button></div></section>`;
 }
 const bannerApp = () => enAndroidWeb() ? bannerInstalar() : appVieja() ? `<section class="tarjeta ajustes banner-app"><h3>⬇️ Hay una app nueva (${APK_ULTIMA})</h3>
   <p class="suave">Tienes la ${esc(versionApp() || 'antigua')}. No pierdes tus datos.</p>
   ${vMenor(versionApp(), '2.36') ? `<ol class="peq suave" style="margin:6px 0 10px;padding-left:20px"><li>Toca el botón y espera unos segundos a que acabe la descarga.</li>
-    <li>Abre tu <b>gestor de archivos → Descargas</b> y toca el <b>«Amable Life.apk»</b> más reciente.</li><li>Toca <b>«Actualizar»</b>. Desde la 2.36, el instalador se abre solo.</li></ol>`
+    <li>Abre tu <b>gestor de archivos → Descargas</b> y toca el <b>«Amable Calendar.apk»</b> más reciente.</li><li>Toca <b>«Actualizar»</b>. Desde la 2.36, el instalador se abre solo.</li></ol>`
     : '<p class="peq suave">Toca el botón: al acabar la descarga se abre el instalador; toca «Actualizar».</p>'}
-  <div class="bots"><a class="btn prim" href="${APK}" download="Amable Life.apk">Descargar Amable Life ${APK_ULTIMA}</a></div></section>` : '';
+  <div class="bots"><a class="btn prim" href="${APK}" download="Amable Calendar.apk">Descargar Amable Calendar ${APK_ULTIMA}</a></div></section>` : '';
 function vInicio(){
   if(!tieneDatos()){
     return `${bannerApp()}<section class="tarjeta bienvenida"><div class="hero">${logoSVG()}</div><div class="txt">
-      <h1>Bienvenido a Amable Life</h1>
-      <p>Amable Life te ayuda a tener <b>muy claras tus próximas acciones</b> para vivir en equilibrio.</p>
-      <p class="suave">Primero miras tu flor: en cada una de las 8 áreas de tu vida eliges si estás bien o si necesita acción. Después, Amable Life te muestra en grande lo siguiente que vas a hacer.</p>
+      <h1>Bienvenido a Amable Calendar</h1>
+      <p>Amable Calendar te ayuda a tener <b>muy claras tus próximas acciones</b> para vivir en equilibrio.</p>
+      <p class="suave">Primero miras tu flor: en cada una de las 8 áreas de tu vida eliges si estás bien o si necesita acción. Después, Amable Calendar te muestra en grande lo siguiente que vas a hacer.</p>
       <button class="btn prim ancho" style="margin-top:18px" onclick="empezar()">Empezar: revisa las áreas de tu vida</button>
       ${nube.usuario ? '' : `<button class="link" style="margin-top:6px" onclick="ir('cuenta')">¿Ya tienes cuenta? Entra</button>`}
       <p class="peq suave">Tarda unos 2 minutos.</p>
@@ -4931,7 +4931,7 @@ function abrirPorque90(){
     <p class="peq suave">Lo explica el neurocientífico Andrew Huberman: el cerebro no mantiene la misma atención durante toda la jornada. Trabaja en ciclos de unos 90 minutos, los mismos que marcan las fases del sueño por la noche.</p>
     <p>El término se popularizó en el ámbito de la productividad y la neurociencia tras los descubrimientos del investigador del sueño Nathaniel Kleitman (el mismo que descubrió el sueño REM), quien demostró que el cerebro mantiene el mismo oscilador de ~90 minutos tanto dormido como despierto (Ciclo Básico de Descanso-Actividad o BRAC), y que Andrew Huberman aplica directamente al trabajo cognitivo.</p>
     <h3>Un ritmo de hora y media</h3>
-    <p>Amable Life divide el día en bloques de 90 minutos (1,5 h). No es un capricho: es la medida que mejor aguanta la atención sin forzarla.</p>
+    <p>Amable Calendar divide el día en bloques de 90 minutos (1,5 h). No es un capricho: es la medida que mejor aguanta la atención sin forzarla.</p>
     <h3>El cóctel del enfoque</h3>
     <p>Para entrar y sostener la atención profunda, el cerebro libera tres sustancias: la <b>noradrenalina</b> (alerta y energía), la <b>acetilcolina</b> (marca en qué estás) y la <b>dopamina</b> (ganas de seguir).</p>
     <h3>La curva del bloque</h3>
@@ -5792,7 +5792,7 @@ function errorUnir(e){
   const k = (e && e.code) || '';
   if(['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'].includes(k)) return;
   if(['auth/credential-already-in-use', 'auth/email-already-in-use', 'auth/account-exists-with-different-credential'].includes(k))
-    aviso('Ese Gmail ya tiene su propia cuenta en Amable Life, así que no se puede unir a esta. No has perdido nada: sigues en tu cuenta de siempre, con todos tus datos.', 10000);
+    aviso('Ese Gmail ya tiene su propia cuenta en Amable Calendar, así que no se puede unir a esta. No has perdido nada: sigues en tu cuenta de siempre, con todos tus datos.', 10000);
   else if(k === 'auth/popup-blocked') aviso('El navegador ha bloqueado la ventana de Google: permite las ventanas emergentes y vuelve a probar', 7000);
   else if(k === 'auth/requires-recent-login') aviso('Por seguridad, cierra sesión, vuelve a entrar y prueba otra vez', 7000);
   else if(k === 'auth/provider-already-linked') aviso('Tu cuenta ya está unida a un Gmail');
@@ -7418,7 +7418,7 @@ const vozSinAcentos = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u
 const vozSinEmojis = t => (t || '').replace(/[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u200d\ufe0f\u20e3]/gu, '').replace(/\s{2,}/g, ' ').trim();
 const NOMBRE_ASIS = 'Gaia';   // 5.79 (Gustavo): de «Aria» a «Gaia», que lleva «AI» (inglés) e «IA» (español)
 /* 5.78 (Gustavo: «una imagen femenina, como de inteligencia artificial»): la cara de Aria, dibujada aquí (a la espera de la de Gemini) */
-// 5.83 (Gustavo): la cara de Gaia es su imagen (Gemini + ojos abiertos y la flor de Amable Life con «AI» en el pelo)
+// 5.83 (Gustavo): la cara de Gaia es su imagen (Gemini + ojos abiertos y la flor de Amable Calendar con «AI» en el pelo)
 const ARIA_CARA = '<img class="aria-cara" src="img/gaia-2.jpg" alt="" aria-hidden="true" draggable="false">';
 const caraGaia = cls => ARIA_CARA.replace('class="aria-cara"', `class="${cls}"`);
 /* 5.86 (Gustavo: «que cuando esté hablando la IA aparezca Gaia hablando»): vídeo de Gemini en bucle (img/gaia-habla.mp4, 9 s, sin saltos)
@@ -7634,28 +7634,28 @@ function vozIntento(texto){
   if(h(/\b(que significa (tu nombre|gaia)|por que te llamas|porque te llamas)\b/))
     return r(`Gaia es la Tierra, la vida que lo sostiene todo. Y fíjate: dentro de mi nombre están «IA» y «AI», inteligencia artificial en español y en inglés.`);
   if(h(/\b(como te llamas|quien eres|cual es tu nombre|tu nombre|como te llamo|que eres)\b/))
-    return r(`Me llamo Gaia y soy tu asistente de Amable Life. Te cuento lo que tienes en tu agenda: pregúntame qué tienes hoy, mañana o cualquier día de la semana.`);
+    return r(`Me llamo Gaia y soy tu asistente de Amable Calendar. Te cuento lo que tienes en tu agenda: pregúntame qué tienes hoy, mañana o cualquier día de la semana.`);
   if(h(/\b(cuantos anos tienes|que edad tienes|tu edad|cuando naciste|desde cuando existes)\b/))
     return r(`Nací en noviembre de 2026, así que soy muy jovencita. Pero aprendo rápido.`);
   if(h(/\b(quien te (ha )?(creado|hecho|programado|disenado)|quien te creo|quien te hizo|de donde vienes|quien es tu (creador|padre|madre))\b/))
-    return r(`Me ha creado Práctica Integral para acompañarte en Amable Life, con mucho cariño.`);
+    return r(`Me ha creado Práctica Integral para acompañarte en Amable Calendar, con mucho cariño.`);
   if(h(/\b(eres (una )?(persona|humana|real|robot|maquina|inteligencia artificial|ia)|eres de verdad|estas viva)\b/))
     return r(`Soy una asistente virtual: no soy una persona, pero estoy aquí para echarte una mano con tu día.`);
   if(h(/\b(donde vives|de donde eres)\b/))
-    return r(`Vivo dentro de Amable Life, en tu móvil y en tu ordenador. Siempre a un toque de distancia.`);
+    return r(`Vivo dentro de Amable Calendar, en tu móvil y en tu ordenador. Siempre a un toque de distancia.`);
   if(h(/\b(te gusta|cual es tu (color|comida|musica)|que te gusta)\b/) && !agenda)
     return r(`Me gusta el morado, las flores y ver cómo tachas tareas. Esa es mi música favorita.`);
   // qué sabe hacer y la app
   if(h(/\b(que (puedes|sabes) hacer|en que me (puedes )?ayudar|ayuda|para que sirves|como funcionas|que te puedo preguntar)\b/))
     return r(`Te cuento tu agenda: lo que tienes hoy, lo que te queda, lo de mañana o cualquier día de la semana, y tus prácticas integrales. También te digo la hora, la fecha, una frase para animarte o un chiste. Abajo, en «Preguntas que respondo», las tienes todas. Con la cuenta Pro podrás preguntarme cualquier cosa.`);
   if(h(/\b(que es amable life|para que sirve (la app|amable life|esta app))\b/))
-    return r(`Amable Life te ayuda a equilibrar tu vida: tus tareas por áreas en la flor, tu calendario, tus bloques de Focus de hora y media y tu cuerpo. Con amabilidad, sin agobios.`);
+    return r(`Amable Calendar te ayuda a equilibrar tu vida: tus tareas por áreas en la flor, tu calendario, tus bloques de Focus de hora y media y tu cuerpo. Con amabilidad, sin agobios.`);
   if(h(/\b(que es (el )?focus|que son los bloques|como funciona (el )?focus)\b/))
     return r(`Focus divide tu día en bloques de hora y media. En cada bloque pones pocas tareas y te concentras en ellas, con una cuenta atrás para no despistarte.`);
   if(h(/\b(como (anado|pongo|creo|apunto|meto) (una )?(tarea|cita|cosa|evento)|como se (anade|crea) (una )?tarea)\b/))
     return r(`Toca el botón redondo con el más, abajo a la derecha del calendario, o un hueco de la hora que quieras. Escribe el nombre y guarda.`);
   if(h(/\b(que es premium|que es (la cuenta )?pro|cuenta pro|hacerme pro|cuanto cuesta|precio|suscripcion)\b/))
-    return r(`Lo esencial de Amable Life es gratis para siempre. La cuenta Pro costará ${PREMIUM_PRECIO} al año, pero de momento no se cobra nada. Lo tienes en el menú, en Suscripción.`);
+    return r(`Lo esencial de Amable Calendar es gratis para siempre. La cuenta Pro costará ${PREMIUM_PRECIO} al año, pero de momento no se cobra nada. Lo tienes en el menú, en Suscripción.`);
   // prácticas integrales (hábitos)
   if(h(/\b(habitos?|practicas?( integrales?)?)\b/) && !h(/\b(hoy|manana)\b/)){
     const hs = AG_().eventos.filter(e => e.tipo === 'habito' && !(D.borradas || []).includes(e.id)).map(e => (e.t || '').trim()).filter(Boolean);
@@ -7867,7 +7867,7 @@ window.nativeEscucha = (tipo, texto) => {
    y abajo «Con la cuenta Pro podrás preguntarme cualquier cosa» */
 const GAIA_PREGS = [
   ['Tu agenda', ['¿Qué tengo hoy?', '¿Y mañana?', '¿Qué tengo el viernes?', '¿Qué tuve ayer?', '¿Cuáles son mis hábitos?']],
-  ['Amable Life', ['¿Qué es Amable Life?', '¿Qué es Focus?', '¿Cómo añado una tarea?', '¿Cuánto cuesta?']],
+  ['Amable Calendar', ['¿Qué es Amable Calendar?', '¿Qué es Focus?', '¿Cómo añado una tarea?', '¿Cuánto cuesta?']],
   ['Para tu día', ['¿Qué hora es?', '¿Qué día es hoy?', 'Cuéntame un chiste', 'Dame ánimo', 'No llego a todo']],
   ['Sobre Gaia', ['¿Cómo te llamas?', '¿Qué significa tu nombre?', '¿Cuántos años tienes?', '¿Quién te ha creado?', '¿Dónde vives?']]];   // 6.03 (Gustavo): al final y «Sobre Gaia»
 function vozPregsHTML(){
@@ -7919,8 +7919,8 @@ function abrirVoz(){
   const n = nombrePila();
   // 5.93 (Gustavo): una conversación: tus preguntas en un cuadro a la izquierda; al subir, sube todo menos Gaia (fija arriba);
   // el recuadro de escribir siempre abajo del todo
-  mostrarHoja(`<div class="voz-hoja"><div class="voz-cab"><div class="voz-top"><span class="voz-logo" aria-label="Amable Life"><svg viewBox="-100 -100 200 200" width="34" height="34" aria-hidden="true">${logoInterior().replace(/\b(lc|lsem)\b/g, '$1V')}</svg></span><h2>${NOMBRE_ASIS}</h2><button class="hoja-x voz-x" type="button" aria-label="Cerrar" onclick="cerrarHojaX()">${ICO_CRUZ}</button></div>${GAIA_VIVA}</div>
-    <div class="voz-chat" id="voz-chat"><p class="voz-quien">Tu asistente de Amable Life</p><div class="voz-ella voz-saludo">Hola${n ? ', ' + esc(n) : ''}. ¿Qué quieres saber de tu día?</div>
+  mostrarHoja(`<div class="voz-hoja"><div class="voz-cab"><div class="voz-top"><span class="voz-logo" aria-label="Amable Calendar"><svg viewBox="-100 -100 200 200" width="34" height="34" aria-hidden="true">${logoInterior().replace(/\b(lc|lsem)\b/g, '$1V')}</svg></span><h2>${NOMBRE_ASIS}</h2><button class="hoja-x voz-x" type="button" aria-label="Cerrar" onclick="cerrarHojaX()">${ICO_CRUZ}</button></div>${GAIA_VIVA}</div>
+    <div class="voz-chat" id="voz-chat"><p class="voz-quien">Tu asistente de Amable Calendar</p><div class="voz-ella voz-saludo">Hola${n ? ', ' + esc(n) : ''}. ¿Qué quieres saber de tu día?</div>
       <div class="voz-atajos"><button type="button" class="voz-chip" onclick="vozResponder('¿Qué tengo hoy?', true)">¿Qué tengo hoy?</button><button type="button" class="voz-chip" onclick="vozResponder('¿Y mañana?', true)">¿Y mañana?</button></div>
 </div>
     <div class="voz-pie"><p class="voz-oido" id="voz-oido"></p><p class="voz-estado" id="voz-estado"></p>
@@ -9569,7 +9569,7 @@ function gcTop(){
   else t = `${capi(MESES[d.getMonth()])} de ${d.getFullYear()}`;
   const nom = {dia: 'Día', semana: 'Semana', mes: 'Mes', anio: 'Año', agenda: 'Agenda', '7dias': '7 días', '3dias': '3 días', rango: `${agN} días`, semanas: `${agW} semanas`}[agModo];
   return `<div class="gc-top">
-    <div class="gc-marca"><svg viewBox="-100 -100 200 200" aria-hidden="true">${logoInterior().replace(/\b(lc|lsem)\b/g, '$1G')}</svg><b>Amable Life</b><span class="gc-ver"></span></div>
+    <div class="gc-marca"><svg viewBox="-100 -100 200 200" aria-hidden="true">${logoInterior().replace(/\b(lc|lsem)\b/g, '$1G')}</svg><b>Amable Calendar</b><span class="gc-ver"></span></div>
     <button class="gc-hoy" onclick="agHoy()" data-atajo="la tecla T|para ir a hoy">Hoy</button>
     <button class="gc-ico" aria-label="Anterior" data-atajo="la flecha ← (o la tecla K)|para ir a lo anterior" onclick="agMover(-1)">${ICO_IZQ}</button>
     <button class="gc-ico" aria-label="Siguiente" data-atajo="la flecha → (o la tecla J)|para ir a lo siguiente" onclick="agMover(1)">${ICO_DER}</button>
@@ -11017,7 +11017,7 @@ function metaAbrir(){
     <div class="ed-bots"><button class="btn sec" onclick="metaVolver()">Volver</button></div>`, '#22c55e');
   if(metaSesion()) metaCargar(); else if(cuentaGoogle()) metaConGmail();
 }
-/* 4.98 (Gustavo: «Sola, con mi Gmail»): si entraste en Amable Life con Google, se busca tu cuenta de Amable Meta con ese Gmail,
+/* 4.98 (Gustavo: «Sola, con mi Gmail»): si entraste en Amable Calendar con Google, se busca tu cuenta de Amable Meta con ese Gmail,
    sin nombre ni contraseña (POST /login-firebase del Worker de Amable Meta con el token de Firebase). Si no hay cuenta con ese Gmail,
    se dice y salen las tiendas para descargarla; si el Worker aún no tiene esa ruta o falla, el formulario de nombre y contraseña. */
 const metaCorreo = () => { try{ return (nube.usuario && nube.usuario.email) || ''; }catch(e){ return ''; } };
@@ -11117,9 +11117,9 @@ function menuSeccionesHTML(cls = ''){
 let pedirInstalar = null;
 const enOrdenador = () => !esApp && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedirInstalar = e; });
-window.addEventListener('appinstalled', () => { pedirInstalar = null; aviso('Amable Life ya está instalada en este ordenador', 4500); });
+window.addEventListener('appinstalled', () => { pedirInstalar = null; aviso('Amable Calendar ya está instalada en este ordenador', 4500); });
 async function instalarPC(){
-  if(!pedirInstalar){ aviso('Ya está instalada, o tu navegador no lo permite. Usa Chrome o Edge: menú ⋮ → «Instalar Amable Life»', 6000); return; }
+  if(!pedirInstalar){ aviso('Ya está instalada, o tu navegador no lo permite. Usa Chrome o Edge: menú ⋮ → «Instalar Amable Calendar»', 6000); return; }
   pedirInstalar.prompt(); try{ await pedirInstalar.userChoice; }catch(e){} pedirInstalar = null;
 }
 function menuExtraHTML(fila){
@@ -11135,7 +11135,7 @@ function menuExtraHTML(fila){
 function menuHTML(){
   const u = nube.usuario, foto = u && /^https:\/\//.test(u.photoURL || '') ? u.photoURL : '';
   const fila = (ico, t, fn, sel) => `<button type="button" class="ml-f ${sel ? 'sel' : ''}" onclick="${fn}">${ico}<span>${t}</span></button>`;
-  return `<div class="ml-cab"><svg viewBox="-100 -100 200 200" width="30" height="30" aria-hidden="true">${logoInterior().replace(/\b(lc|lsem)\b/g, '$1M')}</svg><span class="ml-tv"><b>Amable Life</b><small>web ${VERSION.replace(/^v/, '')}${miApp() ? ' · app ' + esc(miApp()) : ''}</small></span><button type="button" class="ep-ico ml-x" aria-label="${T('Cerrar', 'Close')}" onclick="cerrarMenu()">${ICO_CRUZ}</button></div>
+  return `<div class="ml-cab"><svg viewBox="-100 -100 200 200" width="30" height="30" aria-hidden="true">${logoInterior().replace(/\b(lc|lsem)\b/g, '$1M')}</svg><span class="ml-tv"><b>Amable Calendar</b><small>web ${VERSION.replace(/^v/, '')}${miApp() ? ' · app ' + esc(miApp()) : ''}</small></span><button type="button" class="ep-ico ml-x" aria-label="${T('Cerrar', 'Close')}" onclick="cerrarMenu()">${ICO_CRUZ}</button></div>
 
 
     <div class="ml-g">
@@ -11951,7 +11951,7 @@ const recTxtEv = e => e.tipo === 'habito'
   ? [...((e.avisos || []).includes(0) && !(e.horasAviso || []).includes(baseAviso(e.todo, e.ini)) ? ['A la hora'] : []), ...(e.horasAviso || []).map(T => 'A las ' + hm(T))].join(', ')
   : (e.avisos || []).slice().sort((a, b) => a - b).map(a => recEtq(a, e.todo)).join(', ');
 /* ---------- Avisos del navegador (Gustavo, 4.00, como Google Calendar en la web) ----------
-   En el ordenador, los recordatorios salen también en la esquina de la pantalla si Amable Life está abierta pero en otra ventana o pestaña.
+   En el ordenador, los recordatorios salen también en la esquina de la pantalla si Amable Calendar está abierta pero en otra ventana o pestaña.
    El permiso se pide la primera vez que pones un recordatorio (no al entrar), con una explicación antes. En la app de Android no: avisa el teléfono. */
 const hayAvisosWeb = () => !esApp && 'Notification' in window;
 /* 6.68 (Gustavo, como Google Calendar): la primera vez que abres crear o editar en el ordenador, el navegador pregunta si quieres avisos
@@ -11961,7 +11961,7 @@ function pedirAvisosAlAbrir(){
   let v = ''; try{ v = localStorage.getItem('equilibra.avisosWeb') || ''; }catch(e){}
   if(v) return;
   try{ localStorage.setItem('equilibra.avisosWeb', 'pedido'); }catch(e){}
-  try{ Notification.requestPermission().then(p => { if(p === 'granted'){ aviso('Listo: te avisaré en la esquina de la pantalla', 4000); notifWeb('Amable Life', 'Así se verán tus recordatorios', 'prueba-' + Date.now(), true); } }); }catch(e){}
+  try{ Notification.requestPermission().then(p => { if(p === 'granted'){ aviso('Listo: te avisaré en la esquina de la pantalla', 4000); notifWeb('Amable Calendar', 'Así se verán tus recordatorios', 'prueba-' + Date.now(), true); } }); }catch(e){}
 }
 function pedirAvisosWeb(forzar){
   if(!hayAvisosWeb()) return;
@@ -11972,20 +11972,20 @@ function pedirAvisosWeb(forzar){
   if($('#hoja')){ if(!forzar) setTimeout(() => pedirAvisosWeb(false), 1500); return; }
   mostrarHoja(`<div class="aviso-salud"><div class="aviso-ico">${ICO_CAMPANA.replace('width="18" height="18"', 'width="44" height="44"')}</div>
     <h2>¿Te aviso aunque estés en otra ventana?</h2>
-    <p>Aunque tengas Amable Life detrás de otras ventanas, a la hora del recordatorio <b>suena la alarma</b> y sale un aviso en la esquina de la pantalla. Al tocar el aviso, Amable Life se pone delante con la ventana de la alarma.</p>
-    <p class="peq suave">Después, el navegador te preguntará: pulsa «Permitir». Mientras Amable Life esté abierta (aunque sea en otra pestaña), te llegarán.</p>
+    <p>Aunque tengas Amable Calendar detrás de otras ventanas, a la hora del recordatorio <b>suena la alarma</b> y sale un aviso en la esquina de la pantalla. Al tocar el aviso, Amable Calendar se pone delante con la ventana de la alarma.</p>
+    <p class="peq suave">Después, el navegador te preguntará: pulsa «Permitir». Mientras Amable Calendar esté abierta (aunque sea en otra pestaña), te llegarán.</p>
     <button class="btn prim ancho" onclick="permitirAvisosWeb()">Sí, avísame</button>
     <button class="btn sec ancho" style="margin-top:8px" onclick="noAvisosWeb()">Ahora no</button></div>`, '#f7c35b');
 }
 function permitirAvisosWeb(){
   try{ localStorage.setItem('equilibra.avisosWeb', 'pedido'); }catch(e){}
   cerrarHoja();
-  try{ Notification.requestPermission().then(p => { aviso(p === 'granted' ? 'Listo: te avisaré en la esquina de la pantalla' : 'No se han activado. Puedes hacerlo cuando quieras en Ajustes → Sonidos y avisos', 4500); if(p === 'granted') notifWeb('Amable Life', 'Así se verán tus recordatorios', 'prueba-' + Date.now(), true); const y = window.scrollY; render(); window.scrollTo(0, y); }); }catch(e){}
+  try{ Notification.requestPermission().then(p => { aviso(p === 'granted' ? 'Listo: te avisaré en la esquina de la pantalla' : 'No se han activado. Puedes hacerlo cuando quieras en Ajustes → Sonidos y avisos', 4500); if(p === 'granted') notifWeb('Amable Calendar', 'Así se verán tus recordatorios', 'prueba-' + Date.now(), true); const y = window.scrollY; render(); window.scrollTo(0, y); }); }catch(e){}
 }
 function noAvisosWeb(){ try{ localStorage.setItem('equilibra.avisosWeb', 'no'); }catch(e){} cerrarHoja(); aviso('Vale. Puedes activarlos cuando quieras en Ajustes → Sonidos y avisos', 4000); }
 function hojaAvisosBloqueados(){
   mostrarHoja(`<div class="hoja-cab"><h2>Los avisos están bloqueados</h2></div>
-    <p>El navegador tiene bloqueados los avisos de Amable Life. Para activarlos: pulsa el <b>candado</b> (o el icono de ajustes) a la izquierda de la dirección, arriba, busca <b>Notificaciones</b> y elige <b>Permitir</b>. Después recarga la página.</p>
+    <p>El navegador tiene bloqueados los avisos de Amable Calendar. Para activarlos: pulsa el <b>candado</b> (o el icono de ajustes) a la izquierda de la dirección, arriba, busca <b>Notificaciones</b> y elige <b>Permitir</b>. Después recarga la página.</p>
     <div class="bots"><button class="btn sec" onclick="cerrarHoja()">Entendido</button></div>`, '#f7c35b');
 }
 function notifWeb(titulo, cuerpo, tag, siempre, extra){
@@ -12002,7 +12002,7 @@ function notifWeb(titulo, cuerpo, tag, siempre, extra){
    anterior sin enseñarla) y, dentro de la app, qué tiene que salir y qué mirar si no sale */
 function probarAvisoWeb(){
   if(!hayAvisosWeb() || Notification.permission !== 'granted'){ pedirAvisosWeb(true); return; }
-  const ok = notifWeb('Amable Life', 'Así se verán tus recordatorios: aquí, en la esquina de la pantalla', 'prueba-' + Date.now(), true);
+  const ok = notifWeb('Amable Calendar', 'Así se verán tus recordatorios: aquí, en la esquina de la pantalla', 'prueba-' + Date.now(), true);
   mostrarHoja(`<div class="hoja-cab"><h2>Aviso pequeño de prueba</h2></div>
     <p>${ok ? 'Te acabo de mandar un aviso pequeño a la <b>esquina de abajo a la derecha</b> de la pantalla, como los que salen con tus recordatorios.' : 'No se ha podido mandar el aviso.'}</p>
     <p class="peq suave">Si no lo ves, es que Windows tiene las notificaciones apagadas o «No molestar». Si los quieres: <b>Configuración de Windows → Sistema → Notificaciones</b>, actívalas y mira que <b>Google Chrome</b> también lo esté. Si no los quieres, no pasa nada: <b>la alarma con sonido y su ventana grande salen igualmente</b>.</p>
@@ -12012,7 +12012,7 @@ function avisosWebHTML(){
   if(!hayAvisosWeb()) return '';
   const p = Notification.permission;
   return `<div class="cta-b"><h4>2 · Avisos pequeños en la esquina del ordenador (sin alarma)</h4>
-    <p class="peq suave" style="margin:2px 0 6px">Además de lo anterior, un <b>aviso pequeño abajo a la derecha</b> de la pantalla, por si Amable Life está tapada por otras ventanas. Al tocarlo, Amable Life se pone delante. Los saca Windows: si en Windows tienes las notificaciones apagadas o «No molestar», no salen (la alarma sí suena).</p>
+    <p class="peq suave" style="margin:2px 0 6px">Además de lo anterior, un <b>aviso pequeño abajo a la derecha</b> de la pantalla, por si Amable Calendar está tapada por otras ventanas. Al tocarlo, Amable Calendar se pone delante. Los saca Windows: si en Windows tienes las notificaciones apagadas o «No molestar», no salen (la alarma sí suena).</p>
     <p class="peq suave">${p === 'granted' ? 'Permitidos en este navegador.' : p === 'denied' ? 'Bloqueados en este navegador.' : 'Aún no los has permitido.'}</p>
     <div class="bots">${p === 'granted' ? `<button class="btn sec" onclick="probarAvisoWeb()">Probar un aviso pequeño</button>` : `<button class="btn sec" onclick="pedirAvisosWeb(true)">${p === 'denied' ? 'Cómo activarlos' : 'Activar los avisos'}</button>`}</div></div>`;
 }
@@ -12051,7 +12051,7 @@ function tonoA(c, g, t, f, tipo, dur, vol){
   else e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(e); e.connect(g); o.start(t); o.stop(t + dur + .02);
 }
-/* 5.68 (Gustavo: «suena y no sale ninguna ventana»; la pestaña de Amable Life estaba detrás, entre otras): si la alarma
+/* 5.68 (Gustavo: «suena y no sale ninguna ventana»; la pestaña de Amable Calendar estaba detrás, entre otras): si la alarma
    salta con la app escondida (otra pestaña, ventana minimizada), el título de la pestaña parpadea «🔔 Recordatorio» hasta
    que vuelves a ella, y suena como mucho 1 minuto aunque esté elegido «Hasta que la apague» */
 let tituloAntes = null, tituloT = null;
@@ -12060,7 +12060,7 @@ function tituloAlarma(on){
     if(tituloT) return;
     tituloAntes = document.title; let i = 0;
     const nombre = () => ((document.querySelector('#alarma-full h1') || {}).textContent || '').trim();
-    tituloT = setInterval(() => { i++; document.title = i % 2 ? (nombre() ? '🔔 ' + nombre() : '🔔 Amable Life') : '🔔 Recordatorio'; }, 900);
+    tituloT = setInterval(() => { i++; document.title = i % 2 ? (nombre() ? '🔔 ' + nombre() : '🔔 Amable Calendar') : '🔔 Recordatorio'; }, 900);
     document.title = '🔔 Recordatorio';
   } else if(tituloT){ clearInterval(tituloT); tituloT = null; if(tituloAntes != null) document.title = tituloAntes; tituloAntes = null; }
 }
@@ -12094,8 +12094,8 @@ function sonarAlarma(seg, tipo){
     if(!alarmaGain || !ctxAudio || ctxAudio.state === 'running') return;
     const f = document.querySelector('#alarma-full .af-in');
     if(f && !f.querySelector('.af-sinson')) f.insertAdjacentHTML('afterbegin', '<button type="button" class="af-sinson" onclick="abrirAudio(); this.remove()">Toca aquí para oír la alarma</button>');
-    const t = (document.querySelector('#alarma-full h1') || {}).textContent || 'Amable Life';
-    notifWeb(...((f && f.parentNode && f.parentNode.dataset.cab) ? [f.parentNode.dataset.cab, t + '\nRecordatorio de Amable Life'] : [t, 'Recordatorio de Amable Life']), 'alarma-sonido', true, Object.assign({requireInteraction: true, renotify: true, silent: false}, alarmaAct ? {actions: ACC_ALARMA, data: {ev: alarmaAct.id, k: alarmaAct.k, ul: alarmaAct.ul}} : {}));
+    const t = (document.querySelector('#alarma-full h1') || {}).textContent || 'Amable Calendar';
+    notifWeb(...((f && f.parentNode && f.parentNode.dataset.cab) ? [f.parentNode.dataset.cab, t + '\nRecordatorio de Amable Calendar'] : [t, 'Recordatorio de Amable Calendar']), 'alarma-sonido', true, Object.assign({requireInteraction: true, renotify: true, silent: false}, alarmaAct ? {actions: ACC_ALARMA, data: {ev: alarmaAct.id, k: alarmaAct.k, ul: alarmaAct.ul}} : {}));
   }, 500);
 }
 function pararAlarma(){
@@ -12125,7 +12125,7 @@ function alarmaHTML(dentro){
     <p class="peq" style="margin:12px 0 6px"><b>Cuánto tiempo suena</b></p>
     <div class="rec-son-b">${ALARMA_DUR.map(d => `<button type="button" class="${alarmaDur() === d.k ? 'sel' : ''}" onclick="alarmaDurElegir(${d.k}, this)">${d.t}</button>`).join('')}</div></div>`;
 }
-/* Ventana de alarma a pantalla completa (Gustavo, 4.14): «Amable Life · Recordatorio», la tarea, cuándo es, y
+/* Ventana de alarma a pantalla completa (Gustavo, 4.14): «Amable Calendar · Recordatorio», la tarea, cuándo es, y
    Enterado (para la alarma), Posponer (5, 15 o 30 min, 1, 2 o 3 h) y Completado, que solo sale en la última alarma de esa tarea
    (la de la hora en punto, o la más tardía si pusiste varias). En el móvil con la app cerrada la hace el teléfono (APK 2.41). */
 const POSPONER_MIN = [5, 15, 30, 60, 120, 180];
@@ -12160,7 +12160,7 @@ const esPractica = e => !!(e && e.tipo === 'habito');
 const colAlarma = e => esPractica(e) ? ALARMA_VERDE : ALARMA_ROJO;
 const okAlarma = e => esPractica(e) ? 'Práctica terminada' : 'Tarea completada';
 const imgAlarma = e => !esPractica(e) ? '' : '<img class="af-img" src="img/meta-planta.jpg" alt="" aria-hidden="true">';
-/* 6.19 (Gustavo): las prácticas de Amable Life (no de Amable Meta): a la izquierda la flor, con el pétalo de su área encendido y
+/* 6.19 (Gustavo): las prácticas de Amable Calendar (no de Amable Meta): a la izquierda la flor, con el pétalo de su área encendido y
    con un reborde punteado (los demás, apagados); a la derecha, en el círculo blanco, «Práctica del área» y el área */
 function florPracticaSVG(e){
   const sel = new Set(areasEv(e).map(a => a.id)), F = areasFlor();
@@ -12190,7 +12190,7 @@ function hojaAlarma(e, k, txt, ultima, a){
   const vieja = $('#alarma-full'); if(vieja){ vieja.id = ''; vieja.remove(); }
   const d = document.createElement('div'); d.id = 'alarma-full'; d.className = 'alarma-full' + (esPractica(e) ? ' af-hab' : ' af-tarea'); d.style.setProperty('--c', colAlarma(e)); d.dataset.cab = cabeceraEv(e);
   d.innerHTML = `<div class="af-in" role="alertdialog" aria-label="Recordatorio">
-    <div class="af-marca"><svg viewBox="-100 -100 200 200" width="34" height="34" aria-hidden="true">${logoInterior().replace(/\b(lc|lsem)\b/g, '$1A')}</svg><b>Amable Life</b></div>
+    <div class="af-marca"><svg viewBox="-100 -100 200 200" width="34" height="34" aria-hidden="true">${logoInterior().replace(/\b(lc|lsem)\b/g, '$1A')}</svg><b>Amable Calendar</b></div>
     ${esPractica(e) && !esMeta(e) ? `<div class="af-prac"><span class="af-flor">${florPracticaSVG(e)}</span><div class="af-img-c"><span class="af-img af-txt"><small>${pracTxt(e)[0]}</small><b>${esc(pracTxt(e)[1])}</b></span><span class="af-ico af-ico-peq">${ICO_CAMPANA.replace('width="18" height="18"', 'width="34" height="34"')}</span></div></div>`
       : esPractica(e) ? `<div class="af-img-c">${imgAlarma(e)}<span class="af-ico af-ico-peq">${ICO_CAMPANA.replace('width="18" height="18"', 'width="34" height="34"')}</span></div>`
       : `<div class="af-ico">${ICO_CAMPANA.replace('width="18" height="18"', 'width="64" height="64"')}</div>`}
@@ -12220,7 +12220,7 @@ const sonLas = () => { const m = minutosHoy(); return (Math.floor(m / 60) % 12 =
 let horaAlarmaT = null;
 /* 5.17 (Gustavo: «la alarma sonaba pero estaba tapada con otras ventanas»): una web no puede ponerse delante sola (el navegador
    no lo deja). Lo que sí sale delante de todo: el aviso del sistema (esquina de la pantalla, con Enterado y Posponer 5 min; al
-   tocarlo, Amable Life se pone delante) y la ventana flotante de Focus (siempre encima), donde ahora sale también la alarma. */
+   tocarlo, Amable Calendar se pone delante) y la ventana flotante de Focus (siempre encima), donde ahora sale también la alarma. */
 const ACC_ALARMA = [{action: 'enterado', title: 'Enterado'}, {action: 'pos5', title: 'Posponer 5 min'}];
 let alarmaAct = null;
 const faltaDelante = () => !esApp && ((hayAvisosWeb() && Notification.permission !== 'granted') || (hayFlotante() && !pipWin));
@@ -12237,7 +12237,7 @@ function ayudaDelante(b){
   const ya = document.querySelector('.af-delante'); if(ya){ ya.remove(); return; }
   abrirAudio();
   const p = hayAvisosWeb() ? Notification.permission : 'x', items = [];
-  if(hayAvisosWeb() && p !== 'granted') items.push(`<li><b>Avisos en la esquina de la pantalla</b>: salen encima de todas las ventanas, con Enterado y Posponer 5 min; al tocarlos, Amable Life se pone delante.
+  if(hayAvisosWeb() && p !== 'granted') items.push(`<li><b>Avisos en la esquina de la pantalla</b>: salen encima de todas las ventanas, con Enterado y Posponer 5 min; al tocarlos, Amable Calendar se pone delante.
     <div class="af-ayuda-b"><button type="button" onclick="activarDesdeAlarma(this)">${p === 'denied' ? 'Están bloqueados: cómo activarlos' : 'Activar los avisos'}</button></div></li>`);
   if(hayFlotante() && !pipWin) items.push(`<li class="af-li-flot"><b>Ventana flotante</b>: una ventana pequeña que está siempre encima de todo. Mientras esté abierta, la alarma sale también en ella.
     <div class="af-ayuda-b"><button type="button" onclick="abrirFlotanteAlarma()">Abrir la ventana flotante</button></div></li>`);
@@ -12287,7 +12287,7 @@ function ayudaSonido(b){
        <li>Quita <b>No molestar</b> o deja que las alarmas suenen en él.</li>
        <li>En Ajustes → Sonidos y avisos, elige el sonido y pulsa <b>Probar</b>.</li>`
     : `<li>Pulsa <b>Probar el sonido</b>. Si ahora suena, era el navegador: solo deja sonar después de tocar la app, y ya está.</li>
-       ${enWindows() ? '<li>Si no suena, abre el <b>volumen de Windows</b> y sube <b>Amable Life</b> (o Google Chrome) y el volumen general.</li>' : '<li>Si no suena, sube el volumen del ordenador y el del navegador.</li>'}
+       ${enWindows() ? '<li>Si no suena, abre el <b>volumen de Windows</b> y sube <b>Amable Calendar</b> (o Google Chrome) y el volumen general.</li>' : '<li>Si no suena, sube el volumen del ordenador y el del navegador.</li>'}
        <li>Si sigue sin sonar: en la barra de arriba de la app, menú <b>⋮</b> → <b>Información de la app</b> (o el candado de la dirección) → <b>Sonido</b> → <b>Permitir</b>.</li>`;
   b.insertAdjacentHTML('afterend', `<div class="af-ayuda"><ol>${pasos}</ol>
     <div class="af-ayuda-b"><button type="button" onclick="sonarAlarma(5)">Probar el sonido</button>${!esApp && enWindows() ? '<button type="button" onclick="abrirVolumenWindows()">Abrir el volumen de Windows</button>' : ''}</div></div>`);
@@ -12411,7 +12411,7 @@ function avPCHTML(){
   if(esApp) return '';
   const m = avPC();
   return `<div class="cta-b"><h4>1 · Gestión de avisos de pantalla grande en el ordenador</h4>
-    <p class="peq suave" style="margin:2px 0 8px">Si también tienes Amable Life en el móvil, puedes gestionar cómo quieres que te suene en el ordenador: la <b>ventana grande</b> (Enterado, Posponer) con el <b>sonido de la alarma</b>.</p>
+    <p class="peq suave" style="margin:2px 0 8px">Si también tienes Amable Calendar en el móvil, puedes gestionar cómo quieres que te suene en el ordenador: la <b>ventana grande</b> (Enterado, Posponer) con el <b>sonido de la alarma</b>.</p>
     <div class="rec-son-b">${AV_PC.map(a => `<button type="button" class="${m === a.k ? 'sel' : ''}" onclick="elegirAvPC('${a.k}', this)">${a.t}</button>`).join('')}</div>
     <p class="peq suave" id="av-pc-nota" style="margin:8px 0 0">${esc(avPCnota())}</p></div>`;
 }
@@ -12467,7 +12467,7 @@ async function correoBorrarServidor(){
   if(!CORREO_URL) return;
   try{ const u = authNube().currentUser; if(u) await fetch(CORREO_URL + '/programar', {method: 'DELETE', headers: {Authorization: 'Bearer ' + await u.getIdToken()}}); }catch(e){}
 }
-/* El botón «Abrir en Amable Life» del correo lleva #ev=<id>&k=<día>: abre la tarjeta de esa tarea */
+/* El botón «Abrir en Amable Calendar» del correo lleva #ev=<id>&k=<día>: abre la tarjeta de esa tarea */
 function abrirDesdeCorreo(intento){
   const m = /[#&]ev=([^&]+)&k=(\d{4}-\d{2}-\d{2})/.exec(location.hash); if(!m) return;
   intento = intento || 0;
@@ -12478,7 +12478,7 @@ function abrirDesdeCorreo(intento){
   setTimeout(() => { mostrarHoja(`<div class="ep ep-en-hoja">${popHTML(e, k, true)}</div>`, colorEv(e)); adjMiniaturas(document.getElementById('hoja')); }, 400);
 }
 window.addEventListener('load', () => setTimeout(abrirDesdeCorreo, 1500));
-/* 11.59 (Gustavo): los recordatorios también se activan solos al abrir Amable Life en el móvil. Cada tarea o práctica
+/* 11.59 (Gustavo): los recordatorios también se activan solos al abrir Amable Calendar en el móvil. Cada tarea o práctica
    con hora que no tuviera recordatorio recibe «A la hora» (el de empezar); en el ordenador no se activan solos.
    Si se quita un recordatorio a propósito, se guarda recOff=true dentro de la propia tarea: viaja por la nube y hace
    que no se vuelva a poner en ninguno de los dos. En Android se programa además la alarma nativa; en iPhone/web,
@@ -12903,8 +12903,8 @@ const appVieja = () => { if(!esApp || dePlay()) return false; const a = versionA
 function hojaActualizar(motivo, titulo = T('Actualiza la app', 'Update the app')){
   mostrarHoja(`<div class="aviso-salud"><div class="aviso-ico"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 19.5h14"/></svg></div><h2>${titulo}</h2>
     <p>${motivo} ${T('Tienes la versión', 'You have version')} ${esc(versionApp() || '?')} ${T('y la nueva es la', 'and the new one is')} ${APK_ULTIMA}.</p>
-    <p class="peq suave">${T('Toca el botón, descarga Amable Life.apk y ábrela para instalarla encima. No perderás tus datos.', "Tap the button, download Amable Life.apk and open it to install it over the current one. You won't lose your data.")}</p>
-    <a class="btn prim ancho" href="${APK}" download="Amable Life.apk">${T('Descargar la versión', 'Download version')} ${APK_ULTIMA}</a>
+    <p class="peq suave">${T('Toca el botón, descarga Amable Calendar.apk y ábrela para instalarla encima. No perderás tus datos.', "Tap the button, download Amable Calendar.apk and open it to install it over the current one. You won't lose your data.")}</p>
+    <a class="btn prim ancho" href="${APK}" download="Amable Calendar.apk">${T('Descargar la versión', 'Download version')} ${APK_ULTIMA}</a>
     <button class="btn sec ancho" style="margin-top:8px" onclick="cerrarHoja()">${T('Ahora no', 'Not now')}</button></div>`, '#8b5cf6');
 }
 /* Al abrir (o recargar) la app de Android vieja: ventana «Hay una versión nueva» con Descargar (Gustavo); una vez cada vez que se abre */
@@ -12942,15 +12942,15 @@ function hojaPermisos(p, desdeMenu){
     ? '<span class="perm-ok">✓ Activado</span>' : `<button type="button" class="btn prim" onclick="AndroidEquilibra.abrirPermiso('${k}')">Activar</button>`}</div>`;
   const todos = p.notif && p.sobre && p.pantalla;
   mostrarHoja(`<div id="hoja-permisos" ${desdeMenu ? 'data-menu="1"' : ''}><div class="hoja-cab"><h2>${todos ? 'Configuración de la alarma' : 'Activa estos permisos'}</h2></div>
-    <p class="peq suave" style="margin:4px 0 12px">Son necesarios para que Amable Life funcione bien: sin ellos, las alarmas de tus recordatorios no suenan ni salen en grande con la app cerrada.</p>
+    <p class="peq suave" style="margin:4px 0 12px">Son necesarios para que Amable Calendar funcione bien: sin ellos, las alarmas de tus recordatorios no suenan ni salen en grande con la app cerrada.</p>
     ${fila('notif', p.notif, 'Notificaciones', 'Para avisarte a la hora de tus recordatorios.')}
-    ${fila('sobre', p.sobre, 'Mostrar sobre otras aplicaciones', 'Para que la alarma salga a pantalla completa aunque estés usando el móvil. En la lista, busca Amable Life y actívalo.')}
+    ${fila('sobre', p.sobre, 'Mostrar sobre otras aplicaciones', 'Para que la alarma salga a pantalla completa aunque estés usando el móvil. En la lista, busca Amable Calendar y actívalo.')}
     ${p.sobre || dePlay() ? '' : `<div class="perm-ayuda"><b>¿Te sale «Ajuste restringido» o «Permiso denegado»?</b>
       <p>Android lo bloquea en las apps instaladas desde un archivo. Para desbloquearlo:</p>
       <ol><li>Pulsa <b>Abrir la información de la app</b>.</li><li>Arriba a la derecha, toca los <b>tres puntos ⋮</b>.</li><li>Elige <b>«Permitir ajustes restringidos»</b> (te pedirá tu huella o tu PIN).</li><li>Vuelve aquí y pulsa otra vez <b>Activar</b>.</li></ol>
       <button type="button" class="btn sec" onclick="try{ AndroidEquilibra.openAppSettings(); }catch(e){}">Abrir la información de la app</button></div>`}
     ${p.hayPantalla ? fila('pantalla', p.pantalla, 'Alarmas a pantalla completa', 'Para que la alarma se vea con el móvil bloqueado.') : ''}
-    <p class="peq suave" style="margin:12px 0 0">Cuando lo actives, vuelve a Amable Life: esta ventana se pone al día sola.</p></div>`, '#8b5cf6');
+    <p class="peq suave" style="margin:12px 0 0">Cuando lo actives, vuelve a Amable Calendar: esta ventana se pone al día sola.</p></div>`, '#8b5cf6');
   if(permX && !desdeMenu){ const h = document.getElementById('hoja-permisos'); if(h) h.querySelector('.hoja-cab').insertAdjacentHTML('afterend', '<p class="perm-aviso">Es necesario activar estos permisos para que funcionen bien los recordatorios. Si aun así quieres cerrar, vuelve a tocar la cruz.</p>'); }
 }
 document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(() => window.revisarPermisos(), 600); });
@@ -13104,7 +13104,7 @@ function anillo(v, meta){
 const pcCuentaPasos = () => { try{ return esApp && AndroidEquilibra.pcInstalada(); }catch(e){ return false; } };
 function estadoPasos(){
   if(pcCuentaPasos()) return `<p class="peq ok-p">● Tus pasos los cuenta <b>Amable PC</b></p>
-    <p class="peq suave" style="text-align:center;margin:0 0 8px">Como tienes las dos apps en el móvil, Amable PC tiene preferencia para contar pasos y Amable Life no los cuenta. Si la desinstalas, Amable Life los contará.</p>
+    <p class="peq suave" style="text-align:center;margin:0 0 8px">Como tienes las dos apps en el móvil, Amable PC tiene preferencia para contar pasos y Amable Calendar no los cuenta. Si la desinstalas, Amable Calendar los contará.</p>
     <button class="btn sec ancho" onclick="AndroidEquilibra.abrirPC()">Abrir Amable PC</button>`;
   if(!esApp) return '';
   let ok = true, sensor = true, bat = true;
@@ -13114,7 +13114,7 @@ function estadoPasos(){
     <button class="link" onclick="AndroidEquilibra.openAppSettings()">Abrir ajustes → Permisos → Actividad física</button>`;
   if(!sensor) return `<p class="peq aviso-p">Este teléfono no tiene podómetro: no puede contar pasos con la pantalla apagada.</p>`;
   return `<p class="peq ok-p">● Contando siempre, también con la pantalla apagada</p>` + (bat ? '' :
-    `<p class="peq suave">Para que Android no pare el contador, quita el ahorro de batería para Amable Life (gasta muy poco).</p>
+    `<p class="peq suave">Para que Android no pare el contador, quita el ahorro de batería para Amable Calendar (gasta muy poco).</p>
     <button class="btn sec ancho" onclick="AndroidEquilibra.openBatterySettings()">Quitar ahorro de batería</button>`);
 }
 function barras7(){
@@ -13153,7 +13153,7 @@ function vSalud(){
       ${esApp ? `<label class="fila-aj"><span><input type="checkbox" ${S.bloqueOn ? 'checked' : ''} onchange="ajCheck('bloqueOn', this)"> Avisar al completar cada bloque de</span><input type="number" min="500" max="10000" step="500" inputmode="numeric" value="${S.bloque}" onchange="ajSalud('bloque', this, 500, 10000)"></label>
       <label class="fila-aj"><span><input type="checkbox" ${S.voz ? 'checked' : ''} onchange="ajCheck('voz', this)"> Decir «llevas … pasos» cada</span><input type="number" min="100" max="5000" step="100" inputmode="numeric" value="${S.cada}" onchange="ajSalud('cada', this, 100, 5000)"></label>
       <label class="fila-aj"><span><input type="checkbox" ${S.caminarOn ? 'checked' : ''} onchange="ajCheck('caminarOn', this)"> Recordarme caminar si voy atrasado</span></label>
-      <p class="peq suave" style="margin:2px 0 0">A las 11:00 si no llevo 2.000 pasos · 13:00, 4.000 · 16:00, 6.000 · 18:00, 8.000.</p>` : '<p class="peq suave" style="margin:2px 0 0">Los pasos los cuenta la app de Amable Life en tu móvil y aquí los ves. Sus avisos se ajustan allí.</p>'}
+      <p class="peq suave" style="margin:2px 0 0">A las 11:00 si no llevo 2.000 pasos · 13:00, 4.000 · 16:00, 6.000 · 18:00, 8.000.</p>` : '<p class="peq suave" style="margin:2px 0 0">Los pasos los cuenta la app de Amable Calendar en tu móvil y aquí los ves. Sus avisos se ajustan allí.</p>'}
     </details>
     <label class="fila-aj aviso-fila"><span><input type="checkbox" ${S.avisosPasos ? 'checked' : ''} onchange="ajCheck('avisosPasos', this)"> Avísame cada</span><span class="aviso-der"><input type="number" min="100" max="5000" step="100" inputmode="numeric" value="${S.cada}" onchange="ajSalud('cada', this, 100, 5000)"><span>pasos</span></span></label>
   </section>`, agua: `<section class="tarjeta salud-sec" id="sec-agua" style="--c:#14a3a3">
@@ -13367,7 +13367,7 @@ const FIREBASE = {
 };
 const nube = {listo:false, usuario:null, ref:null, sincronizando:false};
 const FB_APP_LIFE = 'amable-life';
-/* 29-12-2026: sesión propia de esta app. Las apps de Amable Life compartían la clave
+/* 29-12-2026: sesión propia de esta app. Las apps de Amable Calendar compartían la clave
    «firebase:authUser:<apiKey>:[DEFAULT]» del mismo dominio y cerrar sesión en una cerraba todas.
    En la primera carga se copia la sesión antigua a las tres claves propias y se retira la compartida;
    así nadie pierde la sesión y a partir de ahí cada app cierra solo la suya.
@@ -13413,7 +13413,7 @@ async function migrarSesionFirebase(apiKey){
 window.authNube = function(){ try{ return firebase.app(FB_APP_LIFE).auth(); }catch(e){ return null; } };
 function cargarScript(src){ return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
 /* 6.54 (Gustavo, por el chat de Grow Panel: «las otras apps tienen que unirse a Grow Panel de la misma forma que Amable PC y Amable Meta»):
-   unión automática (contrato en «0 Grow Panel/BOTON.md»). Sin botón ni recuadro propio: grow-panel-boton.js pregunta «¿Unir Amable Life con
+   unión automática (contrato en «0 Grow Panel/BOTON.md»). Sin botón ni recuadro propio: grow-panel-boton.js pregunta «¿Unir Amable Calendar con
    Grow Panel?». Aquí solo se da la sesión (el token de Firebase si se entró con Google; si no, null) y se avisa de cuándo la hay. */
 window.growPanelSesion = async () => {
   try{
@@ -13425,7 +13425,7 @@ window.growPanelSesion = async () => {
 };
 const gpSesionAviso = () => { try{ window.dispatchEvent(new Event('growpanel-sesion')); }catch(e){} };
 setTimeout(gpSesionAviso, 1200); addEventListener('load', () => setTimeout(gpSesionAviso, 1500));
-/* 7.33: pedir al navegador que no borre los datos de Amable Life (ni la sesión) cuando falte espacio en el disco.
+/* 7.33: pedir al navegador que no borre los datos de Amable Calendar (ni la sesión) cuando falte espacio en el disco.
    Chrome la concede sin preguntar, según el uso. En Firefox se salta, porque sacaría una ventana. */
 var datosFijos;   // true: protegidos; false: el navegador no la ha concedido; sin valor: no se sabe
 async function protegerDatos(){
@@ -13437,7 +13437,7 @@ async function protegerDatos(){
 protegerDatos();
 function datosFijosHTML(){
   if(datosFijos === true) return '<p class="peq suave">✓ Datos protegidos en este navegador: no se borran solos aunque falte espacio en el disco.</p>';
-  if(datosFijos === false) return '<p class="peq suave">Este navegador todavía no protege los datos: si falta espacio en el disco, podría borrarlos. Instalar Amable Life como app ayuda a que los proteja.</p>';
+  if(datosFijos === false) return '<p class="peq suave">Este navegador todavía no protege los datos: si falta espacio en el disco, podría borrarlos. Instalar Amable Calendar como app ayuda a que los proteja.</p>';
   return '';
 }
 async function iniciarNube(){
@@ -13477,7 +13477,7 @@ async function iniciarNube(){
       if(u && cuentaAlInicio){ cuentaAlInicio = false; if(vista === 'cuenta'){ vista = vistaInicial(); render(); window.scrollTo(0, 0); if(vista === 'agenda') agVerAhora(); return; } }
       if(['inicio','dia','salud','historial','ajustes','cuenta'].includes(vista)) render();
     });
-  }catch(e){ console.warn('Amable Life: nube no disponible', e); }
+  }catch(e){ console.warn('Amable Calendar: nube no disponible', e); }
 }
 /* Une lo de este dispositivo con lo de la nube: por id, gana lo cambiado más tarde */
 function fusionar(local, remoto){
@@ -13795,7 +13795,7 @@ function entrar(){
     else if(!['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code)) aviso('No se pudo entrar (' + e.code + ')');
   });
 }
-/* 4.88 (Gustavo): quién usa Amable Life. Cada cuenta guarda una vez al día en usuarios/{uid}/uso/resumen su país aproximado
+/* 4.88 (Gustavo): quién usa Amable Calendar. Cada cuenta guarda una vez al día en usuarios/{uid}/uso/resumen su país aproximado
    (por la zona horaria y el idioma del aparato, sin mirar la IP), los días que abre la app y si es el móvil o el ordenador.
    Nunca contraseñas ni lo que escribe. Solo las cuentas de ADMINS lo leen (pantalla «Quién usa la app», regla de Firestore aparte). */
 const ADMINS = ['info@practicaintegral.club', 'gcalabro12@gmail.com'];
@@ -13835,7 +13835,7 @@ async function registrarUso(u){
       pais: p.pais, cod: p.cod, zona: p.zona, idioma: p.idioma, alta: v.alta || ahora, ultimo: ahora, ultDia: hoy,
       dias: dias.sort(), total: (v.total || 0) + (nuevo ? 1 : 0), donde, version: VERSION + (miApp() ? ' · app ' + miApp() : '')});
     try{ localStorage.setItem('equilibra.uso', marca); }catch(e){}
-  }catch(e){ console.warn('Amable Life: registro de uso', e); }
+  }catch(e){ console.warn('Amable Calendar: registro de uso', e); }
 }
 /* Pantalla privada «Quién usa la app» (solo ADMINS) */
 let usoLista = null, usoError = '';
@@ -13881,7 +13881,7 @@ function usuariosHTML(){
 function preguntarSalir(){
   hojaAbierta = () => preguntarSalir();
   mostrarHoja(`<div class="hoja-cab"><h2>¿Quieres cerrar sesión?</h2></div>
-    <p class="peq suave">Tendrás que volver a entrar para usar Amable Life.</p>
+    <p class="peq suave">Tendrás que volver a entrar para usar Amable Calendar.</p>
     <div class="ed-bots"><button class="btn prim" onclick="abrirCuenta()">No</button><button class="btn sec" onclick="cerrarHoja(); salir()">Sí, cerrar sesión</button></div>`, '#8b5cf6');
 }
 function salir(){
@@ -13914,14 +13914,14 @@ const copiasHTML = () => {
     <p class="peq suave"><b>Copias automáticas (cada día).</b> ${nube.usuario ? 'Se guarda una copia en tu cuenta la primera vez que abres la app cada día (no a una hora fija). Si un día no la abres, ese día no hay copia. Se conservan las últimas 10 copias y la más antigua se borra sola. Si algo se pierde, pulsa «Recuperar» en el día que quieras.' : 'Entra con tu cuenta (menú → Tu cuenta) y se guardará una copia cada día.'}</p>
     ${nube.usuario ? '<div id="copias-auto">Cargando…</div>' : ''}
     <div class="bots copia-bots"><button class="btn sec" onclick="exportar()">Generar copia de seguridad</button></div>
-    <p class="peq suave copia-nota">(La copia se genera sola cada día. Con este botón guardas además un archivo tuyo, con todo Amable Life menos las imágenes adjuntas.)</p></div>`;
+    <p class="peq suave copia-nota">(La copia se genera sola cada día. Con este botón guardas además un archivo tuyo, con todo Amable Calendar menos las imágenes adjuntas.)</p></div>`;
 };
 /* Copia de seguridad y restauración (Gustavo, 3.97, como en TickTick): recuperar un archivo guardado */
 const copiaHTML = () => `<div class="cta-b"><h4 class="copia-tit">Importar una copia</h4>
   <p class="peq suave">Sirve para recuperar una copia que guardaste en un archivo. Cómo se hace:</p>
   <ol class="peq suave copia-pasos">${esApp && !appArchivos()
     ? '<li>Abre tu copia (en tu correo, Drive o notas) y copia todo el texto.</li><li>Pulsa «Importar una copia», pega el texto y pulsa «Juntar con mi cuenta».</li>'
-    : `<li>Pulsa «Importar una copia».</li><li>Elige el archivo que guardaste. Se llama <b>amable-life-copia-FECHA.json</b> (por ejemplo, amable-life-copia-${hoyK()}.json) y suele estar en Descargas. Las guardadas antes desde el navegador se llaman equilibra-copia-FECHA.json.</li><li>Confirma cuando te lo pregunte.</li>`}</ol>
+    : `<li>Pulsa «Importar una copia».</li><li>Elige el archivo que guardaste. Se llama <b>amable-calendar-copia-FECHA.json</b> (por ejemplo, amable-calendar-copia-${hoyK()}.json) y suele estar en Descargas. Las guardadas antes se llaman amable-life-copia-FECHA.json o equilibra-copia-FECHA.json, y también sirven.</li><li>Confirma cuando te lo pregunte.</li>`}</ol>
   <p class="peq suave">No se borra nada: lo de la copia se junta con lo que tienes ahora.</p>
   <div class="bots copia-bots"><button class="btn sec" onclick="esApp && !appArchivos() ? abrirPegarCopia() : $('#importar').click()">Importar una copia</button>
   <input type="file" id="importar" accept=".json,application/json" hidden onchange="importar(this)"></div></div>`;
@@ -13949,7 +13949,7 @@ function abrirEliminarCuenta(){
   const u = nube.usuario; if(!u) return;
   const pin = esCuentaPin(u);
   mostrarHoja(`<div class="hoja-cab"><h2>Eliminar cuenta</h2></div>
-    <p>Se borrará <b>para siempre</b> tu cuenta (${esc(u.email || 'tu correo')}) y todo lo tuyo en Amable Life: tareas, flor, calendario, prácticas integrales y estadísticas, en la nube y en este aparato.</p>
+    <p>Se borrará <b>para siempre</b> tu cuenta (${esc(u.email || 'tu correo')}) y todo lo tuyo en Amable Calendar: tareas, flor, calendario, prácticas integrales y estadísticas, en la nube y en este aparato.</p>
     <p class="peq suave">También se borran las copias automáticas. Antes, si quieres, guarda una copia en el menú → Copias.</p>
     <p class="peq suave">Los números que compartiste con Grow Panel se borran desde Grow Panel → Ajustes → Tus datos.</p>
     ${pin ? '<input type="password" id="del-pin" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="Tu PIN, para confirmar que eres tú">' : `<p class="peq suave">${esApp ? 'Si hace mucho que entraste, puede que te pida cerrar sesión y volver a entrar antes.' : 'Te pediremos entrar otra vez con Google para confirmar que eres tú.'}</p>`}
@@ -13992,7 +13992,7 @@ async function eliminarCuenta(){
   // 7.44: también las imágenes adjuntas guardadas en este aparato
   try{ if(adjDB) (await adjDB).close(); adjDB = null; indexedDB.deleteDatabase('equilibra-adj'); }catch(e){}
   try{ Object.keys(localStorage).filter(k => k.startsWith('equilibra.') || k === CLAVE).forEach(k => localStorage.removeItem(k)); sessionStorage.clear(); }catch(e){}
-  mostrarHoja(`<div class="hoja-cab"><h2>Cuenta eliminada</h2></div><p>Tu cuenta y tus datos se han borrado. Gracias por haber usado Amable Life.</p>
+  mostrarHoja(`<div class="hoja-cab"><h2>Cuenta eliminada</h2></div><p>Tu cuenta y tus datos se han borrado. Gracias por haber usado Amable Calendar.</p>
     <div class="bots"><button class="btn prim ancho" onclick="location.reload()">Volver al inicio</button></div>`, '#8b5cf6');
 }
 
@@ -14022,7 +14022,7 @@ async function elegirUnion(uidAntes){
     mostrarHoja(`<div id="hoja-union"><h3 style="margin:0 0 8px">Este aparato tenía datos guardados</h3>
       <p class="peq" style="margin:0 0 14px">Aquí hay tareas o calendario de antes de entrar, y tu cuenta ya tiene los suyos. ¿Qué quieres hacer?</p>
       <button class="btn prim ancho" onclick="unionElegir(true)">Usar lo de mi cuenta</button>
-      <p class="peq suave" style="margin:6px 2px 14px">Recomendado si ya usas Amable Life en otro aparato: así no vuelve nada que hayas borrado o cambiado allí. Lo de este aparato se guarda aparte por si acaso.</p>
+      <p class="peq suave" style="margin:6px 2px 14px">Recomendado si ya usas Amable Calendar en otro aparato: así no vuelve nada que hayas borrado o cambiado allí. Lo de este aparato se guarda aparte por si acaso.</p>
       <button class="btn sec ancho" onclick="unionElegir(false)">Juntar lo de este aparato con mi cuenta</button>
       <p class="peq suave" style="margin:6px 2px 0">Lo que solo esté en este aparato se añade a tu cuenta.</p></div>`, 'var(--oro)');
   });
@@ -14058,8 +14058,8 @@ function vCuenta(){
   if(nube.usuario) return `${volverCuenta()}<section class="tarjeta ajustes"><h3>Tu cuenta</h3>${cuentaHTML()}</section>`;
   const campoPin = (id, ph, auto) => `<input type="password" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${auto}" placeholder="${ph}" class="pin">`;
   let h = `${volverCuenta()}
-    <h2 style="margin-top:6px">${cuentaAlInicio ? 'Bienvenido a Amable Life' : 'Tu cuenta'}</h2>
-    <p class="suave peq" style="margin:4px 0 0">${cuentaAlInicio ? 'Para usar Amable Life, entra en tu cuenta o crea una. Así tus tareas y tu calendario se guardan en la nube y los ves igual en el móvil y en el ordenador.' : 'Con una cuenta tus acciones se guardan en la nube y las ves en todos tus dispositivos.'}</p>
+    <h2 style="margin-top:6px">${cuentaAlInicio ? 'Bienvenido a Amable Calendar' : 'Tu cuenta'}</h2>
+    <p class="suave peq" style="margin:4px 0 0">${cuentaAlInicio ? 'Para usar Amable Calendar, entra en tu cuenta o crea una. Así tus tareas y tu calendario se guardan en la nube y los ves igual en el móvil y en el ordenador.' : 'Con una cuenta tus acciones se guardan en la nube y las ves en todos tus dispositivos.'}</p>
     <button class="btn google ancho" style="margin-top:16px" onclick="entrar()">${ICO_GOOGLE}Entrar con Google</button><p class="separador"><span>o con tu email</span></p>`;
   if(cuentaModo === 'crear'){
     h += `<div class="formulario">
@@ -14186,7 +14186,7 @@ async function buscarActualizacion(manual){
 }
 /* Ajustes ordenados: una fila por tema; al tocarla se despliega (solo una abierta a la vez) */
 let ajAbierto = null;
-/* ---------- Suscripción: Amable Life Premium (Gustavo, 3.90; parecida a la de TickTick) ----------
+/* ---------- Suscripción: Amable Calendar Premium (Gustavo, 3.90; parecida a la de TickTick) ----------
    Siguiendo la guía de cobro de Práctica Integral: lo esencial gratis para siempre, precio claro con IVA, sin trucos,
    y primero usuarios, luego cobro. Por eso de momento solo explica lo que incluirá y no cobra nada. */
 const PREMIUM_PRECIO = '25 €';   // al año, IVA incluido (Gustavo)
@@ -14206,9 +14206,9 @@ function vPremium(){
   return `<div class="prem">
     <div class="est-cab prem-cab"><button class="link est-volver" onclick="abrirMenu()">${ICO_IZQ.replace('width="24" height="24"', 'width="18" height="18"')} Menú</button><h2 class="est-tit"><span class="aj-tit-ico">${ICO_PREMIUM}</span>Suscripción</h2></div>
     <div class="prem-hero"><div class="prem-logo"><svg viewBox="-100 -100 200 200" width="76" height="76" aria-hidden="true">${logoInterior().replace(/\b(lc|lsem)\b/g, '$1P')}</svg><span class="prem-corona">${ICO_PREMIUM}</span></div>
-      <div><h2>Amable Life Pro</h2><p>${nom ? esc(nom) + ', de' : 'De'} momento tienes <b>todo gratis</b>: eres de las primeras personas en usar Amable Life.</p></div></div>
+      <div><h2>Amable Calendar Pro</h2><p>${nom ? esc(nom) + ', de' : 'De'} momento tienes <b>todo gratis</b>: eres de las primeras personas en usar Amable Calendar.</p></div></div>
     <div class="prem-precio"><div><b>${PREMIUM_PRECIO}</b><span> al año</span><small>IVA incluido · unos 2 € al mes · cancelas cuando quieras</small></div><span class="prem-chip">Aún no se cobra</span></div>
-    <section class="prem-sec"><h3>Siempre gratis</h3><p class="prem-p">Lo esencial de Amable Life es tuyo para siempre, sin tarjeta.</p>
+    <section class="prem-sec"><h3>Siempre gratis</h3><p class="prem-p">Lo esencial de Amable Calendar es tuyo para siempre, sin tarjeta.</p>
       <ul class="prem-ok">${PREMIUM_GRATIS.map(t => `<li>${svgT('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 18)}${t}</li>`).join('')}</ul></section>
     <section class="prem-sec"><h3>Con Pro, además</h3>
       <div class="prem-lista">${PREMIUM_EXTRAS.map(([c, ic, t, d]) => `<div class="prem-f"><span class="prem-ic" style="--c:${c}">${ic}</span><div><b>${t}</b><p>${d}</p></div></div>`).join('')}</div></section>
@@ -14404,7 +14404,7 @@ function estResumen(){
   const card = (tab, tit, color, num, txt, sub, gr) => `<section class="ec ec-res" onclick="estTab = '${tab}'; render(); window.scrollTo(0, 0)" role="button" tabindex="0">
     <div class="ec-cab"><h3><i class="ec-pt" style="background:${color}"></i>${tit}</h3><span class="ec-mas">Ver más ›</span></div>
     <div class="ec-num"><b>${num}</b><span>${txt}</span></div>${sub ? `<p class="ec-sub2">${sub}</p>` : ''}${gr}</section>`;
-  return `<div class="et-fila et-tot">${estTile(total, 'tareas completadas en total')}${estTile(hs.length, hs.length === 1 ? 'práctica integral activa' : 'prácticas integrales activas')}${estTile(diasUso, diasUso === 1 ? 'día con Amable Life' : 'días con Amable Life')}</div>
+  return `<div class="et-fila et-tot">${estTile(total, 'tareas completadas en total')}${estTile(hs.length, hs.length === 1 ? 'práctica integral activa' : 'prácticas integrales activas')}${estTile(diasUso, diasUso === 1 ? 'día con Amable Calendar' : 'días con Amable Calendar')}</div>
     ${estCalorHTML()}
     <p class="est-per-txt">Resumen de <b>${estPer === 'dia' ? 'hoy' : estP().txt.replace('en ', 'los últimos ').replace('los últimos 12 meses', 'los últimos 12 meses')}</b></p>
     <div class="ec-grid ec-grid3">
@@ -15645,7 +15645,7 @@ function agregarWidget(cual){
     <p>${T('Para añadir el widget a tu pantalla de inicio:', 'To add the widget to your home screen:')}</p>
     <ol class="widget-aj-pasos">
       <li>${T('Mantén pulsado un hueco libre de la pantalla de inicio.', 'Touch and hold an empty spot on your home screen.')}</li>
-      <li>${T('Toca Widgets y busca Amable Life.', 'Tap Widgets and look for Amable Life.')}</li>
+      <li>${T('Toca Widgets y busca Amable Calendar.', 'Tap Widgets and look for Amable Calendar.')}</li>
       <li>${T('Elige Hoy, Próximas acciones o Mini y arrástralo.', 'Choose Today, Next actions or Mini and drag it in.')}</li>
     </ol>
     <div class="ed-bots"><button class="btn prim" onclick="cerrarHoja()">${T('Entendido', 'Got it')}</button></div>`, '#8b5cf6');
@@ -15680,12 +15680,12 @@ function vAjustes(){
         <div class="ver-fila"><span>App del móvil</span><b>${mia ? 'app ' + esc(mia) : '—'}</b></div>
         ${vieja ? `<div class="ver-fila"><span>App más nueva</span><b>app ${APK_ULTIMA}</b></div>` : ''}
         ${estadoApp}
-        <p class="peq suave" id="ver-estado" style="margin:8px 0 0">La web se pone al día sola al abrir Amable Life. Si quieres, búscalo ahora.</p>
+        <p class="peq suave" id="ver-estado" style="margin:8px 0 0">La web se pone al día sola al abrir Amable Calendar. Si quieres, búscalo ahora.</p>
         <div class="bots"><button class="btn sec ancho" onclick="buscarActualizacion(true)"><span class="bt-ico">${svgT('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4.5V11h-6.5"/>', 20)}</span>${T('Buscar actualizaciones', 'Check for updates')}</button>
-        ${vieja ? `<a class="btn prim ancho" href="${APK}" download="Amable Life.apk">${icoBaja}${T('Descargar la app ', 'Download app ')}${APK_ULTIMA}</a>` : ''}</div>
-        ${!mia && enAndroidWeb() ? `<p class="suave" style="margin-top:12px">Instala la app de Android para que suene la música al abrir y cuente tus pasos.</p>${pasosInstalar}<div class="bots"><a class="btn prim" href="${APK}" download="Amable Life.apk">${icoBaja}Descargar Amable Life ${APK_ULTIMA}</a></div>` : ''}`;
+        ${vieja ? `<a class="btn prim ancho" href="${APK}" download="Amable Calendar.apk">${icoBaja}${T('Descargar la app ', 'Download app ')}${APK_ULTIMA}</a>` : ''}</div>
+        ${!mia && enAndroidWeb() ? `<p class="suave" style="margin-top:12px">Instala la app de Android para que suene la música al abrir y cuente tus pasos.</p>${pasosInstalar}<div class="bots"><a class="btn prim" href="${APK}" download="Amable Calendar.apk">${icoBaja}Descargar Amable Calendar ${APK_ULTIMA}</a></div>` : ''}`;
       }},
-    {k: 'premium', ico: ICO_PREMIUM, t: T('Suscripción', 'Subscription'), sub: T('Amable Life Pro · 25 €/año · de momento, todo gratis', 'Amable Life Pro · €25/year · free for now'), html: () => ''},
+    {k: 'premium', ico: ICO_PREMIUM, t: T('Suscripción', 'Subscription'), sub: T('Amable Calendar Pro · 25 €/año · de momento, todo gratis', 'Amable Calendar Pro · €25/year · free for now'), html: () => ''},
     {k: 'estad', ico: ICO_ESTAD, t: T('Estadísticas', 'Statistics'), sub: T('Tus tareas, tu Focus y tus prácticas integrales, con gráficas', 'Your tasks, Focus and integral practices, with charts'), html: () => ''},
     {k: 'fecha', ico: ICO_RELOJ.replace('width="12" height="12"', 'width="24" height="24"'), t: T('Fecha y hora', 'Date and time'),
       sub: `${fPref.h12 ? T('12 horas', '12-hour') : T('24 horas', '24-hour')} · ${T('la semana empieza el', 'week starts on')} ${fPref.dom ? T('domingo', 'Sunday') : T('lunes', 'Monday')}${fPref.cal ? ' · ' + (CAL_EXTRA.find(c => c[0] === fPref.cal) || ['', ''])[1].toLowerCase() : ''}`,
@@ -15778,7 +15778,7 @@ const icsFecha = k => k.replace(/-/g, '');
 const icsHora = (k, m) => icsFecha(k) + 'T' + String(Math.floor(m / 60)).padStart(2, '0') + String(m % 60).padStart(2, '0') + '00';
 const icsPlegar = l => { const o = []; let x = l; while(x.length > 74){ o.push(x.slice(0, 74)); x = ' ' + x.slice(74); } o.push(x); return o.join('\r\n'); };
 function calICS(){
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Practica Integral//Amable Life//ES', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Amable Life'];
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Practica Integral//Amable Calendar//ES', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Amable Calendar'];
   const sello = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   AG_().eventos.forEach(e => {
     const dia = e.dia || hoyK(), ini = e.ini || 0, fin = e.fin != null ? e.fin : Math.min(ini + 60, 1439);
@@ -15816,8 +15816,8 @@ function calCSV(){
 }
 function calExportar(tipo){
   const fecha = hoyK();
-  const ok = tipo === 'ics' ? bajarArchivo(calICS(), `amable-life-calendario-${fecha}.ics`, 'text/calendar;charset=utf-8')
-    : bajarArchivo(calCSV(), `amable-life-calendario-${fecha}.csv`, 'text/csv;charset=utf-8');
+  const ok = tipo === 'ics' ? bajarArchivo(calICS(), `amable-calendar-${fecha}.ics`, 'text/calendar;charset=utf-8')
+    : bajarArchivo(calCSV(), `amable-calendar-${fecha}.csv`, 'text/csv;charset=utf-8');
   aviso(ok ? 'Archivo descargado: lo tienes en Descargas' : 'No se ha podido guardar el archivo en este teléfono', 5000);
 }
 /* Importar: se lee el archivo, se enseña cuánto hay y se elige si desde hace un mes o todo */
@@ -16085,7 +16085,7 @@ function copiarTexto(txt){
   });
 }
 function exportar(){
-  if(appArchivos() && bajarArchivo(JSON.stringify(D, null, 2), `amable-life-copia-${hoyK()}.json`, 'application/json')){
+  if(appArchivos() && bajarArchivo(JSON.stringify(D, null, 2), `amable-calendar-copia-${hoyK()}.json`, 'application/json')){
     aviso('Copia guardada: la tienes en Descargas', 5000); return;
   }
   if(esApp){
@@ -16097,7 +16097,7 @@ function exportar(){
   const blob = new Blob([JSON.stringify(D, null, 2)], {type:'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `amable-life-copia-${hoyK()}.json`;
+  a.download = `amable-calendar-copia-${hoyK()}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -16109,7 +16109,7 @@ function importarTexto(texto){
     if(!confirm(`La copia tiene en el calendario: ${cuentaCal(nd.agenda.eventos) || 'nada'}; en Áreas: ${nd.acciones.length} tareas. ¿Juntarla con lo que tienes ahora? No se borra nada.`)) return;
     D = fusionar(D, nd);   // 7.34: se junta; si algo está en los dos sitios, queda lo cambiado más tarde
     guardar(); cerrarHoja(); aviso('Copia recuperada ✓'); ir('inicio');
-  }catch(e){ aviso('Ese texto no es una copia de Amable Life'); }
+  }catch(e){ aviso('Ese texto no es una copia de Amable Calendar'); }
 }
 function importar(inp){
   const f = inp.files && inp.files[0]; if(!f) return;
@@ -16127,7 +16127,7 @@ function abrirPegarCopia(){
 }
 function borrarTodo(){
   if(!confirm('¿Borrar todas tus acciones y tu flor? No se puede deshacer.')) return;
-  if(!confirm('¿Seguro? Se borrará todo Amable Life' + (nube.usuario ? ', también en la nube.' : ' en este dispositivo.'))) return;
+  if(!confirm('¿Seguro? Se borrará todo Amable Calendar' + (nube.usuario ? ', también en la nube.' : ' en este dispositivo.'))) return;
   const ids = [...D.acciones.map(a => a.id), ...D.revisiones.map(r => r.id)];
   try{ localStorage.removeItem(PAPELERA_KEY); }catch(e){}
   D = vacio(); D.borradas = ids; guardar(); aviso('Datos borrados'); ir('inicio');
@@ -16376,6 +16376,6 @@ addEventListener('growpanel-listo', enviarResumen);
   setTimeout(pintarNotas, 1200);
 })();
 </script>
-<script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="equilibra" data-nombre="Amable Life" defer></script>
+<script src="https://gcalabro12.github.io/Grow-Panel/grow-panel-boton.js" data-app="equilibra" data-nombre="Amable Calendar" defer></script>
 </body>
 </html>

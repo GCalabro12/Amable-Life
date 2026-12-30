@@ -34,7 +34,7 @@
     </queries>
 
     <application
-        android:label="Amable Life"
+        android:label="Amable Calendar"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="true"

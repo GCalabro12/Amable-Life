@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_hoy_nombre">Today · Amable Life</string>
+    <string name="widget_hoy_nombre">Today · Amable Calendar</string>
     <string name="widget_hoy_desc">Your tasks and practices for the day. When you are in Focus it shows the activity, countdown, phase bar and phrase.</string>
-    <string name="widget_lista_nombre">Next actions · Amable Life</string>
+    <string name="widget_lista_nombre">Next actions · Amable Calendar</string>
     <string name="widget_lista_desc">Your pending next-actions list in a 3×3 size, with a checkbox to mark items done.</string>
-    <string name="widget_lista_mini_nombre">Next actions mini · Amable Life</string>
+    <string name="widget_lista_mini_nombre">Next actions mini · Amable Calendar</string>
     <string name="widget_lista_mini_desc">Your next-actions list in a compact 3-wide × 2-high size, with a checkbox to mark items done.</string>
 </resources>
