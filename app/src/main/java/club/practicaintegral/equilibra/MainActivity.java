@@ -63,13 +63,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * App Android de Equilibra: muestra la web de siempre (https://gcalabro12.github.io/Equilibra/)
+ * App Android de Amable Calendar: muestra la web (https://amablecalendar.practicaintegral.com/)
  * con una diferencia importante: la música de inicio suena sola al abrir (sin tener que tocar la pantalla).
  * La web sabe que está dentro de la app porque existe window.AndroidEquilibra.
  */
 public class MainActivity extends Activity {
-    private static final String WEB = "https://gcalabro12.github.io/Amable-Life/";   // 2.43: el repositorio pasa de Equilibra a Amable-Life
-    private static final String HOST = "gcalabro12.github.io";
+    private static final String WEB = "https://amablecalendar.practicaintegral.com/";   // dominio propio desde la 2.74
+    private static final String HOST = "amablecalendar.practicaintegral.com";
     private static final int REQ_DICTAR = 42;
     private static final int REQ_MIC = 4;
     private static final int REQ_ARCHIVO = 43;
