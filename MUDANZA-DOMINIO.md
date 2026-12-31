@@ -1,4 +1,4 @@
-# Mudanza de Amable Calendar a `amablecalendar.practicaintegral.com`
+# Mudanza de Amable Calendar a `amable-calendar.practicaintegral.com`
 
 Estado: **preparada en ramas, SIN publicar**. La web publicada sigue siendo `https://gcalabro12.github.io/Amable-Life/` (v11.83) y la app 2.73.
 
@@ -8,7 +8,7 @@ Estado: **preparada en ramas, SIN publicar**. La web publicada sigue siendo `htt
 
 ## Por qué se hace
 
-Para que la dirección visible sea la propia marca (`amablecalendar.practicaintegral.com`) en vez de `gcalabro12.github.io/Amable-Life/`. No hace falta comprar ningún dominio: es un subdominio de `practicaintegral.com`, que ya está en IONOS. El repositorio seguirá llamándose `Amable-Life` y el `package` Android no cambia.
+Para que la dirección visible sea la propia marca (`amable-calendar.practicaintegral.com`) en vez de `gcalabro12.github.io/Amable-Life/`. No hace falta comprar ningún dominio: es un subdominio de `practicaintegral.com`, que ya está en IONOS. El repositorio seguirá llamándose `Amable-Life` y el `package` Android no cambia.
 
 ## Lo que hay que hacer fuera del código (bloqueantes)
 
@@ -19,25 +19,25 @@ Para que la dirección visible sea la propia marca (`amablecalendar.practicainte
      - TTL: el de por defecto.
    - Comprobar que resuelve:
      ```powershell
-     Resolve-DnsName amablecalendar.practicaintegral.com -Type CNAME
+     Resolve-DnsName amable-calendar.practicaintegral.com -Type CNAME
      ```
    - No crear un registro A para `amablecalendar`.
 
 2. **Firebase Authentication** (proyecto `equilibra-6aff8`):
    - Consola de Firebase → Authentication → Settings → Authorized domains.
-   - Añadir `amablecalendar.practicaintegral.com`.
+   - Añadir `amable-calendar.practicaintegral.com`.
    - Mantener `gcalabro12.github.io` mientras dure la transición.
    - Sin esto, el entrar con Google puede dar `auth/unauthorized-domain`.
    - Si en Google Cloud la API key del proyecto tiene restricción de referrers, añadir también el dominio nuevo.
 
 3. **Worker de correo `amable-life-correo`** (Cloudflare):
    - Hoy su CORS solo permite `https://gcalabro12.github.io` (comprobado con OPTIONS). Desde el dominio nuevo, programar o borrar recordatorios por correo fallará por CORS.
-   - En su código, añadir `https://amablecalendar.practicaintegral.com` a la lista de orígenes permitidos (mantener el antiguo durante la transición).
-   - En los enlaces de los correos, cambiar la base `https://gcalabro12.github.io/Amable-Life/` por `https://amablecalendar.practicaintegral.com/` (los botones «Abrir en Amable Calendar» llevan `#ev=…&k=…`).
+   - En su código, añadir `https://amable-calendar.practicaintegral.com` a la lista de orígenes permitidos (mantener el antiguo durante la transición).
+   - En los enlaces de los correos, cambiar la base `https://gcalabro12.github.io/Amable-Life/` por `https://amable-calendar.practicaintegral.com/` (los botones «Abrir en Amable Calendar» llevan `#ev=…&k=…`).
    - Redesplegar y comprobar:
      ```powershell
      Invoke-WebRequest -Uri 'https://amable-life-correo.proud-hill-016b.workers.dev/ajustes' -Method Options `
-       -Headers @{ Origin='https://amablecalendar.practicaintegral.com'; 'Access-Control-Request-Method'='GET'; 'Access-Control-Request-Headers'='authorization,content-type' } -UseBasicParsing
+       -Headers @{ Origin='https://amable-calendar.practicaintegral.com'; 'Access-Control-Request-Method'='GET'; 'Access-Control-Request-Headers'='authorization,content-type' } -UseBasicParsing
      # Debe devolver Access-Control-Allow-Origin con el dominio nuevo
      ```
    - El Worker no está en los repositorios que maneja este workspace; hay que editarlo en Cloudflare o en la copia donde esté.
@@ -45,7 +45,7 @@ Para que la dirección visible sea la propia marca (`amablecalendar.practicainte
 ## Compilación y publicación (cuando 1–3 estén listos)
 
 1. **Amable Calendar**: fusionar `mudanza-dominio` en `main` (incluye `CNAME` y el service worker nuevo).
-   - En GitHub → Settings → Pages del repo `Amable-Life`, poner como Custom domain `amablecalendar.practicaintegral.com` (si no lo toma del `CNAME`) y activar Enforce HTTPS. GitHub emite el certificado.
+   - En GitHub → Settings → Pages del repo `Amable-Life`, poner como Custom domain `amable-calendar.practicaintegral.com` (si no lo toma del `CNAME`) y activar Enforce HTTPS. GitHub emite el certificado.
    - El push con cambios en `app/**` y `VERSION` lanza la compilación del **APK 2.74**, que ya carga el dominio nuevo.
    - Cuando termine: descargar el APK, verificar versión 2.74 y que el APK alojado sea el nuevo, actualizar `Amable-Life.apk` en la raíz y subir `APK_ULTIMA` a `2.74` (con su commit de web, p. ej. v11.85).
 2. **Grow Panel**: fusionar `dominio-amablecalendar` y publicar v2.74.
@@ -66,9 +66,9 @@ Para que la dirección visible sea la propia marca (`amablecalendar.practicainte
 
 ## Verificación después de publicar
 
-- [ ] `https://amablecalendar.practicaintegral.com/` carga con HTTPS válido, título «Amable Calendar» y sin errores en consola.
+- [ ] `https://amable-calendar.practicaintegral.com/` carga con HTTPS válido, título «Amable Calendar» y sin errores en consola.
 - [ ] `https://gcalabro12.github.io/Amable-Life/` redirige al dominio nuevo.
-- [ ] Service worker en la raíz (`scope` = `https://amablecalendar.practicaintegral.com/`); recarga sin conexión.
+- [ ] Service worker en la raíz (`scope` = `https://amable-calendar.practicaintegral.com/`); recarga sin conexión.
 - [ ] Entrar con Google en el dominio nuevo y comprobar que aparecen los datos de la cuenta; cerrar sesión y volver a entrar.
 - [ ] Abrir Amable Calendar desde Grow Panel: se ve la barra de volver, la tarjeta y el registro diario; comprobar la unión (código) y que la clave llega.
 - [ ] En Grow Panel, el icono de Amable Calendar carga desde el dominio nuevo y el enlace «Abrir Amable Calendar» va al dominio nuevo; la tarjeta no usa la URL vieja guardada en el navegador.
@@ -86,5 +86,5 @@ Para que la dirección visible sea la propia marca (`amablecalendar.practicainte
 
 ## Pruebas ya hechas en local
 
-- Rama `mudanza-dominio` servida en `http://amablecalendar.practicaintegral.com:8102/` con Chrome y el dominio mapeado a localhost: la página carga en un origen seguro simulado, con título y `canonical` correctos; el service worker se registra con `scope` en la raíz; caché `equilibra-v11.84` con 15 recursos; recarga sin conexión muestra la app. Para esta prueba local se permitió temporalmente el registro del service worker en ese host por HTTP; en producción se registra por ser HTTPS. El cambio temporal no está en la rama.
+- Rama `mudanza-dominio` servida en `http://amable-calendar.practicaintegral.com:8102/` con Chrome y el dominio mapeado a localhost: la página carga en un origen seguro simulado, con título y `canonical` correctos; el service worker se registra con `scope` en la raíz; caché `equilibra-v11.84` con 15 recursos; recarga sin conexión muestra la app. Para esta prueba local se permitió temporalmente el registro del service worker en ese host por HTTP; en producción se registra por ser HTTPS. El cambio temporal no está en la rama.
 - No probado aún: DNS real, HTTPS de GitHub Pages, login con Google en el dominio nuevo, Worker de correo, unión con Grow Panel y APK 2.74 (se compila al publicar).

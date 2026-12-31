@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   // En el dominio propio la app está en la raíz; en GitHub Pages, bajo /Amable-Life/. El service worker solo
   // controla su ámbito, así que atiende las peticiones de esta app y deja a la red lo que no sea suyo.
-  const dominioPropio = location.hostname === 'amablecalendar.practicaintegral.com';
+  const dominioPropio = location.hostname === 'amable-calendar.practicaintegral.com';
   if(!dominioPropio && !url.pathname.startsWith('/Amable-Life/')) return;   // 4.17: antes /Equilibra/
   if(e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('.apk') || url.pathname.endsWith('.mp4') || url.searchParams.has('v')) return;
   // 5.29 (receta de Amable Sleep): todo primero de la red, preguntando al servidor (GitHub Pages guarda 10 minutos); sin red, la copia guardada
