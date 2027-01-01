@@ -1,5 +1,36 @@
-# Mudanza de Amable Calendar a `amable-calendar.practicaintegral.com`
+# Mudanzas de Amable Calendar
 
+## Mudanza actual: `calendar.amableapp.com` (1-1-2027)
+
+Estado: **Fase 1 en curso**. La web publicada sigue en `https://amable-calendar.practicaintegral.com/` (v11.88) y la app Android en la 2.76. El cambio de dominio (CNAME, web 11.89 y app 2.77) está preparado en la rama `mudanza-amableapp` de este repositorio y **no se publica hasta que Gustavo diga «adelante»**.
+
+### Fase 1 — hecho
+
+- **Android 2.76**: publicada en `app-54` (versionCode 54, etiqueta Amable Calendar, mismo package). Sigue cargando `https://amable-calendar.practicaintegral.com/` y acepta como propios `amable-calendar.practicaintegral.com` y `calendar.amableapp.com` en `HOSTS`/`esHostPropio` (la única comprobación de host de la app es la navegación; permisos y puente no comprueban host). Se comprobó que el DEX lleva los dos hosts y no la variante sin guion. La web 11.88 ofrece la 2.76; simulando un Android 2.75 contra la web publicada, `versionApp()`=2.75, `appVieja()`=true, `APK_ULTIMA`=2.76 y el enlace de descarga apunta al APK 2.76 de la raíz. **No probado en un móvil físico**: el aviso de actualización y la instalación encima de la 2.75 quedan por confirmar en el teléfono.
+- **Google Cloud / clave de API**: comprobado con `Referer` actual, nuevo y un dominio ajeno en Identity Toolkit: los tres devuelven `INVALID_LOGIN_CREDENTIALS` (400), así que la clave no bloquea por sitio web; no hay que tocar restricciones.
+- **Otros Workers/APIs**: `grow-panel-api` responde `Access-Control-Allow-Origin: *`; `metas-amables-api` y su alternativa en Deno responden igual al origen actual y al nuevo (sin diferencia de CORS); las APIs externas (Open-Meteo, BigDataCloud, met.no, Nager) permiten el origen nuevo.
+- **Ramas preparadas (sin publicar)**:
+  - `mudanza-amableapp` en este repo: CNAME `calendar.amableapp.com`, `canonical`, README, service worker en la raíz (y sin interceptar en la dirección antigua, para que el 301 de IONOS no dé ERR_FAILED), aviso en Inicio mientras no haya sesión («Hemos cambiado de dirección…», con Entrar y cerrar), Android 2.77 con `WEB` y `sin-conexion.html` a la dirección nueva y ambos hosts aceptados, web 11.89. Probado en dominio simulado: carga, service worker en la raíz con caché `equilibra-v11.89`, 15 recursos, sin conexión y aviso de entrada. **No fusionada**.
+  - `mudanza-amableapp` en Grow-Panel (v2.75): `apps.json` URL e icono nuevos, `urls_viejas` con la dirección anterior, `LIFE_URL` nueva, `CUENTA-AMABLE.md`. **No fusionada**; coordinar con Gustavo antes de publicar porque Grow Panel lo lleva otro chat.
+- **Pendiente de Fase 1 (requiere la ventana de Chrome de Práctica Integral)**: añadir `calendar.amableapp.com` a Firebase Auth → Dominios autorizados; añadir `https://calendar.amableapp.com` a `ORIGENES` del Worker `amable-life-correo` (sin cambiar todavía `APP_URL`); pedir a GitHub el TXT de verificación de `amableapp.com` en `github.com/settings/pages` y dárselo a Gustavo.
+
+### Fase 2 — cuando Gustavo diga «adelante»
+
+1. Gustavo: exportar copia (Ajustes → Tus datos) y abrir la app con conexión para sincronizar.
+2. IONOS (Gustavo o Claude Code): quitar la redirección provisional de `calendar.amableapp.com`; crear CNAME `calendar` → `gcalabro12.github.io`; desactivar A/AAAA/MX/TXT de `calendar` que choquen; no tocar @ ni meta. Después, quitar el CNAME `amable-calendar` de `practicaintegral.com` y crear una redirección permanente 301 con SSL a `https://calendar.amableapp.com/`.
+3. GitHub: fusionar `mudanza-amableapp` (CNAME nuevo) y comprobar el dominio en Settings → Pages; esperar certificado y activar Enforce HTTPS.
+4. Worker de correo: cambiar `APP_URL`, icono y enlaces a la dirección nueva; mantener los orígenes permitidos anteriores.
+5. Android 2.77: compilar (el push de la rama a main lanza el workflow), verificar el DEX (`calendar.amableapp.com` en `WEB`; ambos hosts en `HOSTS`), actualizar el APK alojado y `APK_ULTIMA`, y publicar la web 11.90 que ofrece la 2.77.
+6. Grow Panel: fusionar `mudanza-amableapp` (v2.75) coordinando con el chat que lo lleva.
+7. Pruebas antes de cerrar: nueva dirección con HTTPS y sin errores; las dos antiguas (con https) llevan a la nueva; enlace de correo con `#ev=…&k=…`; entrar con Google y con correo + PIN; programar/recibir/cancelar recordatorio; actualizar desde 2.75 sin salto al navegador; Google, alarmas y widgets; abrir desde Grow Panel; sin conexión tras la primera visita. Lo que no se pueda probar se dirá; no se marcará como hecho.
+
+### Vuelta atrás
+
+Restaurar el CNAME anterior en el repositorio (`amable-calendar.practicaintegral.com`) y el CNAME `amable-calendar` → `gcalabro12.github.io` en IONOS. Los datos de la nube no se tocan. El Worker de correo puede mantener los orígenes nuevos y antiguos.
+
+---
+
+## Mudanza anterior: `amable-calendar.practicaintegral.com` (31-12-2026)
 Estado: **publicada el 31-12-2026**. La web está en `https://amable-calendar.practicaintegral.com/` (v11.87), la app Android en la 2.75 y Grow Panel en la 2.74. La dirección antigua `https://gcalabro12.github.io/Amable-Life/` redirige (301) a la nueva. Amable Flow sigue en v4.74 sin cambios.
 
 - Rama de este repositorio (`Equilibra-Android`): `mudanza-dominio`, fusionada en `main` (commits `3dabbdd`, `47f5fc9`, `6558f5e` y los commits de web 11.86–11.87 que corrigen Android y ofrecen la app 2.75). Contiene `CNAME`, service worker válido en la raíz del dominio, URL nueva en Android, `sin-conexion.html`, `canonical` y README.
