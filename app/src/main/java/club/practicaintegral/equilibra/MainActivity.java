@@ -63,12 +63,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * App Android de Amable Calendar: muestra la web (https://amable-calendar.practicaintegral.com/)
+ * App Android de Amable Calendar: muestra la web (https://calendar.amableapp.com/)
  * con una diferencia importante: la música de inicio suena sola al abrir (sin tener que tocar la pantalla).
  * La web sabe que está dentro de la app porque existe window.AndroidEquilibra.
  */
 public class MainActivity extends Activity {
-    private static final String WEB = "https://amable-calendar.practicaintegral.com/";   // dirección actual; la 2.77 pasará a calendar.amableapp.com
+    private static final String WEB = "https://calendar.amableapp.com/";   // 2.77: dirección definitiva
     /* 2.76: la app acepta como propios los dos dominios de Amable Calendar. Así, cuando la web pase a
        calendar.amableapp.com, esta versión seguirá dentro de la app aunque la dirección antigua redirija. */
     private static final String[] HOSTS = {"amable-calendar.practicaintegral.com", "calendar.amableapp.com"};
