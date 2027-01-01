@@ -68,8 +68,15 @@ import java.util.List;
  * La web sabe que está dentro de la app porque existe window.AndroidEquilibra.
  */
 public class MainActivity extends Activity {
-    private static final String WEB = "https://amable-calendar.practicaintegral.com/";   // dominio propio con guion (2.75; la 2.74 lo llevaba sin guion)
-    private static final String HOST = "amable-calendar.practicaintegral.com";
+    private static final String WEB = "https://amable-calendar.practicaintegral.com/";   // dirección actual; la 2.77 pasará a calendar.amableapp.com
+    /* 2.76: la app acepta como propios los dos dominios de Amable Calendar. Así, cuando la web pase a
+       calendar.amableapp.com, esta versión seguirá dentro de la app aunque la dirección antigua redirija. */
+    private static final String[] HOSTS = {"amable-calendar.practicaintegral.com", "calendar.amableapp.com"};
+    private static boolean esHostPropio(String host){
+        if (host == null) return false;
+        for (String h : HOSTS) if (h.equalsIgnoreCase(host)) return true;
+        return false;
+    }
     private static final int REQ_DICTAR = 42;
     private static final int REQ_MIC = 4;
     private static final int REQ_ARCHIVO = 43;
@@ -209,7 +216,7 @@ public class MainActivity extends Activity {
                 Uri u = req.getUrl();
                 // Versión nueva de la app: se descarga aquí mismo (los navegadores se quedaban trabados al 100 %)
                 if (u.getPath() != null && u.getPath().endsWith(".apk")) { descargarApk(u); return true; }
-                if (HOST.equals(u.getHost()) || "file".equals(u.getScheme())) return false;
+                if (esHostPropio(u.getHost()) || "file".equals(u.getScheme())) return false;
                 // Inicio de sesión de Firebase: se queda dentro; el resto de enlaces se abren fuera
                 if (u.getHost() != null && u.getHost().endsWith("firebaseapp.com")) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (RuntimeException ignored) {}
