@@ -140,7 +140,11 @@ button.chip.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 32%,
 .regla small{display:block;font-weight:600;color:var(--suave);font-size:12px;margin-top:2px}
 .campo-accion input{margin-top:8px}
 .aviso-semana{border-color:#6b4a1f;background:linear-gradient(135deg,#3a2a17,#2a1f3f)}
-.aviso-mudanza{margin:10px 0 6px;padding:12px 14px;border-radius:14px;border:1px solid #8a5a20;background:linear-gradient(135deg,#3a2a17,#2a1f3f);color:var(--tinta);font-weight:700;font-size:14.5px;line-height:1.4}
+.aviso-mudanza{display:flex;align-items:center;gap:10px;margin:10px 0 6px;padding:12px 14px;border-radius:14px;border:1px solid #8a5a20;background:linear-gradient(135deg,#3a2a17,#2a1f3f);color:var(--tinta);font-weight:700;font-size:14.5px;line-height:1.4}
+.aviso-mudanza .aviso-mudanza-txt{flex:1}
+.aviso-mudanza[hidden]{display:none!important}
+.aviso-mudanza button{border:1px solid rgba(var(--bl),.35);background:rgba(var(--bl),.1);color:var(--tinta);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;flex:none}
+.aviso-mudanza .aviso-mudanza-x{padding:4px 9px;font-size:17px;line-height:1}
 
 /* Evaluar */
 .progreso{display:flex;gap:5px;margin-top:14px}
@@ -3614,6 +3618,8 @@ try{ const h = document.documentElement, t = localStorage.getItem('equilibra.pal
   </div>
 </header>
 
+<div class="envoltura" style="padding-bottom:0"><div class="aviso-mudanza" id="aviso-mudanza" hidden><span class="aviso-mudanza-txt"></span><button type="button" class="aviso-mudanza-btn" onclick="ir('cuenta')"></button><button type="button" class="aviso-mudanza-x" aria-label="Cerrar aviso" onclick="cerrarAvisoMudanza()">×</button></div></div>
+
 <main class="envoltura" id="app"></main>
 
 <nav class="abajo" id="nav">
@@ -4237,6 +4243,7 @@ function render(){
   const cabH = $('.cab'); if(cabH && cabH.offsetHeight) document.documentElement.style.setProperty('--cab-h', cabH.offsetHeight + 'px');
   const vistas = {inicio:vInicio, dia:vDia, agenda:vAgenda, salud:vSalud, evaluar:vEvaluar, plan:vPlan, defhab:vDefHab, historial:vHistorial, detalle:vDetalle, ajustes:vAjustes, cuenta:vCuenta, estad:vEstad, premium:vPremium, listas:vListas};
   app.innerHTML = (vistas[vista] || vInicio)();
+  actualizarAvisoMudanza();
   const conNav = ['inicio','dia','agenda','salud','historial','detalle','ajustes','estad','premium','listas'].includes(vista);
   guardarHist();
   const bv = $('#cab-volver'); if(bv) bv.hidden = !vistaHist.some(x => x !== vista) && vista === 'agenda';
@@ -4749,7 +4756,7 @@ const bannerApp = () => enAndroidWeb() ? bannerInstalar() : appVieja() ? `<secti
   <div class="bots"><a class="btn prim" href="${APK}" download="Amable Calendar.apk">Descargar Amable Calendar ${APK_ULTIMA}</a></div></section>` : '';
 function vInicio(){
   if(!tieneDatos()){
-    return `${bannerApp()}${avisoMudanza()}<section class="tarjeta bienvenida"><div class="hero">${logoSVG()}</div><div class="txt">
+    return `${bannerApp()}<section class="tarjeta bienvenida"><div class="hero">${logoSVG()}</div><div class="txt">
       <h1>Bienvenido a Amable Calendar</h1>
       <p>Amable Calendar te ayuda a tener <b>muy claras tus próximas acciones</b> para vivir en equilibrio.</p>
       <p class="suave">Primero miras tu flor: en cada una de las 8 áreas de tu vida eliges si estás bien o si necesita acción. Después, Amable Calendar te muestra en grande lo siguiente que vas a hacer.</p>
@@ -13460,6 +13467,7 @@ async function iniciarNube(){
       nube.authOk = true;   // 6.23: ya se sabe si hay sesión (sin ella, la app pide entrar)
       if(u && datosFijos !== true) protegerDatos();   // 7.33: se vuelve a pedir al entrar en la cuenta
       nube.usuario = u;
+      actualizarAvisoMudanza();
       // Cada persona tiene su propio documento: usuarios/{uid}/equilibra/datos (las reglas solo dejan entrar a su dueño)
       if(nube.escucha){ nube.escucha(); nube.escucha = null; }
       nube.ref = u ? firebase.app(FB_APP_LIFE).firestore().collection('usuarios').doc(u.uid).collection('equilibra').doc('datos') : null;
@@ -14059,17 +14067,24 @@ function errorCuenta(e){
 const valor = id => (($('#' + id) || {}).value || '').trim();
 function pinValido(pin){ if(!/^\d{4}$/.test(pin)){ aviso('El PIN son 4 números'); return false; } return true; }
 function listoNube(){ if(!nube.listo){ aviso('Conectando… prueba de nuevo en un momento'); return false; } authNube().languageCode = 'es'; return true; }
-/* 2.77: aviso de la mudanza a calendar.amableapp.com en la pantalla de entrada. */
-function avisoMudanza(){
-  try{
-    if(location.hostname !== 'calendar.amableapp.com') return '';
-    return `<div class="aviso-mudanza">${T('Hemos cambiado de dirección. Entra con tu cuenta de siempre y verás tus datos.', "We've moved. Sign in with your usual account and your data will be there.")}</div>`;
-  }catch(e){ return ''; }
+/* 2.77: aviso de la mudanza a calendar.amableapp.com. Sale en cualquier pantalla mientras no haya sesión,
+   hasta que la persona entra o lo cierra. */
+function actualizarAvisoMudanza(){
+  const a = document.getElementById('aviso-mudanza'); if(!a) return;
+  let ver = false;
+  try{ ver = location.hostname === 'calendar.amableapp.com' && !(nube && nube.usuario) && localStorage.getItem('equilibra.avisoMudanza') !== '1'; }catch(e){}
+  a.hidden = !ver;
+  if(ver){
+    const t = a.querySelector('.aviso-mudanza-txt'); if(t) t.textContent = T('Hemos cambiado de dirección. Entra con tu cuenta de siempre y verás tus datos.', "We've moved. Sign in with your usual account and your data will be there.");
+    const b = a.querySelector('.aviso-mudanza-btn'); if(b) b.textContent = T('Entrar', 'Sign in');
+    const x = a.querySelector('.aviso-mudanza-x'); if(x) x.setAttribute('aria-label', T('Cerrar aviso', 'Close notice'));
+  }
 }
+function cerrarAvisoMudanza(){ try{ localStorage.setItem('equilibra.avisoMudanza','1'); }catch(e){} const a=document.getElementById('aviso-mudanza'); if(a) a.hidden=true; }
 function vCuenta(){
   if(nube.usuario) return `${volverCuenta()}<section class="tarjeta ajustes"><h3>Tu cuenta</h3>${cuentaHTML()}</section>`;
   const campoPin = (id, ph, auto) => `<input type="password" id="${id}" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${auto}" placeholder="${ph}" class="pin">`;
-  let h = `${volverCuenta()}${avisoMudanza()}
+  let h = `${volverCuenta()}
     <h2 style="margin-top:6px">${cuentaAlInicio ? 'Bienvenido a Amable Calendar' : 'Tu cuenta'}</h2>
     <p class="suave peq" style="margin:4px 0 0">${cuentaAlInicio ? 'Para usar Amable Calendar, entra en tu cuenta o crea una. Así tus tareas y tu calendario se guardan en la nube y los ves igual en el móvil y en el ordenador.' : 'Con una cuenta tus acciones se guardan en la nube y las ves en todos tus dispositivos.'}</p>
     <button class="btn google ancho" style="margin-top:16px" onclick="entrar()">${ICO_GOOGLE}Entrar con Google</button><p class="separador"><span>o con tu email</span></p>`;
