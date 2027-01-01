@@ -1,8 +1,8 @@
 # Mudanza de Amable Calendar a `amable-calendar.practicaintegral.com`
 
-Estado: **publicada el 31-12-2026**. La web está en `https://amable-calendar.practicaintegral.com/` (v11.85), la app Android en la 2.74 y Grow Panel en la 2.74. La dirección antigua `https://gcalabro12.github.io/Amable-Life/` redirige (301) a la nueva. Amable Flow sigue en v4.74 sin cambios.
+Estado: **publicada el 31-12-2026**. La web está en `https://amable-calendar.practicaintegral.com/` (v11.87), la app Android en la 2.75 y Grow Panel en la 2.74. La dirección antigua `https://gcalabro12.github.io/Amable-Life/` redirige (301) a la nueva. Amable Flow sigue en v4.74 sin cambios.
 
-- Rama de este repositorio (`Equilibra-Android`): `mudanza-dominio`, fusionada en `main` (commits `3dabbdd`, `47f5fc9`, `6558f5e` y el commit de web 11.85 que ofrece la app 2.74). Contiene `CNAME`, service worker válido en la raíz del dominio, URL nueva en Android, `sin-conexion.html`, `canonical` y README.
+- Rama de este repositorio (`Equilibra-Android`): `mudanza-dominio`, fusionada en `main` (commits `3dabbdd`, `47f5fc9`, `6558f5e` y los commits de web 11.86–11.87 que corrigen Android y ofrecen la app 2.75). Contiene `CNAME`, service worker válido en la raíz del dominio, URL nueva en Android, `sin-conexion.html`, `canonical` y README.
 - Rama de Grow Panel: `dominio-amablecalendar`, fusionada en `main` sobre el último cambio de Claude Code (v2.74). Apunta a la URL nueva en `apps.json` y `LIFE_URL`, añade la dirección antigua a `urls_viejas`, actualiza notas y sube a v2.74.
 - Amable Flow no necesita cambios: no enlaza a la web de Amable Calendar y su sesión ya es independiente.
 
@@ -11,10 +11,10 @@ Estado: **publicada el 31-12-2026**. La web está en `https://amable-calendar.pr
 - **IONOS**: creado el CNAME `amable-calendar` → `gcalabro12.github.io` en la zona de `practicaintegral.com`. Resuelve a las IPs de GitHub Pages.
 - **Firebase**: añadido `amable-calendar.practicaintegral.com` como dominio autorizado (Custom) en Authentication → Settings → Dominios autorizados; se mantiene `gcalabro12.github.io`.
 - **Worker de correo `amable-life-correo`**: desplegada la versión `2026-12-31 09:45`. CORS devuelve `https://amable-calendar.practicaintegral.com` para el origen nuevo y sigue permitiendo `https://gcalabro12.github.io`; `APP_URL`, el icono, el remitente y los textos del correo apuntan ya a Amable Calendar/dominio nuevo. `/salud` confirma la versión y el remitente nuevos.
-- **GitHub Pages**: dominio personalizado reconocido desde `CNAME`, certificado aprobado y HTTPS forzado. `https://amable-calendar.practicaintegral.com/` sirve la web 11.85; la dirección antigua responde 301 hacia la nueva.
-- **APK**: release `app-52`, versión 2.74 (versionCode 52), etiqueta Amable Calendar, mismo `package` `club.practicaintegral.equilibra`. Publicados `Amable-Calendar.apk`, `Amable-Life.apk` (idénticos) y `AmableCalendar.aab`. La web 11.85 ya ofrece la 2.74 y el APK de la raíz de GitHub coincide con el de la release.
+- **GitHub Pages**: dominio personalizado reconocido desde `CNAME`, certificado aprobado y HTTPS forzado. `https://amable-calendar.practicaintegral.com/` sirve la web 11.87; la dirección antigua responde 301 hacia la nueva.
+- **APK**: release `app-53`, versión 2.75 (versionCode 53), etiqueta Amable Calendar, mismo `package` `club.practicaintegral.equilibra`. Publicados `Amable-Calendar.apk`, `Amable-Life.apk` (idénticos) y `AmableCalendar.aab`. La web 11.87 ya ofrece la 2.75 y el APK de la raíz de GitHub coincide con el de la release. **La 2.74 tenía un fallo**: la URL interna de Android se quedó sin el guion (`amablecalendar.practicaintegral.com`), que no existe, y el móvil mostraba la página de «Sin conexión». La 2.75 usa `https://amable-calendar.practicaintegral.com/` en `MainActivity` (WEB y HOST) y en `sin-conexion.html`.
 - **Grow Panel**: v2.74 en vivo; `apps.json` con URL e icono nuevos y `urls_viejas` con `https://gcalabro12.github.io/Amable-Life/`; `LIFE_URL` nueva; la ficha de Email Manager de Claude Code sigue intacta.
-- **Pruebas hechas**: web nueva con título, `canonical` y manifiesto correctos; service worker activo con ámbito en la raíz, caché `equilibra-v11.85` y recarga sin conexión; redirección de la URL antigua; enlaces de descarga; CORS del Worker; APK y AAB.
+- **Pruebas hechas**: web nueva con título, `canonical` y manifiesto correctos; service worker activo con ámbito en la raíz, caché `equilibra-v11.87` y recarga sin conexión; redirección de la URL antigua; enlaces de descarga; CORS del Worker; APK y AAB.
 - **Pendiente de probar con una cuenta real**: entrar con Google en el dominio nuevo, recibir/programar un recordatorio por correo y abrir Amable Calendar desde Grow Panel para comprobar la unión (código/clave). También queda reinstalar la PWA desde el dominio nuevo, subir `AmableCalendar.aab` a Google Play y actualizar la página de Práctica Integral/landing.
 
 ## Por qué se hace
@@ -57,11 +57,11 @@ Para que la dirección visible sea la propia marca (`amable-calendar.practicaint
 
 1. **Amable Calendar**: fusionar `mudanza-dominio` en `main` (incluye `CNAME` y el service worker nuevo).
    - En GitHub → Settings → Pages del repo `Amable-Life`, poner como Custom domain `amable-calendar.practicaintegral.com` (si no lo toma del `CNAME`) y activar Enforce HTTPS. GitHub emite el certificado.
-   - El push con cambios en `app/**` y `VERSION` lanza la compilación del **APK 2.74**, que ya carga el dominio nuevo.
-   - Cuando termine: descargar el APK, verificar versión 2.74 y que el APK alojado sea el nuevo, actualizar `Amable-Life.apk` en la raíz y subir `APK_ULTIMA` a `2.74` (con su commit de web, p. ej. v11.85).
+   - El push con cambios en `app/**` y `VERSION` lanza la compilación del **APK 2.75**, que ya carga el dominio nuevo.
+   - Cuando termine: descargar el APK, verificar versión 2.75 y que el APK alojado sea el nuevo, actualizar `Amable-Life.apk` en la raíz y subir `APK_ULTIMA` a `2.75` (con su commit de web, p. ej. v11.87).
 2. **Grow Panel**: fusionar `dominio-amablecalendar` y publicar v2.74.
 3. **Web de Práctica Integral**: actualizar el nombre y el enlace de la página de la app (sigue diciendo «Amable Life» y enlaza a la dirección antigua). No está en estos repositorios.
-4. **Google Play**: subir `AmableCalendar.aab` 2.74 y actualizar la web/privacidad de la ficha si apuntan a la dirección antigua.
+4. **Google Play**: subir `AmableCalendar.aab` 2.75 y actualizar la web/privacidad de la ficha si apuntan a la dirección antigua.
 5. Avisar a Claude Code de que Grow Panel cambió (v2.74); Amable Flow no cambia (sigue v4.74).
 
 ## Qué le pasa a la gente
@@ -70,7 +70,7 @@ Para que la dirección visible sea la propia marca (`amable-calendar.practicaint
 - **Sesión**: al cambiar el origen, la sesión no viaja. Se entra una vez en el dominio nuevo. Es lo mismo que ya pasa entre Life, Flow y Grow.
 - **Datos locales del navegador**: los ajustes locales, tema y cambios que no hayan llegado a la nube se quedan en el origen antiguo. Conviene exportar una copia antes del cambio (Ajustes → Tus datos); las copias antiguas (`amable-calendar-copia-…`, `amable-life-copia-…`, `equilibra-copia-…`) se siguen importando.
 - **Dirección antigua**: GitHub Pages redirige `gcalabro12.github.io/Amable-Life/` al dominio nuevo (comprobar tras configurarlo). Los enlaces viejos, la app 2.73 y la PWA antigua acaban en el dominio nuevo; allí pedirán entrar. Para la PWA conviene instalarla de nuevo desde el dominio nuevo (la instalada en el origen antiguo no se migra sola).
-- **App Android**: la 2.74 ya carga el dominio nuevo. Las versiones anteriores cargan la URL antigua; si GitHub redirige, pueden seguir funcionando, pero conviene actualizar a la 2.74. La descarga sigue en `Amable-Calendar.apk` (y `Amable-Life.apk` para las antiguas).
+- **App Android**: la 2.75 ya carga el dominio nuevo. Las versiones anteriores cargan la URL antigua; si GitHub redirige, pueden seguir funcionando, pero conviene actualizar a la 2.74. La descarga sigue en `Amable-Calendar.apk` (y `Amable-Life.apk` para las antiguas).
 - **Grow Panel**: al dejar de compartir origen, la app se abre como las de «otra dirección» (pantalla completa, con la barra naranja de volver). La clave y el correo de Grow llegan por el enlace (`#gpclave`, `#gpcorreo`) al abrirla desde una tarjeta de Grow Panel; hay que abrirla **una vez desde Grow Panel** para que quede unida. El «↻ Actualizar datos» de Grow ya no puede avisar a Amable Calendar por BroadcastChannel (mismo origen); el registro periódico sigue funcionando y Grow lo lee del servidor. Los datos de Grow Panel y las tarjetas no se tocan.
 - **Compartir ciudad con Amable Sleep**: la copia local compartida por estar en `gcalabro12.github.io` deja de compartirse; la ciudad guardada en la cuenta (`D.ubicacion`) sigue igual.
 - **Recordatorios por correo**: funcionan en el dominio nuevo solo si se actualiza el Worker (punto 3).
@@ -85,7 +85,7 @@ Para que la dirección visible sea la propia marca (`amable-calendar.practicaint
 - [ ] En Grow Panel, el icono de Amable Calendar carga desde el dominio nuevo y el enlace «Abrir Amable Calendar» va al dominio nuevo; la tarjeta no usa la URL vieja guardada en el navegador.
 - [ ] Amable Flow sigue en `gcalabro12.github.io/Amable-Flow/` y su sesión no se ve afectada.
 - [ ] Recordatorios por correo: programar, recibir y cancelar.
-- [ ] Instalar APK 2.74, comprobar que carga el dominio nuevo, etiqueta «Amable Calendar» y que la actualización desde la web funciona.
+- [ ] Instalar APK 2.75, comprobar que carga el dominio nuevo, etiqueta «Amable Calendar» y que la actualización desde la web funciona.
 - [ ] Exportar/importar una copia y comprobar que las copias antiguas se importan.
 - [ ] Redes/landing: enlaces actualizados.
 
@@ -98,4 +98,4 @@ Para que la dirección visible sea la propia marca (`amable-calendar.practicaint
 ## Pruebas ya hechas en local
 
 - Rama `mudanza-dominio` servida en `http://amable-calendar.practicaintegral.com:8102/` con Chrome y el dominio mapeado a localhost: la página carga en un origen seguro simulado, con título y `canonical` correctos; el service worker se registra con `scope` en la raíz; caché `equilibra-v11.84` con 15 recursos; recarga sin conexión muestra la app. Para esta prueba local se permitió temporalmente el registro del service worker en ese host por HTTP; en producción se registra por ser HTTPS. El cambio temporal no está en la rama.
-- No probado aún: DNS real, HTTPS de GitHub Pages, login con Google en el dominio nuevo, Worker de correo, unión con Grow Panel y APK 2.74 (se compila al publicar).
+- No probado aún: DNS real, HTTPS de GitHub Pages, login con Google en el dominio nuevo, Worker de correo, unión con Grow Panel y APK 2.75 (se comprobó que el DEX contiene `amable-calendar.practicaintegral.com` y no la variante sin guion).
