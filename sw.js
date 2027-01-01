@@ -1,5 +1,5 @@
 /* Amable Calendar (antes Equilibra): service worker. Subir CACHE con cada versión (igual que VERSION en index.html). */
-const CACHE = 'equilibra-v11.88';
+const CACHE = 'equilibra-v11.89';
 const BASE = ['./', 'index.html', 'i18n-en.js', 'manifest.json', 'img/icono-life-192.png', 'img/gaia-2.jpg',
   'img/salud.jpg', 'img/pareja.jpg', 'img/familia.jpg', 'img/trabajo.jpg',
   'img/crecimiento.jpg', 'img/ocio.jpg', 'img/proposito.jpg', 'img/hogar.jpg', 'sonido/inicio.mp3'];
@@ -12,9 +12,13 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  // En el dominio propio la app está en la raíz; en GitHub Pages, bajo /Amable-Life/. El service worker solo
+  // 2.77: en la dirección antigua el service worker no intercepta nada; así el navegador puede seguir el 301
+  // que IONOS hará hacia calendar.amableapp.com (si interceptara la navegación, la redirección daría ERR_FAILED).
+  const HOST_NUEVO = 'calendar.amableapp.com', HOST_VIEJO = 'amable-calendar.practicaintegral.com';
+  if(location.hostname === HOST_VIEJO) return;
+  // En el dominio nuevo la app está en la raíz; en GitHub Pages, bajo /Amable-Life/. El service worker solo
   // controla su ámbito, así que atiende las peticiones de esta app y deja a la red lo que no sea suyo.
-  const dominioPropio = location.hostname === 'amable-calendar.practicaintegral.com';
+  const dominioPropio = location.hostname === HOST_NUEVO;
   if(!dominioPropio && !url.pathname.startsWith('/Amable-Life/')) return;   // 4.17: antes /Equilibra/
   if(e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.endsWith('.apk') || url.pathname.endsWith('.mp4') || url.searchParams.has('v')) return;
   // 5.29 (receta de Amable Sleep): todo primero de la red, preguntando al servidor (GitHub Pages guarda 10 minutos); sin red, la copia guardada
